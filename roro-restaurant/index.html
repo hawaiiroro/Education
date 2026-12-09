@@ -639,10 +639,10 @@
   ];
 
   var SCENES = [
-    { t:"1. 가게에 들어와요", tip:"로희가 문을 열고 인사해요. 엄마는 크게 웃으며 “Thank you!” 하고 답해 주세요.", lines:["staff","cust","staff","staff"] },
-    { t:"2. 무엇을 먹을지 말해요", tip:"손님이 메뉴를 고르면 로희가 “Okay~ anything else?” 하고 한 번 더 물어봐요.", lines:["staff","cust","staff","cust","staff"] },
-    { t:"3. 음식이 나와요", tip:"음식을 내밀 때 “Here you are.”, 먹기 시작하면 “Is it yummy?” 하고 물어봐요.", lines:["staff","cust","staff","staff","cust"] },
-    { t:"4. 계산하고 인사해요", tip:"손님이 “How much is it?” 하고 물으면, 주문 합계 금액으로 대답해요.", lines:["cust","staff-amount","cust","staff"] }
+    { id:"greet", t:"1. 가게에 들어와요", tip:"로희가 문을 열고 인사해요. 엄마는 크게 웃으며 “Thank you!” 하고 답해 주세요.", lines:["staff","cust","staff","staff"] },
+    { id:"order", t:"2. 무엇을 먹을지 말해요", tip:"손님이 메뉴를 고르면 로희가 “Okay~ anything else?” 하고 한 번 더 물어봐요.", lines:["staff","cust","staff","cust","staff"] },
+    { id:"serve", t:"3. 음식이 나와요", tip:"음식을 내밀 때 “Here you are.”, 먹기 시작하면 “Is it yummy?” 하고 물어봐요.", lines:["staff","cust","staff","staff","cust"] },
+    { id:"pay", t:"4. 계산하고 인사해요", tip:"손님이 “How much is it?” 하고 물으면, 주문 합계 금액으로 대답해요.", lines:["cust","staff-amount","cust","staff"] }
   ];
 
   var FOOD_EMOJI = ["🍕","🍔","🍟","🍝","🍰","🧃","🥤","🍦","🍩","🍪","🌮","🍣","🍜","🍗","🥟","🍙","🥗","🍎","🍌","🍇","🥛","🧁","☕","🍫","🥞","🍳","🍲","🧇"];
@@ -1041,10 +1041,10 @@
     var out = [];
     var sPtr = 0, cPtr = 0;
     var custPlan;
-    if (scene.t.indexOf("가게") === 0) custPlan = [0];
-    else if (scene.t.indexOf("무엇을") === 0) custPlan = [1, 2];      // Yes, please! → No, thank you.
-    else if (scene.t.indexOf("음식") === 0) custPlan = [0, 3];       // Thank you!    → Yes, it's yummy!
-    else custPlan = [4, 0];                                          // How much is it? → Thank you!
+    if (scene.id === "greet") custPlan = [0];
+    else if (scene.id === "order") custPlan = [1, 2];      // Yes, please! → No, thank you.
+    else if (scene.id === "serve") custPlan = [0, 3];      // Thank you!    → Yes, it's yummy!
+    else custPlan = [4, 0];                                // How much is it? → Thank you!
 
     scene.lines.forEach(function(kind){
       if (kind === "cust"){
@@ -1071,9 +1071,9 @@
 
   function staffLineByScene(scene, i){
     var seq;
-    if (scene.t.indexOf("가게") === 0) seq = [STAFF_STAGES[0].lines[0], STAFF_STAGES[0].lines[1], STAFF_STAGES[0].lines[2]];
-    else if (scene.t.indexOf("무엇을") === 0) seq = [STAFF_STAGES[1].lines[0], STAFF_STAGES[1].lines[1], STAFF_STAGES[1].lines[2]];
-    else if (scene.t.indexOf("음식") === 0) seq = [STAFF_STAGES[2].lines[0], STAFF_STAGES[2].lines[1], STAFF_STAGES[2].lines[2]];
+    if (scene.id === "greet") seq = STAFF_STAGES[0].lines;
+    else if (scene.id === "order") seq = STAFF_STAGES[1].lines;
+    else if (scene.id === "serve") seq = STAFF_STAGES[2].lines;
     else seq = [STAFF_STAGES[3].lines[1]];
     return seq[Math.min(i, seq.length - 1)];
   }
