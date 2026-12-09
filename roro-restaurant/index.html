@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7C4DFF">
+<title>로로 레스토랑 · 교육자료</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --lav1:#F6F1FF; --lav2:#EDE4FF; --lav3:#E2D5FF;
+    --purple:#7C4DFF; --purple-deep:#5E35B1; --grape:#3B2A6B;
+    --lilac:#E9E0FF; --paper:#FFFFFF; --paper2:#FCFAFF;
+    --ink:#332A4D; --muted:#7C6E9C;
+    --line:rgba(124,77,255,.16); --line2:rgba(124,77,255,.26);
+    --staff:#7C4DFF; --staff-deep:#5E35B1;
+    --cust:#FF7A59; --cust-deep:#E2552F;
+    --gold:#FFC24B;
+    --shadow:0 4px 0 rgba(94,53,177,.07), 0 12px 26px rgba(84,52,160,.12);
+    --r:22px;
+  }
+  html{background:var(--lav1)}
+  body{
+    margin:0;color:var(--ink);
+    background:linear-gradient(180deg,var(--lav1) 0%, var(--lav2) 46%, var(--lav3) 100%);
+    background-attachment:fixed;
+    font-family:'Nunito','Pretendard',system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+    line-height:1.5;-webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  h1,h2,h3,.jua{font-family:'Jua','Pretendard',system-ui,sans-serif;font-weight:400}
+  img{max-width:100%;display:block}
+
+  /* ---------- header ---------- */
+  .top{position:relative;color:#fff;padding-bottom:0;
+    background:linear-gradient(165deg,#8F6BFF 0%,#7C4DFF 46%,#6435D6 100%);}
+  .topbar{max-width:820px;margin:0 auto;padding:12px 14px 0}
+  .back-link{
+    display:inline-flex;align-items:center;gap:5px;padding:6px 13px 7px;border-radius:999px;
+    background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.42);color:#fff;
+    font-family:'Jua',sans-serif;font-size:12.5px;line-height:1;text-decoration:none;
+    transition:background .15s ease;
+  }
+  .back-link:hover,.back-link:focus-visible{background:rgba(255,255,255,.3)}
+  .back-link:active{transform:translateY(1px)}
+  .top-in{max-width:820px;margin:0 auto;padding:30px 18px 26px;text-align:center;min-width:0;position:relative}
+  .kicker{margin:0 0 4px;font-size:11.5px;letter-spacing:.22em;color:#EFE4FF;opacity:.95}
+  .top h1{
+    margin:0;font-size:clamp(30px,8.4vw,46px);line-height:1.05;letter-spacing:.01em;
+    color:#fff;text-shadow:0 3px 0 rgba(60,24,140,.55), 0 0 26px rgba(255,255,255,.35);
+  }
+  .top .sub{margin:10px 0 0;font-size:13.5px;color:#F1E8FF}
+  .hero{display:flex;justify-content:center;gap:6px;margin:14px 0 -4px;font-size:26px;filter:drop-shadow(0 6px 10px rgba(40,10,100,.28))}
+  .hero span{display:inline-block;animation:bob 3.2s ease-in-out infinite}
+  .hero span:nth-child(2){animation-delay:.35s}
+  .hero span:nth-child(3){animation-delay:.7s}
+  .hero span:nth-child(4){animation-delay:1.05s}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  @media (prefers-reduced-motion: reduce){.hero span{animation:none}}
+  /* awning */
+  .awning{height:20px;background:
+      radial-gradient(circle at 14px 0, #fff 0 13px, transparent 13px) 0 0/28px 20px repeat-x,
+      linear-gradient(180deg,#FFD0E4,#FFB6D5);
+    border-top:3px solid #fff2f9;position:relative;z-index:2}
+  .awning::after{content:"";position:absolute;inset:auto 0 -6px;height:6px;
+    background:linear-gradient(180deg,rgba(90,50,160,.16),transparent)}
+
+  /* ---------- layout ---------- */
+  main{max-width:820px;margin:0 auto;padding:20px 14px calc(108px + env(safe-area-inset-bottom))}
+  .panel{display:none;min-width:0}
+  .panel.on{display:block;animation:fade .22s ease both}
+  @keyframes fade{from{opacity:.3;transform:translateY(4px)}to{opacity:1;transform:none}}
+  .sec-head{margin:0 2px 14px}
+  .sec-head h2{margin:0;font-size:23px;color:var(--purple-deep);letter-spacing:.01em}
+  .sec-head p{margin:4px 0 0;font-size:13px;color:var(--muted);word-break:keep-all}
+  .block-title{
+    margin:26px 2px 10px;font-size:16.5px;color:var(--purple-deep);
+    display:flex;align-items:center;gap:8px;
+  }
+  .block-title::after{content:"";flex:1;height:2px;border-radius:2px;
+    background:linear-gradient(90deg,var(--line2),rgba(124,77,255,0))}
+
+  /* ---------- generic cards ---------- */
+  .card{
+    background:var(--paper);border:1px solid var(--line);border-radius:var(--r);
+    box-shadow:var(--shadow);
+  }
+  .note{
+    display:flex;gap:9px;align-items:flex-start;font-size:12.5px;color:#6A4A12;
+    background:#FFF6E0;border:1px dashed #F0C879;border-radius:16px;padding:11px 13px;margin:0 0 14px;
+  }
+  .note b{color:#9A6B00}
+
+  /* ---------- staff/customer phrase cards ---------- */
+  .stage-head{
+    display:flex;align-items:center;gap:9px;margin:22px 2px 10px;
+  }
+  .stage-head .n{
+    flex:0 0 auto;font-family:'Jua',sans-serif;font-size:13px;color:#fff;
+    background:linear-gradient(160deg,#9B7BFF,#6B3BE0);border-radius:999px;padding:3px 11px 4px;
+    box-shadow:0 2px 0 rgba(70,36,150,.35);
+  }
+  .stage-head .t{font-family:'Jua',sans-serif;font-size:15.5px;color:var(--grape)}
+  .stage-head .line{flex:1;height:2px;border-radius:2px;
+    background:linear-gradient(90deg,rgba(124,77,255,.22),rgba(124,77,255,0))}
+  .cards{display:grid;gap:12px;grid-template-columns:1fr}
+  @media (min-width:640px){.cards{grid-template-columns:1fr 1fr}}
+  .phrase-card{
+    position:relative;display:flex;gap:11px;min-width:0;overflow:hidden;background:var(--paper);
+    border:1px solid var(--line);border-radius:var(--r);padding:14px 14px 12px 19px;box-shadow:var(--shadow);
+    transition:box-shadow .14s ease, transform .12s ease;
+  }
+  .phrase-card::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;
+    background:linear-gradient(180deg,var(--staff),#A98BFF)}
+  .phrase-card.cust::before{background:linear-gradient(180deg,var(--cust),#FFB09B)}
+  .phrase-card.done{box-shadow:0 4px 0 rgba(255,194,75,.35), 0 12px 26px rgba(84,52,160,.14)}
+  .p-num{
+    flex:0 0 30px;width:30px;height:30px;border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Jua',sans-serif;font-size:15px;color:#fff;margin-top:2px;
+    background:radial-gradient(circle at 34% 28%,#A98BFF,var(--staff-deep));
+    box-shadow:0 2px 0 rgba(60,26,140,.3);
+  }
+  .phrase-card.cust .p-num{background:radial-gradient(circle at 34% 28%,#FFA88F,var(--cust-deep));
+    box-shadow:0 2px 0 rgba(170,60,30,.28)}
+  .p-body{flex:1 1 auto;min-width:0}
+  .p-role{font-size:10.5px;font-weight:800;letter-spacing:.06em;color:var(--staff-deep);margin:0 0 2px}
+  .phrase-card.cust .p-role{color:var(--cust-deep)}
+  .p-en{margin:0;font-family:'Jua',sans-serif;font-size:19px;line-height:1.3;color:var(--grape);word-break:break-word}
+  .p-en .amt-inline{color:var(--purple);text-decoration:underline;text-decoration-color:rgba(124,77,255,.35);text-underline-offset:4px}
+  .p-ko{margin:5px 0 0;font-size:12.5px;color:var(--muted)}
+  .p-pron{display:inline-block;margin:8px 0 0;padding:3px 10px;border-radius:999px;
+    background:var(--lilac);color:#4B2E9B;font-size:12.5px;font-weight:600}
+  .p-actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap;align-items:center}
+  .btn{
+    border:0;font-family:'Jua',sans-serif;font-size:13px;cursor:pointer;
+    padding:8px 14px;border-radius:999px;transition:transform .1s ease, filter .1s ease;
+  }
+  .btn:active{transform:translateY(2px)}
+  .btn-listen{background:linear-gradient(180deg,#FFD97A,#F5B93A);color:#4A2C00;box-shadow:0 3px 0 #D39A18}
+  .btn-listen:active{box-shadow:0 1px 0 #D39A18}
+  .btn-listen.speaking{filter:brightness(1.08)}
+  .btn-done{background:transparent;color:var(--muted);border:2px solid var(--line2)}
+  .btn-done.on{background:linear-gradient(180deg,#8F6BFF,#6435D6);color:#fff;border-color:transparent;
+    box-shadow:0 3px 0 rgba(60,24,140,.5)}
+  .check{position:absolute;right:10px;top:10px;width:22px;height:22px;border-radius:50%;
+    background:linear-gradient(180deg,#8F6BFF,#6435D6);color:#fff;font-size:12px;font-weight:700;
+    display:none;align-items:center;justify-content:center}
+  .phrase-card.done .check{display:flex}
+
+  /* amount stepper inside card 10 */
+  .amt-row{display:flex;align-items:center;gap:7px;margin-top:9px;flex-wrap:wrap}
+  .amt-btn{
+    width:34px;height:34px;border-radius:50%;border:2px solid var(--line2);background:var(--paper2);
+    color:var(--purple-deep);font-size:18px;line-height:1;cursor:pointer;font-family:'Jua',sans-serif;
+  }
+  .amt-btn:active{transform:translateY(1px)}
+  .amt-box{
+    display:flex;align-items:center;gap:2px;background:#F3EEFF;border:2px solid var(--line2);
+    border-radius:999px;padding:2px 10px 2px 12px;font-family:'Jua',sans-serif;color:var(--purple-deep);
+  }
+  .amt-box .d{font-size:15px}
+  .amt-box input{
+    width:38px;border:0;background:transparent;text-align:center;font-family:'Jua',sans-serif;
+    font-size:18px;color:var(--purple-deep);padding:0;-moz-appearance:textfield;
+  }
+  .amt-box input::-webkit-outer-spin-button,.amt-box input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .amt-tip{font-size:11px;color:var(--muted);margin:7px 0 0}
+
+  /* ---------- progress ---------- */
+  .progress-card{
+    background:linear-gradient(180deg,#fff,#F7F2FF);border:2px solid #CBAEFF;border-radius:var(--r);
+    padding:14px 16px;margin-bottom:6px;box-shadow:0 3px 0 rgba(124,77,255,.10);
+  }
+  .pc-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .pc-top b{font-family:'Jua',sans-serif;font-size:16px;color:var(--purple-deep)}
+  .pc-top span{font-family:'Jua',sans-serif;font-size:18px;color:var(--purple)}
+  .bulbs{display:flex;gap:5px;margin:10px 0 7px}
+  .bulbs i{flex:1;height:9px;border-radius:999px;background:rgba(124,77,255,.16);transition:background .2s}
+  .bulbs i.on{background:linear-gradient(90deg,#A98BFF,#7C4DFF);box-shadow:0 0 10px rgba(124,77,255,.55)}
+  .pc-hint{margin:0;font-size:12px;color:var(--muted)}
+  .clear-wrap{text-align:center;margin:14px 0 2px}
+  .ghost{background:transparent;border:0;color:var(--muted);font-family:'Jua',sans-serif;font-size:12.5px;
+    text-decoration:underline;text-underline-offset:3px;padding:8px 12px;cursor:pointer}
+  .ghost.arm{color:#C2185B;font-weight:700}
+
+  /* ---------- tips ---------- */
+  .tips{margin-top:18px;background:linear-gradient(165deg,#5E35B1,#3B2A6B);border-radius:var(--r);
+    padding:16px 16px 15px;color:#F0E9FF;box-shadow:var(--shadow)}
+  .tips h3{margin:0 0 10px;color:#FFD98A;font-size:17px}
+  .tips ul{list-style:none;margin:0;padding:0;display:grid;gap:11px}
+  .tips li{display:flex;gap:9px;font-size:13px;line-height:1.45}
+  .tips li b{display:block;font-size:13.5px;color:#FFF3D6;margin-bottom:1px}
+  .tips li .dot{flex:0 0 7px;width:7px;height:7px;border-radius:50%;background:var(--gold);margin-top:7px}
+  .tips li em{font-style:normal;color:#CFC3EE;font-size:12.5px}
+  .swap{margin-top:13px;border-top:1px dashed rgba(255,217,138,.45);padding-top:11px;font-size:12.5px;color:#FFE1A8}
+
+  /* ---------- roleplay ---------- */
+  .rp-top{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+  .rp-top span{font-family:'Jua',sans-serif;font-size:13.5px;color:var(--purple-deep)}
+  .rp-dots{display:flex;gap:6px}
+  .rp-dots i{width:8px;height:8px;border-radius:50%;background:rgba(124,77,255,.22)}
+  .rp-dots i.on{background:var(--purple);transform:scale(1.2)}
+  .rp-title{margin:0 0 12px;font-size:20px;color:var(--grape)}
+  .stage{display:grid;gap:11px}
+  .bubble{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:18px;
+    padding:12px 14px;box-shadow:var(--shadow);min-width:0;
+    opacity:.74;transition:opacity .2s, transform .2s}
+  .bubble.lead{opacity:1;transform:scale(1.012)}
+  .bubble.cust{border-left:6px solid var(--cust)}
+  .bubble.staff{border-left:6px solid var(--staff);margin-left:14px}
+  .bubble.cust.lead{box-shadow:0 0 0 2px rgba(255,122,89,.18), var(--shadow)}
+  .bubble.staff.lead{box-shadow:0 0 0 2px rgba(124,77,255,.18), var(--shadow)}
+  .who{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:800;color:var(--muted)}
+  .bubble.staff .who{color:var(--staff-deep)}
+  .bubble.cust .who{color:var(--cust-deep)}
+  .turn{margin-left:auto;font-size:10.5px;font-weight:800;color:#4B2E9B;background:var(--lilac);
+    padding:2px 8px;border-radius:999px}
+  .b-en{margin:6px 0 0;font-family:'Jua',sans-serif;font-size:19px;line-height:1.3;color:var(--grape);word-break:break-word}
+  .b-ko{margin:4px 0 0;font-size:12.5px;color:var(--muted)}
+  .b-pron{margin:6px 0 0;font-size:12px;color:#6C4BA8}
+  .b-actions{margin-top:9px;display:flex;gap:8px;flex-wrap:wrap}
+  .hint{margin-top:14px;display:flex;gap:10px;align-items:flex-start;background:#F1EAFF;
+    border:1px dashed #B79BFF;border-radius:16px;padding:11px 13px;font-size:12.5px;color:#4A2F8F}
+  .hint b{color:var(--purple-deep)}
+  .rp-nav{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:16px}
+  .btn-big{border:0;font-family:'Jua',sans-serif;font-size:16px;padding:14px 10px;border-radius:16px;cursor:pointer;
+    transition:transform .1s, box-shadow .1s}
+  .btn-big:active{transform:translateY(2px)}
+  .btn-prev{background:var(--paper);color:var(--muted);border:2px solid var(--line);box-shadow:0 3px 0 rgba(124,77,255,.12)}
+  .btn-next{background:linear-gradient(180deg,#8F6BFF,#6435D6);color:#fff;box-shadow:0 4px 0 #4A25A8}
+  .btn-next:active{box-shadow:0 2px 0 #4A25A8}
+  .btn-prev:disabled{opacity:.4}
+  .btn-scene{width:100%;margin-top:12px;background:linear-gradient(180deg,#FFD97A,#F5B93A);color:#4A2C00;
+    border:0;font-family:'Jua',sans-serif;font-size:15px;padding:13px;border-radius:16px;
+    box-shadow:0 4px 0 #D39A18;cursor:pointer}
+  .btn-scene:active{transform:translateY(2px);box-shadow:0 2px 0 #D39A18}
+
+  /* ---------- menu editor ---------- */
+  .menu-tools{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
+  .tool{border:2px solid var(--line2);background:#fff;color:var(--purple-deep);font-family:'Jua',sans-serif;
+    font-size:12.5px;padding:8px 13px;border-radius:999px;cursor:pointer}
+  .tool.primary{background:linear-gradient(180deg,#8F6BFF,#6435D6);color:#fff;border-color:transparent;
+    box-shadow:0 3px 0 #4A25A8}
+  .tool:active{transform:translateY(1px)}
+  .tool.arm{background:#FFEBEE;color:#C2185B;border-color:#F2A5B8}
+  .mgrid{display:grid;gap:12px;grid-template-columns:1fr 1fr}
+  @media (min-width:640px){.mgrid{grid-template-columns:repeat(3,1fr)}}
+  .mcard{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:20px;
+    padding:12px 12px 14px;box-shadow:var(--shadow);display:grid;gap:8px;justify-items:stretch;min-width:0}
+  .mcard .slot{position:absolute;left:12px;top:11px;font-family:'Jua',sans-serif;font-size:11px;
+    color:#fff;background:rgba(124,77,255,.85);border-radius:8px;padding:1px 7px 2px}
+  .emoji-btn{margin:6px auto 2px;width:64px;height:64px;border-radius:20px;border:2px dashed #C9B4FF;
+    background:linear-gradient(180deg,#FBF8FF,#F1E9FF);font-size:32px;line-height:1;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;transition:transform .12s, background .15s}
+  .emoji-btn:active{transform:scale(.96)}
+  .emoji-btn.set{border-style:solid;border-color:#D6C4FF}
+  .mcard input.mname{
+    width:100%;border:2px solid var(--line);border-radius:12px;padding:9px 10px;font-family:'Jua',sans-serif;
+    font-size:15px;color:var(--grape);background:var(--paper2);text-align:center;min-width:0;
+  }
+  .mcard input.mname::placeholder{color:#B3A6CE;font-family:'Nunito',sans-serif;font-size:13px}
+  .mcard input.mname:focus{outline:none;border-color:#A98BFF;background:#fff}
+  .price{display:flex;align-items:center;justify-content:center;gap:3px;border:2px solid var(--line);
+    border-radius:12px;background:var(--paper2);padding:5px 8px}
+  .price span{font-family:'Jua',sans-serif;font-size:15px;color:var(--purple)}
+  .price input{width:52px;border:0;background:transparent;font-family:'Jua',sans-serif;font-size:16px;
+    color:var(--grape);text-align:center;padding:2px 0;-moz-appearance:textfield}
+  .price input::-webkit-outer-spin-button,.price input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+  .price input:focus{outline:none}
+  .price:focus-within{border-color:#A98BFF;background:#fff}
+
+  /* emoji sheet */
+  .sheet-wrap{position:fixed;inset:0;background:rgba(45,25,90,.34);z-index:60;display:none;
+    align-items:flex-end;justify-content:center;backdrop-filter:blur(2px)}
+  .sheet-wrap.on{display:flex}
+  .sheet{width:min(520px,100%);background:#fff;border-radius:24px 24px 0 0;padding:16px 16px calc(18px + env(safe-area-inset-bottom));
+    box-shadow:0 -10px 40px rgba(50,20,110,.25)}
+  .sheet h4{margin:0 0 4px;font-family:'Jua',sans-serif;font-size:17px;color:var(--purple-deep)}
+  .sheet p{margin:0 0 12px;font-size:12px;color:var(--muted)}
+  .emojis{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+  .emojis button{aspect-ratio:1/1;border:2px solid var(--line);border-radius:14px;background:var(--paper2);
+    font-size:25px;line-height:1;cursor:pointer}
+  .emojis button:active{transform:scale(.95)}
+  .emojis button.sel{border-color:var(--purple);background:#F1E9FF}
+  .sheet-close{width:100%;margin-top:12px;border:0;background:#F1ECFC;color:var(--purple-deep);
+    font-family:'Jua',sans-serif;font-size:14px;padding:12px;border-radius:14px;cursor:pointer}
+
+  /* ---------- order ---------- */
+  .empty-card{background:var(--paper);border:2px dashed #C9B4FF;border-radius:var(--r);padding:26px 18px;
+    text-align:center;box-shadow:none}
+  .empty-card .big{font-size:40px;line-height:1}
+  .empty-card h3{margin:10px 0 4px;font-size:19px;color:var(--grape)}
+  .empty-card p{margin:0 0 14px;font-size:13px;color:var(--muted)}
+  .order-grid{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+  @media (min-width:640px){.order-grid{grid-template-columns:repeat(3,1fr)}}
+  .oitem{position:relative;background:var(--paper);border:1px solid var(--line);border-radius:18px;
+    padding:10px 8px 11px;text-align:center;cursor:pointer;box-shadow:0 3px 0 rgba(124,77,255,.07);
+    transition:transform .1s, box-shadow .12s;min-width:0;display:flex;flex-direction:column;
+    align-items:center;gap:3px;font-family:inherit;color:inherit}
+  .oitem:active{transform:translateY(2px);box-shadow:none}
+  .oitem .em{font-size:30px;line-height:1.1;filter:drop-shadow(0 3px 4px rgba(80,40,160,.14))}
+  .oitem .nm{font-family:'Jua',sans-serif;font-size:14px;color:var(--grape);line-height:1.2;word-break:break-word}
+  .oitem .pr{font-family:'Jua',sans-serif;font-size:13.5px;color:var(--purple)}
+  .oitem .badge{position:absolute;top:-7px;right:-6px;min-width:22px;height:22px;border-radius:999px;
+    background:var(--purple);color:#fff;font-family:'Jua',sans-serif;font-size:12px;display:flex;
+    align-items:center;justify-content:center;padding:0 6px;box-shadow:0 2px 0 rgba(60,24,140,.4)}
+
+  .tray{margin-top:14px;background:#fff;border:2px dashed rgba(124,77,255,.4);border-radius:20px;padding:13px 14px}
+  .tray-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+  .tray-head b{font-family:'Jua',sans-serif;font-size:15.5px;color:var(--purple-deep)}
+  .tray-head span{font-size:11.5px;color:var(--muted)}
+  .tray-empty{margin:6px 0;font-size:12.5px;color:var(--muted);text-align:center;padding:8px 0}
+  .tline{display:flex;align-items:center;gap:8px;font-size:13px;padding:6px 0;
+    border-bottom:1px dashed rgba(124,77,255,.16)}
+  .tline:last-of-type{border-bottom:0}
+  .tline .n{flex:1 1 auto;min-width:0;font-family:'Jua',sans-serif;color:var(--grape)}
+  .tline .q{color:var(--muted);font-family:'Nunito',sans-serif;font-size:12px}
+  .tline .amt{font-family:'Jua',sans-serif;color:var(--purple-deep)}
+  .qbtn{border:1px solid var(--line2);background:#fff;color:var(--muted);width:26px;height:26px;
+    border-radius:50%;font-size:15px;line-height:1;cursor:pointer;font-family:'Jua',sans-serif}
+  .total{display:flex;align-items:baseline;justify-content:space-between;margin-top:10px;padding-top:9px;
+    border-top:2px solid rgba(255,194,75,.75)}
+  .total b{font-family:'Jua',sans-serif;font-size:14px;color:var(--muted)}
+  .total span{font-family:'Jua',sans-serif;font-size:25px;color:var(--purple)}
+  .tray-actions{display:flex;gap:8px;margin-top:10px}
+  .btn-soft{flex:1;border:2px solid var(--line);background:transparent;color:var(--muted);border-radius:13px;
+    padding:10px;font-family:'Jua',sans-serif;font-size:12.5px;cursor:pointer}
+  .btn-soft.arm{color:#C2185B;border-color:#F2A5B8;background:#FFEBEE}
+
+  /* pay panel */
+  .pay{margin-top:16px;border-radius:24px;padding:18px 16px 16px;color:#fff;
+    background:linear-gradient(165deg,#8F6BFF 0%,#7C4DFF 48%,#6435D6 100%);
+    box-shadow:0 6px 0 rgba(74,37,168,.35), 0 16px 30px rgba(84,52,160,.22)}
+  .pay .p-label{font-size:11px;letter-spacing:.2em;color:#EBE0FF;margin:0 0 4px}
+  .pay .p-total{display:flex;align-items:baseline;gap:6px;margin:0 0 4px}
+  .pay .p-total b{font-family:'Jua',sans-serif;font-size:42px;line-height:1;color:#fff;
+    text-shadow:0 3px 0 rgba(60,24,140,.4)}
+  .pay .p-total small{font-family:'Jua',sans-serif;font-size:15px;color:#EFE6FF}
+  .pay .p-sub{margin:0 0 13px;font-size:12.5px;color:#E4D8FF}
+  .btn-say{
+    width:100%;border:0;border-radius:18px;padding:15px 12px;cursor:pointer;
+    background:linear-gradient(180deg,#FFE08A,#F7BE3C);color:#4A2C00;
+    font-family:'Jua',sans-serif;font-size:20px;line-height:1.2;
+    box-shadow:0 5px 0 #D39A18;transition:transform .1s, box-shadow .1s;
+  }
+  .btn-say:active{transform:translateY(3px);box-shadow:0 2px 0 #D39A18}
+  .btn-say.speaking{filter:brightness(1.07)}
+  .btn-say.off{opacity:.5}
+  .mini-say{border:0;background:rgba(255,255,255,.22);color:#fff;border-radius:999px;
+    padding:3px 8px 4px;font-size:11.5px;cursor:pointer;font-family:inherit}
+  .pay-note{margin:10px 0 0;font-size:11.5px;color:#E7DCFF;text-align:center}
+
+  /* receipt */
+  .receipt{margin-top:16px;background:#FFFDF8;border:2px solid #EADFC6;border-radius:14px;
+    padding:16px 16px 14px;position:relative;overflow:hidden;
+    box-shadow:0 6px 0 rgba(190,160,110,.16), 0 14px 26px rgba(84,52,160,.12);
+    font-family:'Nunito',sans-serif;color:#4A3F35}
+  .receipt::before,.receipt::after{content:"";position:absolute;left:0;right:0;height:8px;
+    background:radial-gradient(circle at 6px 0, transparent 0 5px, #FFFDF8 5px) 0 0/12px 8px repeat-x}
+  .receipt::before{top:0}
+  .receipt::after{bottom:0;transform:rotate(180deg)}
+  .rc-brand{font-family:'Jua',sans-serif;font-size:18px;letter-spacing:.14em;color:var(--purple-deep);text-align:center}
+  .rc-sub{text-align:center;font-size:10px;letter-spacing:.28em;color:#A08F78;margin:2px 0 10px}
+  .rc-sep{border:0;border-top:1.5px dashed #DCCEB4;margin:10px 0}
+  .rc-line{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:3px 0}
+  .rc-line .it{min-width:0;word-break:break-word}
+  .rc-line .qy{color:#9A8A72}
+  .rc-line b{font-weight:800}
+  .rc-total{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;padding-top:2px}
+  .rc-total b{font-family:'Jua',sans-serif;font-size:21px;color:var(--purple)}
+  .rc-meta{display:flex;justify-content:space-between;font-size:10.5px;color:#9A8A72;margin-top:8px}
+  .rc-empty{font-size:12px;color:#A08F78;text-align:center;padding:6px 0}
+  .rc-foot{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;margin-top:12px;min-height:34px}
+  .rc-foot .ty{font-family:'Jua',sans-serif;font-size:12.5px;color:#8A7A62;letter-spacing:.02em;transform:rotate(-2deg)}
+  .rc-stamp{display:inline-block;border:3px solid #E0476B;color:#E0476B;border-radius:10px;
+    padding:4px 9px;font-family:'Jua',sans-serif;font-size:16px;letter-spacing:.1em;
+    transform:rotate(-12deg) scale(2.1);opacity:0;pointer-events:none}
+  .receipt.issued .rc-stamp{animation:stampIn .42s cubic-bezier(.2,1.4,.4,1) both}
+  @keyframes stampIn{0%{transform:rotate(-11deg) scale(2.1);opacity:0}60%{opacity:1}100%{transform:rotate(-11deg) scale(1);opacity:1}}
+  .issue-row{display:grid;gap:8px;margin-top:12px}
+  .btn-issue{border:0;border-radius:16px;padding:14px;font-family:'Jua',sans-serif;font-size:17px;
+    background:linear-gradient(180deg,#8F6BFF,#6435D6);color:#fff;cursor:pointer;
+    box-shadow:0 4px 0 #4A25A8}
+  .btn-issue:active{transform:translateY(2px);box-shadow:0 2px 0 #4A25A8}
+  .issue-note{margin:8px 0 0;font-size:11.5px;color:var(--muted);text-align:center}
+
+  /* toast */
+  .toast{position:fixed;left:50%;bottom:calc(98px + env(safe-area-inset-bottom));transform:translate(-50%,14px);
+    background:rgba(52,32,104,.95);color:#F2EAFF;font-size:12.5px;padding:10px 17px;border-radius:999px;
+    max-width:calc(100% - 40px);text-align:center;opacity:0;pointer-events:none;
+    transition:opacity .22s, transform .22s;z-index:70;box-shadow:0 8px 22px rgba(40,10,90,.3)}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+
+  /* tabbar */
+  .tabbar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(8px + env(safe-area-inset-bottom));
+    width:min(560px,calc(100% - 16px));z-index:40;display:grid;grid-template-columns:repeat(5,1fr);gap:2px;
+    background:rgba(255,255,255,.94);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border:2px solid #D9C9FF;border-radius:22px;padding:6px 5px;
+    box-shadow:0 10px 26px rgba(84,52,160,.18)}
+  .tabbtn{border:0;background:transparent;border-radius:16px;padding:6px 1px 5px;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:2px;font-family:'Jua',sans-serif;
+    color:var(--muted);font-size:10px;line-height:1.15;min-width:0}
+  .tabbtn .ic{font-size:19px;line-height:1}
+  .tabbtn[aria-selected="true"]{background:linear-gradient(180deg,#EDE3FF,#DCCBFF);color:#4B2E9B}
+  footer{max-width:820px;margin:0 auto;padding:8px 18px 30px;text-align:center;font-size:11.5px;color:var(--muted)}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="topbar"><a class="back-link" href="../" aria-label="교육자료 목차로 돌아가기">← 교육자료 목차로</a></div>
+  <div class="top-in">
+    <p class="kicker">오늘의 역할극</p>
+    <h1>RORO RESTAURANT</h1>
+    <p class="sub">로희는 점원, 엄마 아빠는 손님!</p>
+    <div class="hero" aria-hidden="true"><span>🍽️</span><span>🍕</span><span>🍔</span><span>🧃</span></div>
+  </div>
+  <div class="awning" aria-hidden="true"></div>
+</header>
+
+<main>
+  <!-- ============ 1. 로희 표현 ============ -->
+  <section class="panel on" id="panel-staff">
+    <div class="sec-head">
+      <h2>🧑‍🍳 로희의 표현</h2>
+      <p>점원 로희가 하는 말 11가지예요. 4단계로 나눠서 연습해요.</p>
+    </div>
+
+    <div class="progress-card">
+      <div class="pc-top"><b>연습 완료</b><span id="staffCount">0 / 11</span></div>
+      <div class="bulbs" id="staffBulbs" aria-hidden="true"></div>
+      <p class="pc-hint">🔊 듣기로 먼저 들어 보고, 따라 말한 뒤 ⭐️ 연습 완료를 눌러요.</p>
+    </div>
+
+    <div id="staffStages"></div>
+
+    <div class="clear-wrap"><button class="ghost" id="resetStaff">연습 기록 지우기</button></div>
+  </section>
+
+  <!-- ============ 2. 손님 표현 ============ -->
+  <section class="panel" id="panel-customer">
+    <div class="sec-head">
+      <h2>🙋 손님의 표현</h2>
+      <p>엄마·아빠가 하는 말이에요. 로희 대답을 끌어내 주세요.</p>
+    </div>
+
+    <div class="progress-card">
+      <div class="pc-top"><b>연습 완료</b><span id="custCount">0 / 5</span></div>
+      <div class="bulbs" id="custBulbs" aria-hidden="true"></div>
+      <p class="pc-hint">손님 말도 같이 소리 내어 연습해 보세요.</p>
+    </div>
+
+    <div class="cards" id="custCards"></div>
+
+    <div class="tips">
+      <h3>손님이 막힐 때 도와주는 팁</h3>
+      <ul>
+        <li><span class="dot"></span><div><b>3초를 기다려 주세요</b><em>침묵은 아이가 말을 고르는 시간이에요. 대신 말해 주지 않기!</em></div></li>
+        <li><span class="dot"></span><div><b>두 단어만 다시</b><em>“What do you want?” 하고 천천히 한 번 더 들려주세요.</em></div></li>
+        <li><span class="dot"></span><div><b>바로 칭찬</b><em>“Great job!” “Perfect!” 하이파이브로 용기를 주세요.</em></div></li>
+        <li><span class="dot"></span><div><b>고치지 말고 반복</b><em>틀린 말은 넘어가고, 놓친 끝말만 한 번 같이 말해요.</em></div></li>
+      </ul>
+      <div class="swap">TIP. 중간에 역할을 바꿔 보세요 — 엄마가 점원, 로희가 손님! (Let’s swap!)</div>
+    </div>
+    <div class="clear-wrap"><button class="ghost" id="resetCust">연습 기록 지우기</button></div>
+  </section>
+
+  <!-- ============ 3. 역할놀이 ============ -->
+  <section class="panel" id="panel-roleplay">
+    <div class="sec-head">
+      <h2>🎭 실전 역할놀이</h2>
+      <p>한 장면씩, 손님과 점원이 주고받아요.</p>
+    </div>
+
+    <div class="rp-top">
+      <span id="rpNum">1 / 4</span>
+      <div class="rp-dots" id="rpDots" aria-hidden="true"></div>
+    </div>
+    <h3 class="rp-title" id="rpTitle"></h3>
+    <div class="stage" id="rpStage"></div>
+    <div class="hint" id="rpHint"></div>
+
+    <button class="btn-scene" id="scenePlay">🔊 이 장면 이어 듣기</button>
+
+    <div class="rp-nav">
+      <button class="btn-big btn-prev" id="rpPrev">◀ 이전</button>
+      <button class="btn-big btn-next" id="rpNext">다음 ▶</button>
+    </div>
+  </section>
+
+  <!-- ============ 4. 메뉴 만들기 ============ -->
+  <section class="panel" id="panel-menu">
+    <div class="sec-head">
+      <h2>🍽️ 메뉴 만들기</h2>
+      <p>우리 가게 메뉴 6가지를 직접 정해요. 이름과 가격을 적으면 주문 화면에 그대로 나와요.</p>
+    </div>
+
+    <div class="note">
+      <span aria-hidden="true">✏️</span>
+      <div>메뉴 이름은 <b>영어로</b> 적어 주세요 (예: Pizza, Burger). 손님이 “Pizza, please!” 하고 주문해요. 가격은 <b>$1~$30</b> 사이로 적어요.</div>
+    </div>
+
+    <div class="menu-tools">
+      <button class="tool primary" id="fillSample">✨ 기본 예시 채우기</button>
+      <button class="tool" id="clearMenu">전부 지우기</button>
+    </div>
+
+    <div class="mgrid" id="menuGrid"></div>
+
+    <div class="clear-wrap">
+      <button class="tool primary" id="goOrder" style="padding:11px 20px">💳 주문 화면으로 →</button>
+    </div>
+  </section>
+
+  <!-- ============ 5. 주문·결제 ============ -->
+  <section class="panel" id="panel-order">
+    <div class="sec-head">
+      <h2>💳 주문 · 결제</h2>
+      <p>손님이 메뉴를 고르면 합계가 계산되고, 영수증까지 발권해요.</p>
+    </div>
+
+    <div id="orderEmpty" class="empty-card" hidden>
+      <div class="big" aria-hidden="true">🍽️</div>
+      <h3>아직 메뉴가 비어 있어요</h3>
+      <p>먼저 메뉴 6칸을 채워 볼까요?</p>
+      <button class="tool primary" data-jump="menu" style="padding:11px 20px">🍽️ 메뉴 만들기</button>
+    </div>
+
+    <div id="orderBody" hidden>
+      <h3 class="block-title" style="margin-top:0">1. 메뉴 고르기</h3>
+      <div class="order-grid" id="orderGrid"></div>
+
+      <h3 class="block-title">2. 주문 트레이</h3>
+      <div class="tray">
+        <div class="tray-head"><b>🧾 주문 내역</b><span id="trayCount"></span></div>
+        <div id="trayList"></div>
+        <div class="total"><b>합계</b><span id="trayTotal">$0</span></div>
+        <div class="tray-actions"><button class="btn-soft" id="trayClear">트레이 비우기</button></div>
+      </div>
+
+      <h3 class="block-title">3. 계산하기</h3>
+      <div class="pay">
+        <p class="p-label">CUSTOMER ASKS</p>
+        <p class="p-sub" style="margin-bottom:10px">손님: “How much is it?” <button class="mini-say" data-say="How much is it?" aria-label="얼마예요? 듣기">🔊</button></p>
+        <p class="p-label">TOTAL</p>
+        <p class="p-total"><b id="payTotal">$0</b><small>dollars</small></p>
+        <button class="btn-say" id="sayTotal">🔊 It’s 0 dollars!</button>
+        <p class="pay-note" id="payNote">메뉴를 담으면 금액이 자동으로 계산돼요.</p>
+      </div>
+
+      <h3 class="block-title">4. 영수증 발권</h3>
+      <div class="receipt" id="receipt">
+        <div class="rc-brand">RORO RESTAURANT</div>
+        <div class="rc-sub">RECEIPT · 영수증</div>
+        <div id="rcLines"><p class="rc-empty">아직 주문이 없어요.</p></div>
+        <hr class="rc-sep">
+        <div class="rc-total"><span>TOTAL</span><b id="rcTotal">$0</b></div>
+        <div class="rc-meta"><span id="rcNo">No. 0000</span><span id="rcDate">—</span></div>
+        <div class="rc-foot"><span class="ty">Thank you~!</span><span class="rc-stamp">PAID</span></div>
+      </div>
+      <div class="issue-row">
+        <button class="btn-issue" id="issueBtn">🧾 영수증 발권</button>
+      </div>
+      <p class="issue-note" id="issueNote">메뉴를 담고 계산한 뒤 영수증을 찍어요.</p>
+    </div>
+  </section>
+</main>
+
+<nav class="tabbar" role="tablist">
+  <button class="tabbtn" role="tab" data-tab="staff" aria-selected="true"><span class="ic">🧑‍🍳</span><span>로희 표현</span></button>
+  <button class="tabbtn" role="tab" data-tab="customer" aria-selected="false"><span class="ic">🙋</span><span>손님 표현</span></button>
+  <button class="tabbtn" role="tab" data-tab="roleplay" aria-selected="false"><span class="ic">🎭</span><span>역할놀이</span></button>
+  <button class="tabbtn" role="tab" data-tab="menu" aria-selected="false"><span class="ic">🍽️</span><span>메뉴 만들기</span></button>
+  <button class="tabbtn" role="tab" data-tab="order" aria-selected="false"><span class="ic">💳</span><span>주문·결제</span></button>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- emoji picker -->
+<div class="sheet-wrap" id="sheetWrap" role="dialog" aria-modal="true" aria-label="음식 이모지 고르기">
+  <div class="sheet">
+    <h4>음식 이모지 고르기</h4>
+    <p>메뉴에 어울리는 그림을 골라 주세요.</p>
+    <div class="emojis" id="emojiGrid"></div>
+    <button class="sheet-close" id="sheetClose">닫기</button>
+  </div>
+</div>
+
+<footer>로희 · 로아 엄마표 교육자료 · 천천히, 즐겁게</footer>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ================= 저장소 ================= */
+  var store = {
+    get: function(k){ try { return localStorage.getItem(k); } catch(e){ return null; } },
+    set: function(k,v){ try { localStorage.setItem(k,v); } catch(e){} },
+    del: function(k){ try { localStorage.removeItem(k); } catch(e){} }
+  };
+  var sess = {
+    get: function(k){ try { return sessionStorage.getItem(k); } catch(e){ return null; } },
+    set: function(k,v){ try { sessionStorage.setItem(k,v); } catch(e){} }
+  };
+
+  /* ================= 데이터 ================= */
+  var STAFF_STAGES = [
+    { no:"1", t:"손님 맞이", lines:[
+      { en:"Welcome to Roro Restaurant!", ko:"로로 레스토랑에 어서 오세요!", pr:"웰컴 투 로로 레스토랑!" },
+      { en:"Please sit here.",           ko:"여기 앉으세요.",              pr:"플리즈 싯 히어." },
+      { en:"Here is the menu.",          ko:"여기 메뉴판이에요.",          pr:"히어 이즈 더 메뉴." }
+    ]},
+    { no:"2", t:"주문 받기", lines:[
+      { en:"What do you want?",          ko:"무엇을 드시겠어요?",          pr:"왓 두 유 원트?" },
+      { en:"Okay~ anything else?",       ko:"네~ 더 필요한 건 없으세요?",  pr:"오케이, 에니씽 엘스?" },
+      { en:"Okay~",                      ko:"네~",                          pr:"오케이~" }
+    ]},
+    { no:"3", t:"음식 서빙", lines:[
+      { en:"Here you are.",              ko:"여기 있습니다.",              pr:"히어 유 아." },
+      { en:"Enjoy your meal!",           ko:"맛있게 드세요!",              pr:"엔조이 유어 밀!" },
+      { en:"Is it yummy?",               ko:"맛있어요?",                    pr:"이즈 잇 여미?" }
+    ]},
+    { no:"4", t:"계산과 인사", lines:[
+      { en:"It's _ dollars!",            ko:"_달러예요!",                    pr:"잇츠 _ 달러스!", amount:true },
+      { en:"Thank you~.",                ko:"감사합니다~",                  pr:"땡큐~." }
+    ]}
+  ];
+
+  var CUST = [
+    { en:"Thank you!",        ko:"고마워요!",            pr:"땡큐!" },
+    { en:"Yes, please!",      ko:"네, 주세요!",          pr:"예스, 플리즈!" },
+    { en:"No, thank you.",    ko:"아니요, 괜찮아요.",    pr:"노, 땡큐." },
+    { en:"Yes, it's yummy!",  ko:"네, 맛있어요!",        pr:"예스, 잇츠 여미!" },
+    { en:"How much is it?",   ko:"얼마예요?",            pr:"하우 머치 이즈 잇?" }
+  ];
+
+  var SCENES = [
+    { t:"1. 가게에 들어와요", tip:"로희가 문을 열고 인사해요. 엄마는 크게 웃으며 “Thank you!” 하고 답해 주세요.", lines:["staff","cust","staff","staff"] },
+    { t:"2. 무엇을 먹을지 말해요", tip:"손님이 메뉴를 고르면 로희가 “Okay~ anything else?” 하고 한 번 더 물어봐요.", lines:["staff","cust","staff","cust","staff"] },
+    { t:"3. 음식이 나와요", tip:"음식을 내밀 때 “Here you are.”, 먹기 시작하면 “Is it yummy?” 하고 물어봐요.", lines:["staff","cust","staff","staff","cust"] },
+    { t:"4. 계산하고 인사해요", tip:"손님이 “How much is it?” 하고 물으면, 주문 합계 금액으로 대답해요.", lines:["cust","staff-amount","cust","staff"] }
+  ];
+
+  var FOOD_EMOJI = ["🍕","🍔","🍟","🍝","🍰","🧃","🥤","🍦","🍩","🍪","🌮","🍣","🍜","🍗","🥟","🍙","🥗","🍎","🍌","🍇","🥛","🧁","☕","🍫","🥞","🍳","🍲","🧇"];
+
+  var SAMPLE_MENU = [
+    { emoji:"🍕", name:"Pizza",     price:"8" },
+    { emoji:"🍔", name:"Burger",    price:"6" },
+    { emoji:"🍟", name:"Fries",     price:"3" },
+    { emoji:"🍝", name:"Spaghetti", price:"7" },
+    { emoji:"🍰", name:"Cake",      price:"4" },
+    { emoji:"🧃", name:"Juice",     price:"2" }
+  ];
+
+  /* ---- 음원 구간 (phrases.mp3) ---- */
+  var PHRASE_SPRITE = {
+    "Welcome to Roro Restaurant!": [0.3, 2.972],
+    "Please sit here.": [3.632, 5.56],
+    "Here is the menu.": [6.22, 8.316],
+    "What do you want?": [8.976, 10.928],
+    "Okay~ anything else?": [11.588, 14.284],
+    "Okay~": [14.944, 16.656],
+    "Here you are.": [17.316, 19.244],
+    "Enjoy your meal!": [19.904, 21.976],
+    "Is it yummy?": [22.636, 24.444],
+    "It's 1 dollar!": [25.104, 27.152],
+    "It's 2 dollars!": [27.812, 29.932],
+    "It's 3 dollars!": [30.592, 32.736],
+    "It's 4 dollars!": [33.396, 35.588],
+    "It's 5 dollars!": [36.248, 38.416],
+    "It's 6 dollars!": [39.076, 41.316],
+    "It's 7 dollars!": [41.976, 44.216],
+    "It's 8 dollars!": [44.876, 46.996],
+    "It's 9 dollars!": [47.656, 49.848],
+    "It's 10 dollars!": [50.508, 52.7],
+    "It's 11 dollars!": [53.36, 55.696],
+    "It's 12 dollars!": [56.356, 58.62],
+    "It's 13 dollars!": [59.28, 61.688],
+    "It's 14 dollars!": [62.348, 64.756],
+    "It's 15 dollars!": [65.416, 67.8],
+    "It's 16 dollars!": [68.46, 70.868],
+    "It's 17 dollars!": [71.528, 73.984],
+    "It's 18 dollars!": [74.644, 76.956],
+    "It's 19 dollars!": [77.616, 79.976],
+    "It's 20 dollars!": [80.636, 82.948],
+    "It's 21 dollars!": [83.608, 86.136],
+    "It's 22 dollars!": [86.796, 89.276],
+    "It's 23 dollars!": [89.936, 92.488],
+    "It's 24 dollars!": [93.148, 95.7],
+    "It's 25 dollars!": [96.36, 98.864],
+    "It's 26 dollars!": [99.524, 102.172],
+    "It's 27 dollars!": [102.832, 105.432],
+    "It's 28 dollars!": [106.092, 108.572],
+    "It's 29 dollars!": [109.232, 111.76],
+    "It's 30 dollars!": [112.42, 114.66],
+    "Thank you~.": [115.32, 117.032],
+    "Thank you!": [117.692, 119.404],
+    "Yes, please!": [120.064, 122.376],
+    "No, thank you.": [123.036, 125.276],
+    "Yes, it's yummy!": [125.936, 128.296],
+    "How much is it?": [128.956, 131.066]
+  };
+
+  function amountText(n){
+    n = Math.max(0, Math.round(n || 0));
+    return "It's " + n + (n === 1 ? " dollar!" : " dollars!");
+  }
+
+  var NUM_KO = ["","원","투","쓰리","포","파이브","식스","세븐","에이트","나인","텐",
+    "일레븐","트웰브","써틴","포틴","피프틴","식스틴","세븐틴","에이트틴","나인틴","트웬티",
+    "트웬티원","트웬티투","트웬티쓰리","트웬티포","트웬티파이브","트웬티식스","트웬티세븐","트웬티에이트","트웬티나인","써티"];
+  function amountPron(n){
+    n = Math.max(1, Math.min(30, Math.round(n || 1)));
+    return "잇츠 " + (NUM_KO[n] || n) + " 달러스!";
+  }
+
+  /* ================= 음원 재생 ================= */
+  var spriteAudio = null;
+  var spriteBlobUrl = null;
+  var spriteLoading = false;
+  var spriteStopAt = 0;
+  var spriteTimer = null;
+  var currentBtn = null;
+  var warnOnce = false;
+  var playToken = 0;
+
+  function stopSprite(){
+    playToken++;
+    if (spriteTimer){ clearTimeout(spriteTimer); spriteTimer = null; }
+    if (spriteAudio){ try { spriteAudio.pause(); } catch(e){} }
+    if (currentBtn){ currentBtn.classList.remove("speaking"); currentBtn = null; }
+  }
+
+  function preloadBlob(){
+    if (spriteBlobUrl || spriteLoading || typeof fetch !== "function" || typeof URL === "undefined" || !URL.createObjectURL) return;
+    spriteLoading = true;
+    fetch("phrases.mp3").then(function(r){
+      if (!r.ok) throw new Error("fetch");
+      return r.blob();
+    }).then(function(b){
+      spriteBlobUrl = URL.createObjectURL(b);
+      if (spriteAudio && spriteAudio.paused){
+        spriteAudio.src = spriteBlobUrl;
+        spriteAudio.load();
+      }
+    }).catch(function(){}).finally(function(){ spriteLoading = false; });
+  }
+  preloadBlob();
+
+  function speak(text, btn){
+    stopSprite();
+    var seg = PHRASE_SPRITE[text];
+    if (seg){
+      try {
+        if (!spriteAudio){
+          spriteAudio = new Audio(spriteBlobUrl || "phrases.mp3");
+          spriteAudio.preload = "auto";
+          spriteAudio.addEventListener("timeupdate", function(){
+            if (spriteStopAt > 0 && !spriteAudio.paused && spriteAudio.currentTime >= spriteStopAt){
+              stopSprite();
+            }
+          });
+          spriteAudio.addEventListener("error", function(){
+            stopSprite();
+            if (!warnOnce){ warnOnce = true; toast("오디오를 불러오지 못했어요. 기기 볼륨을 확인해 주세요!"); }
+          });
+        }
+        var start = seg[0], end = seg[1];
+        var token = ++playToken;
+        spriteStopAt = 0;
+        currentBtn = btn || null;
+        if (btn) btn.classList.add("speaking");
+
+        var startPlayback = function(){
+          if (token !== playToken) return;
+          spriteStopAt = end;
+          var p = spriteAudio.play();
+          if (p && typeof p.catch === "function"){
+            p.catch(function(){ if (token === playToken) stopSprite(); });
+          }
+          spriteTimer = setTimeout(function(){
+            if (token === playToken) stopSprite();
+          }, Math.ceil((end - start) * 1000) + 250);
+        };
+
+        var seekAndPlay = function(){
+          if (token !== playToken) return;
+          if (Math.abs(spriteAudio.currentTime - start) < 0.08){
+            startPlayback();
+            return;
+          }
+          var onSeeked = function(){
+            spriteAudio.removeEventListener("seeked", onSeeked);
+            startPlayback();
+          };
+          spriteAudio.addEventListener("seeked", onSeeked);
+          try {
+            spriteAudio.currentTime = start;
+          } catch(e){
+            spriteAudio.removeEventListener("seeked", onSeeked);
+            startPlayback();
+          }
+        };
+
+        var unlock = spriteAudio.play();
+        if (unlock && typeof unlock.then === "function"){
+          unlock.then(function(){
+            if (token !== playToken) return;
+            spriteAudio.pause();
+            if (spriteAudio.readyState >= 2){
+              seekAndPlay();
+            } else {
+              spriteAudio.addEventListener("canplay", function onCan(){
+                spriteAudio.removeEventListener("canplay", onCan);
+                seekAndPlay();
+              });
+              spriteAudio.load();
+            }
+          }).catch(function(){
+            if (spriteAudio.readyState >= 2){
+              seekAndPlay();
+            } else {
+              spriteAudio.addEventListener("canplay", function onCan(){
+                spriteAudio.removeEventListener("canplay", onCan);
+                seekAndPlay();
+              });
+              spriteAudio.load();
+            }
+          });
+        } else {
+          if (spriteAudio.readyState >= 2){
+            seekAndPlay();
+          } else {
+            spriteAudio.addEventListener("canplay", function onCan(){
+              spriteAudio.removeEventListener("canplay", onCan);
+              seekAndPlay();
+            });
+            spriteAudio.load();
+          }
+        }
+        return;
+      } catch(e){}
+    }
+
+    /* 합본에 없는 문장(예: $30 초과 합계)은 기기 음성으로 읽어 줘요 */
+    var ok = false;
+    try {
+      if ("speechSynthesis" in window && "SpeechSynthesisUtterance" in window){
+        var synth = window.speechSynthesis;
+        synth.cancel();
+        var u = new SpeechSynthesisUtterance(text);
+        u.lang = "en-US";
+        u.rate = 0.85;
+        u.pitch = 1.05;
+        var voices = synth.getVoices() || [];
+        for (var i = 0; i < voices.length; i++){
+          if (/^en[-_]US/i.test(voices[i].lang)){ u.voice = voices[i]; break; }
+        }
+        synth.speak(u);
+        ok = true;
+      }
+    } catch(e){ ok = false; }
+
+    if (!ok){
+      toast("이 기기에서는 🔊 듣기가 어려워요. 같이 소리 내어 읽어 봐요!");
+      return;
+    }
+    if (btn){
+      btn.classList.add("speaking");
+      setTimeout(function(){ btn.classList.remove("speaking"); }, 700);
+    }
+  }
+
+  /* ================= 도움 함수 ================= */
+  var toastEl = document.getElementById("toast");
+  var toastTimer = null;
+  function toast(msg){
+    toastEl.textContent = msg;
+    toastEl.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toastEl.classList.remove("on"); }, 2300);
+  }
+  function esc(s){
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  }
+  function dollars(n){ return "$" + (Math.round(n * 100) / 100); }
+
+  /* ================= 탭 ================= */
+  var tabBtns = Array.prototype.slice.call(document.querySelectorAll(".tabbtn"));
+  function showTab(name){
+    cancelSeq();
+    tabBtns.forEach(function(b){
+      var on = b.getAttribute("data-tab") === name;
+      b.setAttribute("aria-selected", on ? "true" : "false");
+      var p = document.getElementById("panel-" + b.getAttribute("data-tab"));
+      if (p) p.classList.toggle("on", on);
+    });
+    if (name === "order") renderOrder();
+    sess.set("tab", name);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+  tabBtns.forEach(function(b){
+    b.addEventListener("click", function(){ showTab(b.getAttribute("data-tab")); });
+  });
+
+  /* ================= 연습 별표 ================= */
+  function starKey(kind, n){ return "roro.star." + kind + "." + n; }
+  function isDone(kind, n){ return store.get(starKey(kind, n)) === "1"; }
+  function setDone(kind, n, v){ store.set(starKey(kind, n), v ? "1" : "0"); }
+
+  function renderBulbs(el, total, kind){
+    var html = "";
+    for (var i = 1; i <= total; i++) html += '<i class="' + (isDone(kind, i) ? "on" : "") + '"></i>';
+    el.innerHTML = html;
+    var count = 0;
+    for (var j = 1; j <= total; j++) if (isDone(kind, j)) count++;
+    return count;
+  }
+
+  /* ================= 로희 표현 ================= */
+  var STAFF_TOTAL = 11;
+  var staffCardMap = [];
+
+  function renderStaff(){
+    var wrap = document.getElementById("staffStages");
+    var html = "", idx = 0;
+    staffCardMap = [];
+    STAFF_STAGES.forEach(function(stage){
+      html += '<div class="stage-head"><span class="n">STEP ' + stage.no + '</span>' +
+              '<span class="t">' + esc(stage.t) + '</span><span class="line"></span></div>' +
+              '<div class="cards">';
+      stage.lines.forEach(function(p){
+        idx++;
+        staffCardMap[idx] = p;
+        var done = isDone("staff", idx);
+        html += '<article class="phrase-card' + (done ? " done" : "") + '" data-card="' + idx + '">' +
+                  '<div class="p-num">' + idx + '</div>' +
+                  '<div class="p-body">' +
+                    '<p class="p-role">🧑‍🍳 점원 · 로희</p>';
+        if (p.amount){
+          html += '<p class="p-en">It\u2019s <span class="amt-inline" data-amt-inline="' + idx + '">' + amountN + '</span> dollars!</p>' +
+                  '<p class="p-ko" data-amt-ko="' + idx + '">' + amountN + '달러예요!</p>' +
+                  '<p class="p-pron" data-amt-pron="' + idx + '">' + amountPron(amountN) + '</p>' +
+                  '<div class="amt-row">' +
+                    '<button class="amt-btn" data-amt-step="-1" data-amt-id="' + idx + '" aria-label="1 줄이기">−</button>' +
+                    '<span class="amt-box"><span class="d">$</span>' +
+                      '<input type="number" min="1" max="30" inputmode="numeric" data-amt-input="' + idx + '" value="' + amountN + '" aria-label="달러 숫자">' +
+                    '</span>' +
+                    '<button class="amt-btn" data-amt-step="1" data-amt-id="' + idx + '" aria-label="1 늘리기">+</button>' +
+                    '<button class="btn btn-listen" data-say="' + esc(amountText(amountN)) + '" data-amt-say="' + idx + '">🔊 듣기</button>' +
+                  '</div>' +
+                  '<p class="amt-tip">1~30 사이 숫자를 넣어 금액 말하기를 연습해요.</p>';
+        } else {
+          html += '<p class="p-en">' + esc(p.en) + '</p>' +
+                  '<p class="p-ko">' + esc(p.ko) + '</p>' +
+                  '<p class="p-pron">' + esc(p.pr) + '</p>' +
+                  '<div class="p-actions">' +
+                    '<button class="btn btn-listen" data-say="' + esc(p.en) + '">🔊 듣기</button>' +
+                    '<button class="btn btn-done' + (done ? " on" : "") + '" data-done="' + idx + '" data-kind="staff">' +
+                      (done ? "⭐️ 완료!" : "⭐️ 연습 완료") + '</button>' +
+                  '</div>';
+        }
+        if (p.amount){
+          html += '<div class="p-actions">' +
+                    '<button class="btn btn-done' + (done ? " on" : "") + '" data-done="' + idx + '" data-kind="staff">' +
+                      (done ? "⭐️ 완료!" : "⭐️ 연습 완료") + '</button>' +
+                  '</div>';
+        }
+        html += '</div><span class="check" aria-hidden="true">✓</span></article>';
+      });
+      html += '</div>';
+    });
+    wrap.innerHTML = html;
+    STAFF_TOTAL = idx;
+    var c = renderBulbs(document.getElementById("staffBulbs"), idx, "staff");
+    document.getElementById("staffCount").textContent = c + " / " + idx;
+  }
+
+  /* ================= 손님 표현 ================= */
+  function renderCust(){
+    var wrap = document.getElementById("custCards");
+    wrap.innerHTML = CUST.map(function(p, i){
+      var n = i + 1, done = isDone("cust", n);
+      return '<article class="phrase-card cust' + (done ? " done" : "") + '" data-card="c' + n + '">' +
+               '<div class="p-num">' + n + '</div>' +
+               '<div class="p-body">' +
+                 '<p class="p-role">🙋 손님 · 엄마 아빠</p>' +
+                 '<p class="p-en">' + esc(p.en) + '</p>' +
+                 '<p class="p-ko">' + esc(p.ko) + '</p>' +
+                 '<p class="p-pron">' + esc(p.pr) + '</p>' +
+                 '<div class="p-actions">' +
+                   '<button class="btn btn-listen" data-say="' + esc(p.en) + '">🔊 듣기</button>' +
+                   '<button class="btn btn-done' + (done ? " on" : "") + '" data-done="' + n + '" data-kind="cust">' +
+                     (done ? "⭐️ 완료!" : "⭐️ 연습 완료") + '</button>' +
+                 '</div>' +
+               '</div>' +
+               '<span class="check" aria-hidden="true">✓</span>' +
+             '</article>';
+    }).join("");
+    var c = renderBulbs(document.getElementById("custBulbs"), CUST.length, "cust");
+    document.getElementById("custCount").textContent = c + " / " + CUST.length;
+  }
+
+  function toggleDone(kind, n){
+    var next = !isDone(kind, n);
+    setDone(kind, n, next);
+    var card = document.querySelector('[data-card="' + (kind === "staff" ? n : "c" + n) + '"]');
+    if (card){
+      card.classList.toggle("done", next);
+      var b = card.querySelector("[data-done]");
+      if (b){
+        b.classList.toggle("on", next);
+        b.textContent = next ? "⭐️ 완료!" : "⭐️ 연습 완료";
+      }
+    }
+    if (kind === "staff"){
+      var c = renderBulbs(document.getElementById("staffBulbs"), STAFF_TOTAL, "staff");
+      document.getElementById("staffCount").textContent = c + " / " + STAFF_TOTAL;
+    } else {
+      var c2 = renderBulbs(document.getElementById("custBulbs"), CUST.length, "cust");
+      document.getElementById("custCount").textContent = c2 + " / " + CUST.length;
+    }
+    if (next) toast("스탬프 하나 받았어요! ⭐️");
+  }
+
+  /* ================= 역할놀이 ================= */
+  var rpIndex = 0;
+  var seqId = 0, seqTimers = [];
+
+  function cancelSeq(){
+    seqId++;
+    seqTimers.forEach(function(t){ clearTimeout(t); });
+    seqTimers = [];
+  }
+
+  function sceneLines(scene){
+    var out = [];
+    var sPtr = 0, cPtr = 0;
+    var custPlan;
+    if (scene.t.indexOf("가게") === 0) custPlan = [0];
+    else if (scene.t.indexOf("무엇을") === 0) custPlan = [1, 2];      // Yes, please! → No, thank you.
+    else if (scene.t.indexOf("음식") === 0) custPlan = [0, 3];       // Thank you!    → Yes, it's yummy!
+    else custPlan = [4, 0];                                          // How much is it? → Thank you!
+
+    scene.lines.forEach(function(kind){
+      if (kind === "cust"){
+        var pick = CUST[custPlan[Math.min(cPtr, custPlan.length - 1)] || 0];
+        cPtr++;
+        out.push({ who:"cust", text:pick.en, ko:pick.ko, pr:pick.pr });
+      } else if (kind === "staff-amount"){
+        var amt = sceneAmount();
+        out.push({ who:"staff", text:amountText(amt), ko:amt + "달러예요!", pr:amountPron(amt), amount:true });
+      } else {
+        var en = staffLineByScene(scene, sPtr);
+        out.push({ who:"staff", text:en.en, ko:en.ko, pr:en.pr });
+        sPtr++;
+      }
+    });
+    return out;
+  }
+
+  function sceneAmount(){
+    var t = totalAmount();
+    if (t >= 1 && t <= 30 && Math.round(t) === t) return Math.round(t);
+    return amountN;
+  }
+
+  function staffLineByScene(scene, i){
+    var seq;
+    if (scene.t.indexOf("가게") === 0) seq = [STAFF_STAGES[0].lines[0], STAFF_STAGES[0].lines[1], STAFF_STAGES[0].lines[2]];
+    else if (scene.t.indexOf("무엇을") === 0) seq = [STAFF_STAGES[1].lines[0], STAFF_STAGES[1].lines[1], STAFF_STAGES[1].lines[2]];
+    else if (scene.t.indexOf("음식") === 0) seq = [STAFF_STAGES[2].lines[0], STAFF_STAGES[2].lines[1], STAFF_STAGES[2].lines[2]];
+    else seq = [STAFF_STAGES[3].lines[1]];
+    return seq[Math.min(i, seq.length - 1)];
+  }
+
+  function renderRoleplay(){
+    var s = SCENES[rpIndex];
+    document.getElementById("rpNum").textContent = (rpIndex + 1) + " / " + SCENES.length;
+    document.getElementById("rpTitle").textContent = s.t;
+    var dots = "";
+    for (var i = 0; i < SCENES.length; i++) dots += '<i class="' + (i === rpIndex ? "on" : "") + '"></i>';
+    document.getElementById("rpDots").innerHTML = dots;
+
+    var lines = sceneLines(s);
+    document.getElementById("rpStage").innerHTML = lines.map(function(l, i){
+      var isLead = (i === 0);
+      var who = l.who === "cust" ? "cust" : "staff";
+      var label = who === "cust" ? "🙋 손님 (엄마·아빠)" : "🧑‍🍳 점원 (로희)";
+      return '<div class="bubble ' + who + (isLead ? " lead" : "") + '">' +
+               '<div class="who">' + label + (isLead ? '<span class="turn">말할 차례</span>' : '') + '</div>' +
+               '<p class="b-en">' + esc(l.text) + '</p>' +
+               '<p class="b-ko">' + esc(l.ko) + '</p>' +
+               '<p class="b-pron">' + esc(l.pr) + '</p>' +
+               '<div class="b-actions"><button class="btn btn-listen" data-say="' + esc(l.text) + '">🔊 듣기</button></div>' +
+             '</div>';
+    }).join("");
+
+    document.getElementById("rpHint").innerHTML = '<span>💡</span><div><b>엄마 팁.</b> ' + s.tip + '</div>';
+    var prev = document.getElementById("rpPrev");
+    prev.disabled = rpIndex === 0;
+    document.getElementById("rpNext").textContent = rpIndex === SCENES.length - 1 ? "처음으로 ↺" : "다음 ▶";
+    sess.set("rp.step", String(rpIndex));
+  }
+
+  document.getElementById("rpPrev").addEventListener("click", function(){
+    cancelSeq();
+    if (rpIndex > 0){ rpIndex--; renderRoleplay(); }
+  });
+  document.getElementById("rpNext").addEventListener("click", function(){
+    cancelSeq();
+    if (rpIndex < SCENES.length - 1){ rpIndex++; } else { rpIndex = 0; }
+    renderRoleplay();
+  });
+
+  document.getElementById("scenePlay").addEventListener("click", function(){
+    stopSprite();
+    cancelSeq();
+    var id = seqId;
+    var btns = document.querySelectorAll("#rpStage [data-say]");
+    var lines = sceneLines(SCENES[rpIndex]);
+    var t = 0;
+    lines.forEach(function(l, i){
+      seqTimers.push(setTimeout(function(){
+        if (id !== seqId) return;
+        speak(l.text, btns[i]);
+      }, t));
+      var seg = PHRASE_SPRITE[l.text];
+      t += (seg ? (seg[1] - seg[0]) * 1000 : 1900) + 750;
+    });
+  });
+
+  /* ================= 메뉴 상태 ================= */
+  var MENU_KEY = "roro.menu.v1";
+  var menu = loadMenu();
+
+  function blankMenu(){
+    return [
+      { emoji:"🍕", name:"", price:"" }, { emoji:"🍔", name:"", price:"" },
+      { emoji:"🍟", name:"", price:"" }, { emoji:"🍝", name:"", price:"" },
+      { emoji:"🍰", name:"", price:"" }, { emoji:"🧃", name:"", price:"" }
+    ];
+  }
+
+  function loadMenu(){
+    var arr = blankMenu();
+    try {
+      var raw = store.get(MENU_KEY);
+      if (!raw) return arr;
+      var saved = JSON.parse(raw);
+      for (var i = 0; i < 6; i++){
+        if (saved && saved[i]){
+          arr[i].emoji = typeof saved[i].emoji === "string" && saved[i].emoji ? saved[i].emoji : arr[i].emoji;
+          arr[i].name = typeof saved[i].name === "string" ? saved[i].name : "";
+          arr[i].price = String(saved[i].price == null ? "" : saved[i].price).replace(/[^\d.]/g, "");
+        }
+      }
+    } catch(e){}
+    return arr;
+  }
+  function saveMenu(){ store.set(MENU_KEY, JSON.stringify(menu)); }
+
+  function itemPrice(it){
+    var p = parseFloat(it.price);
+    return (isNaN(p) || p < 0) ? 0 : p;
+  }
+  function filledItems(){
+    var out = [];
+    menu.forEach(function(it, i){
+      if (String(it.name).trim()) out.push({ idx:i, emoji:it.emoji || "🍽️", name:String(it.name).trim(), price:itemPrice(it) });
+    });
+    return out;
+  }
+
+  var amountN = 5;
+  var savedAmt = parseInt(store.get("roro.amount") || "", 10);
+  if (!isNaN(savedAmt) && savedAmt >= 1 && savedAmt <= 30) amountN = savedAmt;
+
+  /* ---- 메뉴 편집기 렌더 ---- */
+  function renderMenuEditor(){
+    var wrap = document.getElementById("menuGrid");
+    wrap.innerHTML = menu.map(function(it, i){
+      return '<div class="mcard" data-slot="' + i + '">' +
+               '<span class="slot">' + (i + 1) + '</span>' +
+               '<button class="emoji-btn' + (it.emoji ? " set" : "") + '" data-emoji-for="' + i + '" aria-label="' + (i + 1) + '번 메뉴 이모지 고르기">' + (it.emoji || "＋") + '</button>' +
+               '<input class="mname" type="text" maxlength="18" data-name-for="' + i + '" value="' + esc(it.name) + '" placeholder="메뉴 이름" aria-label="' + (i + 1) + '번 메뉴 이름">' +
+               '<label class="price"><span>$</span><input type="number" min="0" max="30" inputmode="decimal" data-price-for="' + i + '" value="' + esc(it.price) + '" placeholder="0" aria-label="' + (i + 1) + '번 메뉴 가격"></label>' +
+             '</div>';
+    }).join("");
+  }
+
+  document.getElementById("menuGrid").addEventListener("input", function(e){
+    var t = e.target;
+    if (t.matches("[data-name-for]")){
+      menu[+t.getAttribute("data-name-for")].name = t.value;
+      saveMenu();
+    } else if (t.matches("[data-price-for]")){
+      var v = t.value.replace(/[^\d.]/g, "");
+      if (v !== t.value) t.value = v;
+      menu[+t.getAttribute("data-price-for")].price = v;
+      saveMenu();
+    }
+  });
+
+  document.getElementById("menuGrid").addEventListener("click", function(e){
+    var b = e.target.closest("[data-emoji-for]");
+    if (b) openSheet(+b.getAttribute("data-emoji-for"));
+  });
+
+  /* ---- 이모지 시트 ---- */
+  var sheetSlot = -1;
+  var sheetWrap = document.getElementById("sheetWrap");
+  document.getElementById("emojiGrid").innerHTML = FOOD_EMOJI.map(function(em){
+    return '<button data-emoji="' + em + '">' + em + '</button>';
+  }).join("");
+
+  function openSheet(i){
+    sheetSlot = i;
+    document.querySelectorAll("#emojiGrid button").forEach(function(b){
+      b.classList.toggle("sel", b.getAttribute("data-emoji") === menu[i].emoji);
+    });
+    sheetWrap.classList.add("on");
+  }
+  function closeSheet(){ sheetWrap.classList.remove("on"); sheetSlot = -1; }
+  document.getElementById("sheetClose").addEventListener("click", closeSheet);
+  sheetWrap.addEventListener("click", function(e){ if (e.target === sheetWrap) closeSheet(); });
+  document.getElementById("emojiGrid").addEventListener("click", function(e){
+    var b = e.target.closest("[data-emoji]");
+    if (!b || sheetSlot < 0) return;
+    menu[sheetSlot].emoji = b.getAttribute("data-emoji");
+    saveMenu();
+    var btn = document.querySelector('[data-emoji-for="' + sheetSlot + '"]');
+    if (btn){ btn.textContent = menu[sheetSlot].emoji; btn.classList.add("set"); }
+    closeSheet();
+  });
+
+  /* ---- 도구 버튼 ---- */
+  document.getElementById("fillSample").addEventListener("click", function(){
+    menu = SAMPLE_MENU.map(function(m){ return { emoji:m.emoji, name:m.name, price:m.price }; });
+    saveMenu(); renderMenuEditor(); renderOrder();
+    toast("기본 예시 메뉴를 채웠어요. 마음대로 고쳐도 돼요!");
+  });
+
+  var clearArm = false, clearTimer = null, clearBtn = document.getElementById("clearMenu");
+  clearBtn.addEventListener("click", function(){
+    if (!clearArm){
+      clearArm = true;
+      clearBtn.textContent = "한 번 더 누르면 지워요";
+      clearBtn.classList.add("arm");
+      clearTimeout(clearTimer);
+      clearTimer = setTimeout(function(){
+        clearArm = false;
+        clearBtn.textContent = "전부 지우기";
+        clearBtn.classList.remove("arm");
+      }, 3000);
+      return;
+    }
+    clearTimeout(clearTimer);
+    clearArm = false;
+    clearBtn.textContent = "전부 지우기";
+    clearBtn.classList.remove("arm");
+    menu = blankMenu();
+    saveMenu(); renderMenuEditor();
+    tray = {};
+    saveTray();
+    renderOrder();
+    toast("메뉴를 모두 지웠어요. 새로 적어 볼까요?");
+  });
+
+  document.getElementById("goOrder").addEventListener("click", function(){ showTab("order"); });
+
+  /* ================= 주문 트레이 ================= */
+  var TRAY_KEY = "roro.tray.v1";
+  var tray = loadTray();
+
+  function loadTray(){
+    var o = {};
+    try {
+      var raw = store.get(TRAY_KEY);
+      if (!raw) return o;
+      var saved = JSON.parse(raw);
+      Object.keys(saved).forEach(function(k){
+        var n = parseInt(saved[k], 10);
+        if (!isNaN(n) && n > 0) o[k] = n;
+      });
+    } catch(e){}
+    return o;
+  }
+  function saveTray(){ store.set(TRAY_KEY, JSON.stringify(tray)); }
+
+  function qtyOf(idx){ return tray[idx] || 0; }
+  function addItem(idx){
+    tray[idx] = qtyOf(idx) + 1;
+    saveTray();
+  }
+  function removeItem(idx){
+    if (!tray[idx]) return;
+    tray[idx]--;
+    if (tray[idx] <= 0) delete tray[idx];
+    saveTray();
+  }
+  function totalQty(){
+    var n = 0;
+    filledItems().forEach(function(it){ n += qtyOf(it.idx); });
+    return n;
+  }
+  function totalAmount(){
+    var t = 0;
+    filledItems().forEach(function(it){ t += it.price * qtyOf(it.idx); });
+    return Math.round(t * 100) / 100;
+  }
+  function receiptLines(){
+    var rows = [];
+    filledItems().forEach(function(it){
+      var q = qtyOf(it.idx);
+      if (q > 0) rows.push({ idx:it.idx, emoji:it.emoji, name:it.name, q:q, sub:it.price * q });
+    });
+    return rows;
+  }
+
+  function renderOrder(){
+    var items = filledItems();
+    var has = items.length > 0;
+    document.getElementById("orderEmpty").hidden = has;
+    document.getElementById("orderBody").hidden = !has;
+
+    if (!has){
+      document.getElementById("receipt").classList.remove("issued");
+      return;
+    }
+
+    document.getElementById("orderGrid").innerHTML = items.map(function(it){
+      var q = qtyOf(it.idx);
+      return '<button class="oitem" data-add="' + it.idx + '">' +
+               (q ? '<span class="badge">' + q + '</span>' : '') +
+               '<span class="em" aria-hidden="true">' + it.emoji + '</span>' +
+               '<span class="nm">' + esc(it.name) + '</span>' +
+               '<span class="pr">' + dollars(it.price) + '</span>' +
+             '</button>';
+    }).join("");
+
+    var rows = receiptLines();
+    var list = document.getElementById("trayList");
+    if (!rows.length){
+      list.innerHTML = '<p class="tray-empty">손님: “What do you want?”<br>메뉴를 톡톡 눌러 담아 보세요.</p>';
+    } else {
+      list.innerHTML = rows.map(function(r){
+        return '<div class="tline">' +
+                 '<span class="em" aria-hidden="true">' + r.emoji + '</span>' +
+                 '<span class="n">' + esc(r.name) + '</span>' +
+                 '<span class="q">×' + r.q + '</span>' +
+                 '<span class="amt">' + dollars(r.sub) + '</span>' +
+                 '<button class="qbtn" data-minus="' + r.idx + '" aria-label="' + esc(r.name) + ' 빼기">−</button>' +
+               '</div>';
+      }).join("");
+    }
+    document.getElementById("trayCount").textContent = rows.length ? totalQty() + "개 담음" : "";
+
+    var total = totalAmount();
+    document.getElementById("trayTotal").textContent = dollars(total);
+    document.getElementById("payTotal").textContent = dollars(total);
+
+    var sayBtn = document.getElementById("sayTotal");
+    sayBtn.setAttribute("data-say", amountText(total));
+    sayBtn.textContent = "🔊 " + amountText(total);
+    sayBtn.classList.toggle("off", !rows.length);
+    sayBtn.disabled = !rows.length;
+
+    var inBank = (total >= 1 && total <= 30 && Math.round(total) === total);
+    document.getElementById("payNote").textContent = !rows.length
+      ? "메뉴를 담으면 금액이 자동으로 계산돼요."
+      : inBank
+        ? "원어민 음성으로 금액을 말해요. ( “How much is it?” → “It’s " + total + " dollar" + (total === 1 ? "" : "s") + "!” )"
+        : "$1~$30 사이 금액은 원어민 음성으로, 그 밖의 금액은 기기 음성으로 읽어 줘요.";
+
+    /* 영수증 */
+    var rcLines = document.getElementById("rcLines");
+    rcLines.innerHTML = rows.length
+      ? rows.map(function(r){
+          return '<div class="rc-line"><span class="it">' + esc(r.name) + ' <span class="qy">×' + r.q + '</span></span><b>' + dollars(r.sub) + '</b></div>';
+        }).join("")
+      : '<p class="rc-empty">아직 주문이 없어요.</p>';
+    document.getElementById("rcTotal").textContent = dollars(total);
+    document.getElementById("rcNo").textContent = "No. " + receiptNo();
+    document.getElementById("rcDate").textContent = todayStr();
+  }
+
+  function receiptNo(){
+    var d = new Date();
+    return String(d.getFullYear()).slice(2) + String(d.getMonth() + 1).padStart(2, "0") +
+           String(d.getDate()).padStart(2, "0") + "-" +
+           String(d.getHours()).padStart(2, "0") + String(d.getMinutes()).padStart(2, "0");
+  }
+  function todayStr(){
+    var d = new Date();
+    return d.getFullYear() + "." + String(d.getMonth() + 1).padStart(2, "0") + "." + String(d.getDate()).padStart(2, "0");
+  }
+
+  document.getElementById("orderGrid").addEventListener("click", function(e){
+    var b = e.target.closest("[data-add]");
+    if (!b) return;
+    var idx = +b.getAttribute("data-add");
+    addItem(idx);
+    renderOrder();
+    var it = null;
+    filledItems().forEach(function(x){ if (x.idx === idx) it = x; });
+    if (it) toast("손님: “" + it.name + ", please!”");
+  });
+
+  document.getElementById("trayList").addEventListener("click", function(e){
+    var b = e.target.closest("[data-minus]");
+    if (!b) return;
+    removeItem(+b.getAttribute("data-minus"));
+    renderOrder();
+  });
+
+  var tArm = false, tTimer = null, trayClearBtn = document.getElementById("trayClear");
+  trayClearBtn.addEventListener("click", function(){
+    if (!tArm){
+      tArm = true;
+      trayClearBtn.textContent = "한 번 더 누르면 비워요";
+      trayClearBtn.classList.add("arm");
+      clearTimeout(tTimer);
+      tTimer = setTimeout(function(){
+        tArm = false;
+        trayClearBtn.textContent = "트레이 비우기";
+        trayClearBtn.classList.remove("arm");
+      }, 3000);
+      return;
+    }
+    clearTimeout(tTimer);
+    tArm = false;
+    trayClearBtn.textContent = "트레이 비우기";
+    trayClearBtn.classList.remove("arm");
+    tray = {};
+    saveTray();
+    renderOrder();
+    toast("트레이를 비웠어요.");
+  });
+
+  document.getElementById("issueBtn").addEventListener("click", function(){
+    var card = document.getElementById("receipt");
+    var rows = receiptLines();
+    if (!rows.length){
+      toast("먼저 메뉴를 담아 주세요!");
+      document.getElementById("issueNote").textContent = "메뉴를 먼저 담아 볼까요? 위에서 톡 눌러 보세요!";
+      return;
+    }
+    card.classList.remove("issued");
+    void card.offsetWidth;
+    card.classList.add("issued");
+    document.getElementById("issueNote").innerHTML =
+      "발권 완료! <b>" + dollars(totalAmount()) + "</b> · 손님께 건네며 “Here you are.” 🧾";
+    speak("Here you are.", document.querySelector('#panel-order [data-say="Here you are."]'));
+    toast("영수증 발권 완료! 🧾");
+  });
+
+  /* ================= 연습 기록 지우기 ================= */
+  function bindReset(btnId, kind, total, label, after){
+    var arm = false, timer = null;
+    var btn = document.getElementById(btnId);
+    btn.addEventListener("click", function(){
+      if (!arm){
+        arm = true;
+        btn.textContent = "한 번 더 누르면 지워요";
+        btn.classList.add("arm");
+        clearTimeout(timer);
+        timer = setTimeout(function(){
+          arm = false;
+          btn.textContent = label;
+          btn.classList.remove("arm");
+        }, 3000);
+        return;
+      }
+      clearTimeout(timer);
+      arm = false;
+      btn.textContent = label;
+      btn.classList.remove("arm");
+      for (var i = 1; i <= total; i++) setDone(kind, i, false);
+      after();
+      toast("연습 기록을 지웠어요. 처음부터 다시!");
+    });
+  }
+
+  /* ================= 공통 클릭 ================= */
+  document.addEventListener("click", function(e){
+    var jump = e.target.closest("[data-jump]");
+    if (jump){ showTab(jump.getAttribute("data-jump")); return; }
+
+    var say = e.target.closest("[data-say]");
+    if (say){
+      cancelSeq();
+      speak(say.getAttribute("data-say"), say);
+      return;
+    }
+    var done = e.target.closest("[data-done]");
+    if (done){
+      toggleDone(done.getAttribute("data-kind"), parseInt(done.getAttribute("data-done"), 10));
+      return;
+    }
+    var step = e.target.closest("[data-amt-step]");
+    if (step){
+      cancelSeq();
+      var d = parseInt(step.getAttribute("data-amt-step"), 10);
+      setAmount(amountN + d);
+      return;
+    }
+  });
+
+  function setAmount(n, syncInput){
+    n = Math.min(30, Math.max(1, Math.round(n || 1)));
+    amountN = n;
+    store.set("roro.amount", String(n));
+    var inline = document.querySelector('[data-amt-inline]');
+    if (inline) inline.textContent = String(n);
+    var ko = document.querySelector('[data-amt-ko]');
+    if (ko) ko.textContent = n + "달러예요!";
+    var pron = document.querySelector('[data-amt-pron]');
+    if (pron) pron.textContent = amountPron(n);
+    var inp = document.querySelector('[data-amt-input]');
+    if (inp && syncInput !== false && String(inp.value) !== String(n)) inp.value = String(n);
+    var sayBtn = document.querySelector('[data-amt-say]');
+    if (sayBtn) sayBtn.setAttribute("data-say", amountText(n));
+    if (rpIndex === 3 && sess.get("tab") === "roleplay") renderRoleplay();
+  }
+
+  document.addEventListener("input", function(e){
+    if (!e.target.matches("[data-amt-input]")) return;
+    var v = parseInt(e.target.value, 10);
+    if (!isNaN(v) && v >= 1 && v <= 30) setAmount(v, false);
+  });
+  document.addEventListener("change", function(e){
+    if (!e.target.matches("[data-amt-input]")) return;
+    var el0 = e.target;
+    var v = parseInt(el0.value, 10);
+    if (isNaN(v)) v = amountN;
+    setAmount(v, false);
+    el0.value = String(amountN);
+  });
+
+  /* ================= 시작 ================= */
+  renderStaff();
+  renderCust();
+  renderMenuEditor();
+  renderOrder();
+
+  rpIndex = parseInt(sess.get("rp.step") || "0", 10);
+  if (isNaN(rpIndex) || rpIndex < 0 || rpIndex >= SCENES.length) rpIndex = 0;
+  renderRoleplay();
+
+  var savedTab = sess.get("tab");
+  if (savedTab && document.getElementById("panel-" + savedTab)) showTab(savedTab);
+})();
+</script>
+</body>
+</html>

@@ -81,6 +81,10 @@
   .card:hover,.card:focus-visible{transform:translateY(-2px);
     box-shadow:0 6px 0 rgba(122,16,22,.07), 0 16px 30px rgba(90,50,15,.16)}
   .card:active{transform:translateY(1px)}
+  .card.roro::before{background:linear-gradient(180deg,#7C4DFF,#C9B4FF)}
+  .card.roro .thumb{background:linear-gradient(160deg,#EFE7FF,#D3BEFF);
+    box-shadow:inset 0 -2px 0 rgba(94,53,177,.22)}
+  .card.roro .tags span{background:#E9E0FF;color:#4B2E9B}
   .thumb{
     flex:0 0 58px;width:58px;height:58px;border-radius:16px;font-size:27px;
     display:flex;align-items:center;justify-content:center;
@@ -139,6 +143,20 @@
             <span class="en">Cinema Day</span>
           </div>
           <p class="desc">7세 영어 역할극 · 원어민 음성 &amp; 스낵바 주문 연습</p>
+          <div class="tags"><span>영어</span><span>역할극</span><span>7세</span></div>
+        </div>
+        <span class="go">열기 →</span>
+      </a>
+    </li>
+    <li>
+      <a class="card roro" href="./roro-restaurant/">
+        <span class="thumb" aria-hidden="true">🍽️</span>
+        <div class="body">
+          <div class="ttl-row">
+            <h2>로로 레스토랑</h2>
+            <span class="en">Roro Restaurant</span>
+          </div>
+          <p class="desc">7세 영어 역할극 · 6칸 메뉴 만들기 &amp; 원어민 음성 주문·결제</p>
           <div class="tags"><span>영어</span><span>역할극</span><span>7세</span></div>
         </div>
         <span class="go">열기 →</span>
