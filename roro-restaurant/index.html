@@ -547,7 +547,7 @@
         <p class="p-label">CUSTOMER ASKS</p>
         <p class="p-sub" style="margin-bottom:10px">손님: “How much is it?” <button class="mini-say" data-say="How much is it?" aria-label="얼마예요? 듣기">🔊</button></p>
         <p class="p-label">TOTAL</p>
-        <p class="p-total"><b id="payTotal">$0</b><small>dollars</small></p>
+        <p class="p-total"><b id="payTotal">$0</b><small id="payUnit">dollars</small></p>
         <button class="btn-say" id="sayTotal">🔊 It’s 0 dollars!</button>
         <p class="pay-note" id="payNote">메뉴를 담으면 금액이 자동으로 계산돼요.</p>
       </div>
@@ -942,7 +942,7 @@
                   '<div class="p-body">' +
                     '<p class="p-role">🧑‍🍳 점원 · 로희</p>';
         if (p.amount){
-          html += '<p class="p-en">It\u2019s <span class="amt-inline" data-amt-inline="' + idx + '">' + amountN + '</span> dollars!</p>' +
+          html += '<p class="p-en">It\u2019s <span class="amt-inline" data-amt-inline="' + idx + '">' + amountN + '</span> <span data-amt-plural>' + (amountN === 1 ? "dollar" : "dollars") + '</span>!</p>' +
                   '<p class="p-ko" data-amt-ko="' + idx + '">' + amountN + '달러예요!</p>' +
                   '<p class="p-pron" data-amt-pron="' + idx + '">' + amountPron(amountN) + '</p>' +
                   '<div class="amt-row">' +
@@ -1363,6 +1363,7 @@
     var total = totalAmount();
     document.getElementById("trayTotal").textContent = dollars(total);
     document.getElementById("payTotal").textContent = dollars(total);
+    document.getElementById("payUnit").textContent = (Math.round(total) === 1 ? "dollar" : "dollars");
 
     var sayBtn = document.getElementById("sayTotal");
     sayBtn.setAttribute("data-say", amountText(total));
@@ -1519,6 +1520,8 @@
     if (inline) inline.textContent = String(n);
     var ko = document.querySelector('[data-amt-ko]');
     if (ko) ko.textContent = n + "달러예요!";
+    var pl = document.querySelector('[data-amt-plural]');
+    if (pl) pl.textContent = (n === 1 ? "dollar" : "dollars");
     var pron = document.querySelector('[data-amt-pron]');
     if (pron) pron.textContent = amountPron(n);
     var inp = document.querySelector('[data-amt-input]');
