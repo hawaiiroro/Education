@@ -452,13 +452,18 @@
   /* ===== 페이지: 시네마 데이 ===== */
   .top-in,.topbar,main{max-width:var(--page-max)}
   .hall{max-width:min(560px,100%)}
+  #panel-roleplay{max-width:min(100%,900px);margin-left:auto;margin-right:auto}
   .tabbar{width:calc(100% - 16px);max-width:820px}
   @media (min-width:720px){
-    .cards{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
-    .menu{grid-template-columns:repeat(auto-fit,minmax(170px,1fr))}
+    .cards{grid-template-columns:repeat(2,1fr);align-items:start}
+    .menu{grid-template-columns:repeat(3,1fr)}
     .songs{grid-template-columns:1fr 1fr}
     .tips ul{grid-template-columns:1fr 1fr}
-    .rp-nav{max-width:520px}
+  }
+  @media (min-width:1200px){
+    .cards{grid-template-columns:repeat(3,1fr)}
+    .menu{grid-template-columns:repeat(6,1fr)}
+    .songs{grid-template-columns:repeat(3,1fr)}
   }
   html[data-view="narrow"] .tabbar{max-width:520px}
 
@@ -477,7 +482,6 @@
 </div>
 <div class="vb-toast" id="vbToast" role="status" aria-live="polite"></div>
 <!-- viewctl-bar:end -->
-
 
 <header class="top">
   <div class="bulbline" aria-hidden="true"></div>

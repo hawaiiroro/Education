@@ -459,13 +459,18 @@
 
   /* ===== 페이지: 로로 레스토랑 ===== */
   .topbar,.top-in,main,footer{max-width:var(--page-max)}
+  #panel-roleplay{max-width:min(100%,900px);margin-left:auto;margin-right:auto}
   .tabbar{width:calc(100% - 16px);max-width:820px}
   @media (min-width:720px){
-    .cards{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
-    .mgrid{grid-template-columns:repeat(auto-fit,minmax(215px,1fr))}
-    .order-grid{grid-template-columns:repeat(auto-fit,minmax(160px,1fr))}
+    .cards{grid-template-columns:repeat(2,1fr);align-items:start}
+    .mgrid{grid-template-columns:repeat(3,1fr)}
+    .order-grid{grid-template-columns:repeat(3,1fr)}
     .tips ul{grid-template-columns:1fr 1fr}
-    .rp-nav{max-width:520px}
+  }
+  @media (min-width:1200px){
+    .cards{grid-template-columns:repeat(3,1fr)}
+    .mgrid{grid-template-columns:repeat(6,1fr)}
+    .order-grid{grid-template-columns:repeat(6,1fr)}
   }
   html[data-view="narrow"] .tabbar{max-width:520px}
 
@@ -484,7 +489,6 @@
 </div>
 <div class="vb-toast" id="vbToast" role="status" aria-live="polite"></div>
 <!-- viewctl-bar:end -->
-
 
 <header class="top">
   <div class="topbar"><a class="back-link" href="../" aria-label="교육자료 목차로 돌아가기">← 교육자료 목차로</a></div>

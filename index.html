@@ -173,9 +173,11 @@
 
   /* ===== 페이지: 교육자료 목차 ===== */
   main,footer{max-width:var(--page-max)}
+  .coming{max-width:min(100%,900px);margin-left:auto;margin-right:auto}
   @media (min-width:720px){
-    .cards{grid-template-columns:repeat(auto-fit,minmax(330px,1fr))}
+    .cards{grid-template-columns:repeat(2,1fr);align-items:start}
   }
+  html[data-view="narrow"] .cards{grid-template-columns:1fr}
 
 </style>
 <script>(function(){var v="wide";try{v=localStorage.getItem("pickle.view")||"wide";}catch(e){}document.documentElement.setAttribute("data-view",v==="narrow"?"narrow":"wide");})();</script>
@@ -192,7 +194,6 @@
 </div>
 <div class="vb-toast" id="vbToast" role="status" aria-live="polite"></div>
 <!-- viewctl-bar:end -->
-
 
 <header>
   <p class="eyebrow">엄마표 학습 자료</p>
