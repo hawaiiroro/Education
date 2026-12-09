@@ -788,12 +788,13 @@
         }
         var start = seg[0], end = seg[1];
         var token = ++playToken;
-        spriteStopAt = end;
+        spriteStopAt = 0;
         currentBtn = btn || null;
         if (btn) btn.classList.add("speaking");
 
         var startPlayback = function(){
           if (token !== playToken) return;
+          spriteStopAt = end;
           var p = spriteAudio.play();
           if (p && typeof p.catch === "function"){
             p.catch(function(){ if (token === playToken) stopSprite(); });
