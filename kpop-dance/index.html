@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#7C4DFF">
+<title>로희 댄스 스튜디오 · K팝 댄스 연습</title>
+<meta name="description" content="7세 로희를 위한 최신 K팝 댄스 연습실 — 선생님 시범, 혼자 따라 추기, 같이 추기, 한 곡 완주">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --lav1:#F7F3FF; --lav2:#EFE7FF; --lav3:#E6DAFF;
+    --purple:#7C4DFF; --purple-deep:#5B2FD6; --grape:#2C1B4D;
+    --pink:#FF3D8B; --pink-deep:#E01F6E; --cyan:#22D3EE; --gold:#FFC24B;
+    --paper:#FFFFFF; --ink:#2C1B4D; --muted:#7A6A9A;
+    --line:rgba(124,77,255,.16); --line2:rgba(124,77,255,.28);
+    --stage1:#1B1030; --stage2:#2A1650;
+    --shadow:0 4px 0 rgba(94,53,177,.07), 0 12px 26px rgba(84,52,160,.12);
+    --r:22px;
+  }
+  html{background:var(--lav1)}
+  body{
+    margin:0;color:var(--ink);min-height:100vh;
+    background:linear-gradient(180deg,var(--lav1) 0%,var(--lav2) 44%,var(--lav3) 100%);
+    background-attachment:fixed;
+    font-family:'Nunito','Pretendard',system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+    line-height:1.5;-webkit-font-smoothing:antialiased;
+  }
+  h1,h2,h3,.jua{font-family:'Jua','Pretendard',system-ui,sans-serif;font-weight:400}
+  img{max-width:100%;display:block}
+  button{font-family:inherit}
+
+  /* ---------- header ---------- */
+  .top{position:relative;color:#fff;background:linear-gradient(165deg,#8F6BFF 0%,#7C4DFF 42%,#E01F6E 100%);padding-bottom:0;overflow:hidden}
+  .top::after{content:"";position:absolute;inset:auto 0 0;height:16px;
+    background:radial-gradient(circle at 10px 100%, #FFF 0 7px, transparent 7px) 0 0/20px 16px repeat-x;opacity:.35}
+  .topbar{max-width:820px;margin:0 auto;padding:12px 14px 0}
+  .back-link{display:inline-flex;align-items:center;gap:5px;padding:6px 13px 7px;border-radius:999px;
+    background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.42);color:#fff;
+    font-family:'Jua',sans-serif;font-size:12.5px;line-height:1;text-decoration:none}
+  .back-link:hover,.back-link:focus-visible{background:rgba(255,255,255,.3)}
+  .top-in{max-width:820px;margin:0 auto;padding:26px 18px 26px;text-align:center;position:relative;min-width:0}
+  .kicker{margin:0 0 4px;font-size:11px;letter-spacing:.24em;color:#F0E6FF;opacity:.95}
+  .top h1{margin:0;font-size:clamp(29px,8.2vw,44px);line-height:1.06;color:#fff;
+    text-shadow:0 3px 0 rgba(60,24,140,.55), 0 0 26px rgba(255,255,255,.32)}
+  .top .sub{margin:10px 0 0;font-size:13px;color:#F3EBFF;word-break:keep-all}
+  .hero{display:flex;justify-content:center;gap:8px;margin:12px 0 -2px;font-size:24px;
+    filter:drop-shadow(0 6px 10px rgba(40,10,100,.3))}
+  .hero span{display:inline-block;animation:bob 3.2s ease-in-out infinite}
+  .hero span:nth-child(2){animation-delay:.3s}
+  .hero span:nth-child(3){animation-delay:.6s}
+  .hero span:nth-child(4){animation-delay:.9s}
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  @media (prefers-reduced-motion: reduce){.hero span{animation:none}}
+
+  /* ---------- layout ---------- */
+  main{max-width:820px;margin:0 auto;padding:18px 14px 40px}
+  .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:15px 15px 14px;margin:0 0 14px;min-width:0}
+  .ch{display:flex;align-items:center;gap:9px;margin:0 0 11px}
+  .ch h2{margin:0;font-size:18px;color:var(--purple-deep);letter-spacing:.01em}
+  .ch .badge{font-family:'Jua',sans-serif;font-size:11.5px;color:#fff;background:linear-gradient(160deg,#FF6FAE,#E01F6E);
+    border-radius:999px;padding:3px 10px 4px;white-space:nowrap}
+  .ch .sp{flex:1}
+  .ch small{font-size:11.5px;color:var(--muted);white-space:nowrap}
+  .muted{color:var(--muted)}
+
+  /* ---------- song picker ---------- */
+  .songs{display:grid;gap:9px;grid-template-columns:1fr}
+  @media (min-width:700px){.songs{grid-template-columns:repeat(3,1fr)}}
+  .song{position:relative;display:flex;align-items:center;gap:11px;text-align:left;width:100%;
+    border:2px solid transparent;border-radius:18px;background:#FAF7FF;padding:10px 12px;cursor:pointer;
+    transition:transform .12s ease,box-shadow .12s ease,border-color .12s ease;box-shadow:0 2px 0 rgba(94,53,177,.06)}
+  .song:active{transform:translateY(1px)}
+  .song[aria-pressed="true"]{border-color:var(--pink);background:#FFF3F8;box-shadow:0 4px 0 rgba(224,31,110,.16),0 10px 22px rgba(224,31,110,.12)}
+  .song .em{flex:0 0 46px;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:22px;
+    background:linear-gradient(160deg,#EFE6FF,#D8C6FF);box-shadow:inset 0 -2px 0 rgba(94,53,177,.16)}
+  .song .txt{min-width:0;flex:1 1 auto}
+  .song .t1{font-family:'Jua',sans-serif;font-size:16px;line-height:1.2;color:var(--grape);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .song .t2{font-size:11.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .song .pill{position:absolute;top:8px;right:9px;font-size:10.5px;font-weight:800;color:#8A4B00;background:#FFE6A6;
+    border-radius:999px;padding:2px 8px}
+  .song[aria-pressed="true"] .pill{background:#FFD1E2;color:#A3104B}
+
+  /* ---------- stage ---------- */
+  .stage{display:grid;gap:10px;grid-template-columns:1fr;margin:0 0 10px}
+  .screen{position:relative;border-radius:20px;overflow:hidden;background:linear-gradient(160deg,var(--stage1),var(--stage2));
+    border:1px solid rgba(124,77,255,.3);box-shadow:0 10px 26px rgba(40,14,80,.22);min-width:0}
+  .sh{display:flex;align-items:center;gap:7px;padding:7px 11px;font-family:'Jua',sans-serif;font-size:12.5px;color:#F3E9FF;
+    background:rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08)}
+  .sh em{font-style:normal;font-size:11px;color:#C9B8F0;font-family:'Nunito',sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sh .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 8px var(--cyan);flex:0 0 auto}
+  .sh .dot.pink{background:var(--pink);box-shadow:0 0 8px var(--pink)}
+  .ytwrap{position:relative;width:100%;aspect-ratio:16/9;background:#0B0618}
+  #player,#player iframe{position:absolute;inset:0;width:100%!important;height:100%!important;border:0}
+  .audiocover{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;
+    background:linear-gradient(160deg,#2A1650,#4A1E6E);color:#fff;text-align:center;padding:8px;z-index:3}
+  .audiocover b{font-family:'Jua',sans-serif;font-size:15px;letter-spacing:.02em}
+  .audiocover span{font-size:11.5px;color:#E3D4FF}
+  .stage[data-mode="solo"] .audiocover{display:flex}
+  .errbox{position:absolute;inset:0;z-index:5;display:none;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+    background:rgba(20,8,40,.94);color:#fff;text-align:center;padding:14px}
+  .errbox.show{display:flex}
+  .errbox b{font-family:'Jua',sans-serif;font-size:15px}
+  .errbox p{margin:0;font-size:12px;color:#D9CBF5}
+  .errbox .lk{font-size:12.5px;font-weight:800;color:#fff;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.34);
+    border-radius:999px;padding:7px 14px;text-decoration:none}
+
+  .camwrap{position:relative;width:100%;aspect-ratio:16/9;background:#120A24;overflow:hidden}
+  #cam{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s ease;background:#120A24}
+  #cam.on{opacity:1}
+  body.mirror-cam #cam{transform:scaleX(-1)}
+  .camph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;
+    text-align:center;padding:12px;color:#EADEFF;z-index:2}
+  .camph.hide{display:none}
+  .camph p{margin:0;font-size:12px;color:#C9B8F0;max-width:280px;word-break:keep-all}
+  .cam-btn{font-family:'Jua',sans-serif;font-size:15px;color:#3A1070;background:linear-gradient(160deg,#FFE9F3,#FFC2DC);
+    border:0;border-radius:999px;padding:11px 20px 12px;box-shadow:0 4px 0 rgba(224,31,110,.3);cursor:pointer}
+  .cam-btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(224,31,110,.3)}
+  .cdown{position:absolute;inset:0;display:none;place-items:center;background:rgba(12,4,26,.55);z-index:4}
+  .cdown.on{display:grid}
+  .cdown span{font-family:'Jua',sans-serif;font-size:clamp(70px,26vw,130px);color:#fff;line-height:1;
+    text-shadow:0 0 26px var(--pink),0 0 60px rgba(255,61,139,.6);animation:pop .6s ease both}
+  @keyframes pop{from{transform:scale(.5);opacity:.2}to{transform:scale(1);opacity:1}}
+  .beatdots{position:absolute;left:50%;bottom:9px;transform:translateX(-50%);display:none;gap:7px;z-index:5}
+  .beatdots.on{display:flex}
+  .beatdots i{width:11px;height:11px;border-radius:50%;background:rgba(255,255,255,.32);transition:transform .08s,background .08s}
+  .beatdots i.hit{background:var(--cyan);transform:scale(1.5);box-shadow:0 0 14px var(--cyan)}
+
+  /* stage modes */
+  .stage[data-mode="solo"] .screen.teacher .ytwrap{aspect-ratio:auto;height:86px}
+  .stage[data-mode="solo"] .screen.mine .camwrap{aspect-ratio:auto;height:min(56vh,420px)}
+  .stage[data-mode="watch"] .screen.mine .camwrap{aspect-ratio:auto;height:150px}
+  @media (min-width:760px){
+    .stage[data-mode="together"]{grid-template-columns:1fr 1fr;align-items:start}
+    .stage[data-mode="watch"] .screen.mine .camwrap{height:190px}
+    .stage[data-mode="solo"] .screen.mine .camwrap{height:min(58vh,470px)}
+  }
+  .stage[data-mode="together"] .screen.mine .camwrap{aspect-ratio:16/9}
+
+  /* ---------- timeline ---------- */
+  .tl{display:flex;align-items:center;gap:9px;margin:10px 2px 0}
+  .tl .tm{font-family:'Nunito',sans-serif;font-size:11.5px;font-weight:800;color:#D9CBF5;min-width:34px;text-align:center;
+    font-variant-numeric:tabular-nums}
+  .tlbar{position:relative;flex:1;height:12px;border-radius:999px;background:rgba(255,255,255,.16);cursor:pointer;overflow:hidden;
+    border:1px solid rgba(255,255,255,.16)}
+  .tlbar .tlf{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:999px;background:linear-gradient(90deg,#FF6FAE,#22D3EE)}
+  .tlbar .seg{position:absolute;top:0;bottom:0;background:rgba(255,255,255,.14);border-left:1px solid rgba(255,255,255,.3)}
+  .tlbar .mka,.tlbar .mkb{position:absolute;top:-3px;bottom:-3px;width:3px;border-radius:2px;background:var(--gold);display:none}
+  .tl{background:rgba(12,4,26,.55);padding:7px 11px;border-radius:14px;margin-top:0}
+  .tlrow{background:linear-gradient(160deg,var(--stage1),var(--stage2));border-radius:0 0 0 0;padding:6px 10px 8px}
+
+  /* ---------- controls ---------- */
+  .crow{display:flex;flex-wrap:wrap;gap:7px;align-items:center}
+  .crow + .crow{margin-top:9px}
+  .lab{font-family:'Jua',sans-serif;font-size:12.5px;color:var(--muted);margin-right:1px}
+  .chip{font-family:'Nunito',sans-serif;font-weight:800;font-size:13px;color:#5B2FD6;background:#F1EAFF;
+    border:1.5px solid transparent;border-radius:999px;padding:8px 13px;cursor:pointer;line-height:1}
+  .chip:active{transform:translateY(1px)}
+  .chip[aria-pressed="true"]{background:linear-gradient(160deg,#8F6BFF,#6B3BE0);color:#fff;box-shadow:0 3px 0 rgba(70,36,150,.3)}
+  .chip.wide{padding:9px 15px}
+  .chip.pink[aria-pressed="true"]{background:linear-gradient(160deg,#FF6FAE,#E01F6E);box-shadow:0 3px 0 rgba(190,20,90,.3)}
+  .chip.ghost{background:#fff;border-color:var(--line2)}
+
+  /* ---------- routine ---------- */
+  .steps{display:grid;gap:8px;grid-template-columns:1fr 1fr}
+  .stepbtn{position:relative;display:flex;flex-direction:column;gap:2px;text-align:left;cursor:pointer;
+    background:#FAF7FF;border:2px solid transparent;border-radius:16px;padding:10px 12px 11px;
+    box-shadow:0 2px 0 rgba(94,53,177,.07);color:var(--grape)}
+  .stepbtn .n{font-family:'Jua',sans-serif;font-size:11px;color:#fff;background:var(--purple);border-radius:999px;
+    padding:2px 8px;align-self:flex-start;margin-bottom:2px}
+  .stepbtn .t{font-family:'Jua',sans-serif;font-size:14.5px;line-height:1.2}
+  .stepbtn .d{font-size:11px;color:var(--muted);line-height:1.3}
+  .stepbtn[aria-pressed="true"]{border-color:var(--pink);background:#FFF3F8;box-shadow:0 4px 0 rgba(224,31,110,.18)}
+  .stepbtn[aria-pressed="true"] .n{background:linear-gradient(160deg,#FF6FAE,#E01F6E)}
+  .stepbtn.done .n::after{content:" ✓"}
+  .rnow{margin:11px 0 0;padding:11px 13px;border-radius:14px;background:linear-gradient(160deg,#F3EDFF,#E9DEFF);
+    font-size:13px;color:#4A2C8C;word-break:keep-all}
+  .rnow b{font-family:'Jua',sans-serif;font-size:14.5px;color:#5B2FD6}
+  .nextrow{display:flex;gap:8px;margin-top:10px}
+  .nextrow .go{flex:1;font-family:'Jua',sans-serif;font-size:15px;color:#fff;border:0;border-radius:14px;padding:12px;
+    background:linear-gradient(160deg,#FF6FAE,#E01F6E);box-shadow:0 4px 0 rgba(190,20,90,.3);cursor:pointer}
+  .nextrow .go:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(190,20,90,.3)}
+
+  /* ---------- chapters ---------- */
+  .chaps{display:grid;gap:8px;grid-template-columns:1fr}
+  @media (min-width:600px){.chaps{grid-template-columns:1fr 1fr}}
+  .chap{display:flex;align-items:center;gap:10px;width:100%;text-align:left;cursor:pointer;
+    background:#fff;border:1.5px solid var(--line);border-radius:15px;padding:10px 12px;color:var(--ink);
+    transition:border-color .12s,background .12s}
+  .chap:active{transform:translateY(1px)}
+  .chap[aria-pressed="true"]{border-color:var(--purple);background:#F6F1FF;box-shadow:0 0 0 3px rgba(124,77,255,.12)}
+  .chap .num{flex:0 0 26px;width:26px;height:26px;border-radius:9px;display:grid;place-items:center;font-weight:800;font-size:12.5px;
+    background:#EFE7FF;color:#5B2FD6}
+  .chap[aria-pressed="true"] .num{background:linear-gradient(160deg,#8F6BFF,#6B3BE0);color:#fff}
+  .chap .c1{font-family:'Jua',sans-serif;font-size:14.5px;line-height:1.2}
+  .chap .c2{font-size:11px;color:var(--muted);line-height:1.3}
+  .chap .at{margin-left:auto;font-size:11.5px;font-weight:800;color:var(--purple);font-variant-numeric:tabular-nums}
+
+  /* ---------- custom ---------- */
+  .customrow{display:flex;gap:8px;flex-wrap:wrap}
+  .customrow input{flex:1 1 200px;min-width:0;font-family:inherit;font-size:14px;color:var(--ink);
+    border:1.5px solid var(--line2);border-radius:13px;padding:11px 13px;background:#FBF9FF}
+  .customrow button{font-family:'Jua',sans-serif;font-size:14px;color:#fff;border:0;border-radius:13px;padding:11px 16px;
+    background:linear-gradient(160deg,#8F6BFF,#5B2FD6);box-shadow:0 4px 0 rgba(70,36,150,.25);cursor:pointer}
+  .customrow button:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(70,36,150,.25)}
+  .hint{margin:8px 0 0;font-size:11.5px;color:var(--muted);word-break:keep-all}
+  .hint b{color:#5B2FD6}
+
+  footer{max-width:820px;margin:0 auto;padding:4px 18px 34px;text-align:center;font-size:11.5px;color:var(--muted)}
+
+  /* toast */
+  .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translate(-50%,14px);
+    background:rgba(30,12,50,.94);color:#FFF3FA;font-size:13px;font-weight:700;padding:11px 18px;border-radius:999px;
+    max-width:calc(100% - 36px);text-align:center;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:120}
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+</style>
+<!-- viewctl:start -->
+<style>
+
+  /* ===== 화면 폭·전체화면 조절 (viewctl) ===== */
+  :root{--page-max:100%;--vb-bg:linear-gradient(180deg,#5B2FD6,#7C4DFF);--vb-ink:#F7F1FF;--vb-line:rgba(255,255,255,.22);--vb-on-bg:#FFF3FA;--vb-on-ink:#5B2FD6}
+  html[data-view="narrow"]{--page-max:560px}
+  .viewbar{
+    position:sticky;top:0;z-index:90;
+    display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;
+    padding:calc(6px + env(safe-area-inset-top)) 12px 6px;
+    background:var(--vb-bg);color:var(--vb-ink);
+    border-bottom:1px solid var(--vb-line);
+    box-shadow:0 2px 12px rgba(60,30,10,.10);
+    font-size:12px;font-family:'Pretendard',system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+  }
+  .vb-group{display:inline-flex;padding:2px;gap:2px;border-radius:999px;background:rgba(0,0,0,.18)}
+  .vb-btn{
+    border:1px solid transparent;background:transparent;color:inherit;font:inherit;font-weight:800;
+    font-size:12px;line-height:1;padding:7px 11px;border-radius:999px;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;white-space:nowrap;
+  }
+  .vb-btn[aria-pressed="true"]{background:var(--vb-on-bg);color:var(--vb-on-ink);border-color:var(--vb-on-bg);box-shadow:0 2px 0 rgba(0,0,0,.14)}
+  .vb-btn:hover{background:rgba(255,255,255,.16)}
+  .vb-btn[aria-pressed="true"]:hover{background:var(--vb-on-bg)}
+  .vb-fs{border-color:var(--vb-line);background:rgba(255,255,255,.10);font-weight:700}
+  .vb-toast{
+    position:fixed;left:50%;bottom:calc(94px + env(safe-area-inset-bottom));transform:translate(-50%,12px);
+    background:rgba(30,22,16,.94);color:#FFF3DE;font-size:12.5px;font-weight:700;padding:10px 16px;border-radius:999px;
+    max-width:calc(100% - 40px);text-align:center;opacity:0;pointer-events:none;
+    transition:opacity .2s ease,transform .2s ease;z-index:99;
+  }
+  .vb-toast.on{opacity:1;transform:translate(-50%,0)}
+  html.fs-fallback header{display:none !important}
+  @media (max-width:430px){.vb-btn{font-size:11.5px;padding:6px 9px}}
+  /* 좁게(기본폭) 모드에서는 휴대폰처럼 한 줄씩 */
+  html[data-view="narrow"] main,
+  html[data-view="narrow"] footer,
+  html[data-view="narrow"] .top-in,
+  html[data-view="narrow"] .topbar{max-width:min(560px,100%)}
+  html[data-view="narrow"] .cards,
+  html[data-view="narrow"] .songs,
+  html[data-view="narrow"] .chaps{grid-template-columns:1fr}
+
+  /* ===== 페이지: 로희 댄스 스튜디오 ===== */
+  .topbar,.top-in,main,footer{max-width:var(--page-max)}
+  @media (min-width:720px){
+    .songs{grid-template-columns:repeat(3,1fr)}
+    .chaps{grid-template-columns:1fr 1fr}
+  }
+  html[data-view="narrow"] .songs,html[data-view="narrow"] .chaps{grid-template-columns:1fr}
+</style>
+<script>(function(){var v="wide";try{v=localStorage.getItem("pickle.view")||"wide";}catch(e){}document.documentElement.setAttribute("data-view",v==="narrow"?"narrow":"wide");})();</script>
+<!-- viewctl:end -->
+</head>
+<body class="mirror-cam">
+<!-- viewctl-bar:start -->
+<div class="viewbar" role="group" aria-label="화면 보기 설정">
+  <div class="vb-group" role="group" aria-label="화면 폭">
+    <button type="button" class="vb-btn" data-view-set="wide" aria-pressed="true" title="화면 폭에 꽉 차게 보기">🖥️ 꽉차게</button>
+    <button type="button" class="vb-btn" data-view-set="narrow" aria-pressed="false" title="휴대폰 폭으로 좁게 보기">📱 기본폭</button>
+  </div>
+  <button type="button" class="vb-btn vb-fs" id="vbFull" aria-pressed="false" title="브라우저 안내줄까지 숨기고 전체화면">⛶ 전체화면</button>
+</div>
+<div class="vb-toast" id="vbToast" role="status" aria-live="polite"></div>
+<!-- viewctl-bar:end -->
+
+<header class="top">
+  <div class="topbar"><a class="back-link" href="../" aria-label="교육자료 목차로 돌아가기">← 교육자료 목차로</a></div>
+  <div class="top-in">
+    <p class="kicker">ROHEE'S K-POP DANCE STUDIO</p>
+    <h1>로희 댄스 스튜디오</h1>
+    <p class="sub">선생님이 추고 · 로희가 따라 추고 · 같이 추는<br>최신 K팝 댄스 연습실</p>
+    <div class="hero" aria-hidden="true"><span>💃</span><span>🎤</span><span>✨</span><span>🎧</span></div>
+  </div>
+</header>
+
+<main>
+  <!-- ============ 곡 고르기 ============ -->
+  <section class="card">
+    <div class="ch">
+      <h2>🎵 오늘의 곡</h2>
+      <span class="sp"></span>
+      <small id="songMeta">곡을 골라 주세요</small>
+    </div>
+    <div class="songs" id="songs" role="group" aria-label="곡 고르기"></div>
+  </section>
+
+  <!-- ============ 스테이지 ============ -->
+  <section class="card" style="padding:11px 11px 12px">
+    <div class="stage" id="stage" data-mode="watch">
+      <div class="screen teacher">
+        <div class="sh"><i class="dot"></i>선생님 <em id="teacherWho">—</em></div>
+        <div class="ytwrap" id="ytwrap">
+          <div id="player"></div>
+          <div class="audiocover"><b>🎵 음악만 나와요</b><span>선생님은 잠깐 쉬는 중 · 이제 로희 차례!</span></div>
+          <div class="errbox" id="errbox">
+            <b>이 영상은 여기서 재생이 안 돼요</b>
+            <p id="errmsg">다른 영상으로 바꿔 볼게요.</p>
+            <a class="lk" id="errlink" href="#" target="_blank" rel="noopener">유튜브에서 보기 ↗</a>
+          </div>
+        </div>
+        <div class="tlrow">
+          <div class="tl">
+            <span class="tm" id="tNow">0:00</span>
+            <div class="tlbar" id="tlbar" role="slider" aria-label="영상 위치" tabindex="0" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+              <div class="tlf" id="tlf"></div>
+              <div class="mka" id="mka"></div>
+              <div class="mkb" id="mkb"></div>
+            </div>
+            <span class="tm" id="tEnd">0:00</span>
+          </div>
+        </div>
+      </div>
+      <div class="screen mine">
+        <div class="sh"><i class="dot pink"></i>로희 <em id="camState">카메라 꺼짐</em></div>
+        <div class="camwrap">
+          <video id="cam" playsinline autoplay muted></video>
+          <div class="camph" id="camPh">
+            <button type="button" class="cam-btn" id="camBtn">📷 내 모습 켜기</button>
+            <p id="camMsg">카메라를 켜면 거울처럼 내가 추는 모습이 보여요</p>
+          </div>
+          <div class="cdown" id="cdown"><span>3</span></div>
+          <div class="beatdots" id="beatDots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 컨트롤 -->
+    <div class="crow" style="margin-top:11px">
+      <span class="lab">재생</span>
+      <button type="button" class="chip wide pink" id="btnToggle" aria-pressed="false">▶︎ 재생</button>
+      <button type="button" class="chip" id="btnReplay">⏮ 구간 처음</button>
+      <button type="button" class="chip" id="btnFullPlay">🎬 전체 재생</button>
+    </div>
+    <div class="crow">
+      <span class="lab">속도</span>
+      <button type="button" class="chip" data-speed="0.75" aria-pressed="false">0.75배</button>
+      <button type="button" class="chip" data-speed="1" aria-pressed="true">1배</button>
+      <button type="button" class="chip" data-speed="0.5" aria-pressed="false">0.5배</button>
+      <span class="lab" style="margin-left:6px">화면</span>
+      <button type="button" class="chip" id="btnMirrorV" aria-pressed="true">🪞 영상 거울</button>
+      <button type="button" class="chip" id="btnMirrorC" aria-pressed="true">🙋 내 화면 거울</button>
+    </div>
+    <div class="crow">
+      <span class="lab">반복</span>
+      <button type="button" class="chip" id="btnLoop" aria-pressed="false">🔁 현재 동작 반복</button>
+      <button type="button" class="chip ghost" id="btnA">A 찍기</button>
+      <button type="button" class="chip ghost" id="btnB">B 찍기</button>
+      <button type="button" class="chip ghost" id="btnABClear">A-B 지우기</button>
+      <span class="lab" style="margin-left:6px">박자</span>
+      <button type="button" class="chip" id="btnMetro" aria-pressed="false">🥁 카운트</button>
+      <button type="button" class="chip ghost" id="btnTempo">100</button>
+    </div>
+  </section>
+
+  <!-- ============ 4단계 루틴 ============ -->
+  <section class="card">
+    <div class="ch">
+      <h2>🏫 오늘의 댄스 수업</h2>
+      <span class="badge">4단계</span>
+      <span class="sp"></span>
+      <small>학원에서 배우는 순서 그대로</small>
+    </div>
+    <div class="steps" id="steps"></div>
+    <div class="rnow" id="rnow">① <b>선생님을 봐요</b> — 어떤 동작인지 눈으로 먼저 익혀요.</div>
+    <div class="nextrow">
+      <button type="button" class="go" id="btnNext">다음 단계로 ▶</button>
+    </div>
+  </section>
+
+  <!-- ============ 단계별 동작 ============ -->
+  <section class="card">
+    <div class="ch">
+      <h2>💃 단계별 동작</h2>
+      <span class="sp"></span>
+      <small id="chapWho">선생님 영상 구간</small>
+    </div>
+    <div class="chaps" id="chaps" role="group" aria-label="단계별 동작"></div>
+    <p class="hint">구간 시각은 선생님 영상 설명란에 적힌 타임스탬프를 그대로 썼어요. 누르면 그 동작부터 시작해요.</p>
+  </section>
+
+  <!-- ============ 내 영상 ============ -->
+  <section class="card">
+    <div class="ch">
+      <h2>🔗 내 영상 불러오기</h2>
+      <span class="sp"></span>
+      <small>유튜브 링크를 붙여 넣기</small>
+    </div>
+    <div class="customrow">
+      <input id="customUrl" type="url" inputmode="url" autocomplete="off" placeholder="https://youtu.be/... 또는 영상 주소">
+      <button type="button" id="btnCustom">불러오기</button>
+    </div>
+    <p class="hint">좋아하는 다른 K팝 영상도 바로 연습할 수 있어요. 영상이 열리면 <b>4개 연습 구간</b>으로 자동으로 나눠 줘요.</p>
+  </section>
+</main>
+
+<footer>로희 댄스 스튜디오 · 오늘도 신나게! 💜</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="https://www.youtube.com/iframe_api" async></script>
+<script>
+(function(){
+"use strict";
+
+/* =====================================================================
+   곡 목록 — 단계 시각(t)은 각 선생님 영상 설명란의 공개 타임스탬프를 그대로 사용
+   ===================================================================== */
+var SONGS = [
+  {
+    key:"itsme",
+    title:"It’s Me",
+    artist:"아일릿 (ILLIT)",
+    year:"2026",
+    diff:"쉬움",
+    emoji:"💙",
+    pill:"최신곡",
+    lesson:{ id:"TCWzzxVN-V4", who:"베바 댄스 선생님" },
+    full:{ id:"dpJfhmeBdfU", who:"아일릿 안무 (거울)" },
+    steps:[
+      {t:0,   name:"인사하고 미리 보기", note:"오늘 배울 동작 구경"},
+      {t:31,  name:"동작 하나씩 배우기", note:"천천히 설명"},
+      {t:404, name:"전체 이어서 추기", note:"느리게 한 번에"},
+      {t:512, name:"음악 50%", note:"반 속도로"},
+      {t:545, name:"음악 75%", note:"조금 빠르게"},
+      {t:570, name:"음악 100%", note:"진짜 속도!"}
+    ]
+  },
+  {
+    key:"golden",
+    title:"GOLDEN",
+    artist:"HUNTR/X · 케이팝 데몬 헌터스",
+    year:"2025",
+    diff:"보통",
+    emoji:"💛",
+    pill:"인기",
+    lesson:{ id:"bKom4JESXRk", who:"SHERO 루나 선생님" },
+    full:{ id:"SwCLPfifbEg", who:"포니스쿼드 안무" },
+    steps:[
+      {t:0,   name:"인사하고 준비", note:"후렴 안무부터"},
+      {t:13,  name:"카운트로 배우기", note:"하나 둘 셋 넷!"},
+      {t:160, name:"후렴 75%", note:"천천히"},
+      {t:211, name:"후렴 100%", note:"진짜 속도!"}
+    ]
+  },
+  {
+    key:"supershy",
+    title:"Super Shy",
+    artist:"뉴진스 (NewJeans)",
+    year:"2023",
+    diff:"아주 쉬움",
+    emoji:"💚",
+    pill:"처음용",
+    lesson:{ id:"6A01kbd9v_0", who:"LEIA 선생님" },
+    full:{ id:"Zal7oQX9v3E", who:"뉴진스 안무 (거울)" },
+    steps:[
+      {t:0,   name:"첫 번째 후렴", note:"50% → 75% → 100%"},
+      {t:144, name:"1절 배우기", note:"노래 앞부분"},
+      {t:226, name:"프리코러스", note:"후렴 전 부분"},
+      {t:310, name:"두 번째 후렴", note:"한 번 더!"},
+      {t:449, name:"전체 이어서 추기", note:"처음부터 끝까지"}
+    ]
+  }
+];
+
+var STEP_INFO = [
+  {n:"1단계", t:"선생님 보기", d:"눈으로 먼저 익혀요"},
+  {n:"2단계", t:"나 혼자 추기", d:"3·2·1 하고 시작!"},
+  {n:"3단계", t:"같이 추기", d:"나란히 서서"},
+  {n:"4단계", t:"한 곡 완주", d:"처음부터 끝까지"}
+];
+
+/* ---------------- 상태 ---------------- */
+var state = {
+  song:0,          // 곡 index (custom 곡은 -1)
+  custom:null,     // {vid, title, steps:[]}
+  chapter:0,
+  step:1,
+  speed:1,
+  loop:false,
+  mirrorVideo:true,
+  mirrorCam:true,
+  metro:false,
+  tempo:100,
+  mode:"watch",
+  kind:"lesson",   // lesson | full
+  dur:0,
+  segEnd:0,        // step1 자동 정지 지점
+  playThrough:false,
+  camOn:false
+};
+var ab = {a:null, b:null};
+var yt = null, ytReady = false, polling = null, pendingAction = null;
+
+/* ---------------- 작은 도우미 ---------------- */
+function $(id){ return document.getElementById(id); }
+function fmt(sec){
+  sec = Math.max(0, Math.floor(sec||0));
+  var m = Math.floor(sec/60), s = sec%60;
+  return m + ":" + (s<10?"0":"") + s;
+}
+var toastTimer = null;
+function toast(msg){
+  var el = $("toast");
+  el.textContent = msg;
+  el.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ el.classList.remove("on"); }, 2100);
+}
+
+/* =====================================================================
+   곡 / 단계 데이터
+   ===================================================================== */
+function curSong(){
+  if (state.song === -1 && state.custom) return state.custom;
+  return SONGS[state.song] || SONGS[0];
+}
+function curSteps(){ return curSong().steps || []; }
+function lessonId(){ var s = curSong(); return (s.lesson && s.lesson.id) || s.full.id; }
+function fullId(){ var s = curSong(); return (s.full && s.full.id) || s.lesson.id; }
+function chapterRange(i){
+  var st = curSteps();
+  if (!st.length) return [0, Math.max(state.dur, 0)];
+  var a = st[i] ? st[i].t : 0;
+  var b;
+  if (i + 1 < st.length) b = st[i+1].t;
+  else b = state.dur > a ? state.dur : a + 30;
+  return [a, b];
+}
+
+/* =====================================================================
+   곡 고르기 렌더
+   ===================================================================== */
+function renderSongs(){
+  var box = $("songs");
+  box.innerHTML = "";
+  SONGS.forEach(function(s, i){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "song";
+    b.setAttribute("aria-pressed", (state.song === i) ? "true" : "false");
+    b.innerHTML =
+      '<span class="em" aria-hidden="true">' + s.emoji + '</span>' +
+      '<span class="txt"><span class="t1">' + s.title + '</span>' +
+      '<span class="t2">' + s.artist + ' · ' + s.diff + '</span></span>' +
+      '<span class="pill">' + s.pill + '</span>';
+    b.addEventListener("click", function(){ selectSong(i); });
+    box.appendChild(b);
+  });
+  // 커스텀 곡
+  if (state.custom){
+    var c = document.createElement("button");
+    c.type = "button";
+    c.className = "song";
+    c.setAttribute("aria-pressed", (state.song === -1) ? "true" : "false");
+    c.innerHTML = '<span class="em" aria-hidden="true">🔗</span>' +
+      '<span class="txt"><span class="t1">내가 넣은 영상</span>' +
+      '<span class="t2">' + (state.custom.title || "내 영상") + '</span></span>' +
+      '<span class="pill">내 영상</span>';
+    c.addEventListener("click", function(){ selectSong(-1); });
+    box.appendChild(c);
+  }
+}
+
+function renderChapters(){
+  var box = $("chaps");
+  box.innerHTML = "";
+  var st = curSteps();
+  $("chapWho").textContent = (state.song === -1) ? "내 영상 연습 구간" : (curSong().lesson.who + " 구간");
+  if (!st.length){
+    box.innerHTML = '<p class="hint">영상이 열리면 연습 구간이 자동으로 만들어져요.</p>';
+    return;
+  }
+  st.forEach(function(s, i){
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "chap";
+    b.setAttribute("aria-pressed", (state.chapter === i) ? "true" : "false");
+    b.innerHTML = '<span class="num">' + (i+1) + '</span>' +
+      '<span><span class="c1">' + s.name + '</span><span class="c2">' + (s.note||"") + '</span></span>' +
+      '<span class="at">' + fmt(s.t) + '</span>';
+    b.addEventListener("click", function(){
+      state.chapter = i;
+      renderChapters();
+      setStep(1, { autoplay:true });
+    });
+    box.appendChild(b);
+  });
+  markSegments();
+}
+
+function renderSteps(){
+  var box = $("steps");
+  box.innerHTML = "";
+  STEP_INFO.forEach(function(s, i){
+    var n = i + 1;
+    var b = document.createElement("button");
+    b.type = "button";
+    b.className = "stepbtn" + (state.step === n ? "" : "");
+    b.setAttribute("aria-pressed", state.step === n ? "true" : "false");
+    b.innerHTML = '<span class="n">' + s.n + '</span><span class="t">' + s.t + '</span><span class="d">' + s.d + '</span>';
+    b.addEventListener("click", function(){ setStep(n, { autoplay:true }); });
+    box.appendChild(b);
+  });
+}
+
+/* =====================================================================
+   유튜브 플레이어
+   ===================================================================== */
+window.onYouTubeIframeAPIReady = function(){
+  ytReady = true;
+  createPlayer();
+};
+
+function createPlayer(){
+  if (!ytReady) return;
+  if (yt){
+    // 이미 있으면 영상만 교체
+    return;
+  }
+  yt = new YT.Player("player", {
+    videoId: lessonId(),
+    playerVars: {
+      playsinline: 1, rel: 0, modestbranding: 1, controls: 0,
+      disablekb: 1, fs: 0, iv_load_policy: 3, enablejsapi: 1,
+      origin: location.origin, hl: "ko"
+    },
+    events: {
+      onReady: function(){
+        state.dur = yt.getDuration() || 0;
+        $("tEnd").textContent = fmt(state.dur);
+        applyMirror();
+        if (pendingAction){ var f = pendingAction; pendingAction = null; f(); }
+      },
+      onStateChange: function(e){
+        var s = e.data;
+        if (s === YT.PlayerState.PLAYING){
+          state.playing = true;
+          setToggleLabel(true);
+          setSpeedNow();
+          startPoll();
+        } else if (s === YT.PlayerState.PAUSED || s === YT.PlayerState.ENDED){
+          state.playing = false;
+          setToggleLabel(false);
+          stopPoll();
+          if (s === YT.PlayerState.ENDED) onEnded();
+        }
+        if (s === YT.PlayerState.PLAYING && !state.dur){
+          state.dur = yt.getDuration() || 0;
+          $("tEnd").textContent = fmt(state.dur);
+          if (state.song === -1) buildCustomSteps();
+        }
+      },
+      onError: function(e){ showError(e.data); }
+    }
+  });
+}
+
+function applyMirror(){
+  var wrap = $("ytwrap");
+  if (!wrap) return;
+  var m = state.mirrorVideo ? -1 : 1;
+  $("player").style.transform = "scaleX(" + m + ")";
+  if (yt && yt.getIframe && yt.getIframe()){
+    yt.getIframe().style.transform = "scaleX(" + m + ")";
+  }
+}
+
+function showError(code){
+  var el = $("errbox");
+  var msg = "다른 영상으로 바꿔 볼게요.";
+  if (code === 101 || code === 150) msg = "선생님이 이 영상은 밖에서 못 보게 막아 두었어요. (Error " + code + ")";
+  else if (code === 100) msg = "영상이 삭제되었거나 비공개예요. (Error 100)";
+  else if (code === 2) msg = "영상 주소가 올바르지 않아요. (Error 2)";
+  else if (code === 5) msg = "지금은 재생할 수 없어요. 잠시 뒤 다시 해 봐요. (Error 5)";
+  $("errmsg").textContent = msg;
+  $("errlink").href = "https://www.youtube.com/watch?v=" + (state.kind === "full" ? fullId() : lessonId());
+  el.classList.add("show");
+}
+function clearError(){ $("errbox").classList.remove("show"); }
+
+/* =====================================================================
+   재생 제어
+   ===================================================================== */
+function ensurePlayer(then){
+  if (yt && yt.loadVideoById){ then(); return; }
+  pendingAction = then;
+  createPlayer();
+  // API 가 늦게 오는 경우 대비
+  var tries = 0;
+  var t = setInterval(function(){
+    tries++;
+    if (yt && yt.loadVideoById && pendingAction){
+      var f = pendingAction; pendingAction = null;
+      clearInterval(t); f();
+    }
+    if (tries > 40) clearInterval(t);
+  }, 250);
+}
+
+function loadKind(kind, start, autoplay){
+  var id = (kind === "full") ? fullId() : lessonId();
+  state.kind = kind;
+  clearError();
+  ensurePlayer(function(){
+    var from = start || 0;
+    if (yt.getVideoData && yt.getVideoData().video_id === id){
+      yt.seekTo(from, true);
+      if (autoplay) yt.playVideo();
+      return;
+    }
+    yt.loadVideoById({ videoId: id, startSeconds: from });
+    if (autoplay) setTimeout(function(){ try{ yt.playVideo(); }catch(e){} }, 400);
+  })
+  ;
+}
+
+function playChapter(i, opts){
+  opts = opts || {};
+  state.chapter = i;
+  var r = chapterRange(i);
+  loadKind("lesson", r[0], true);
+  if (opts.autopause){ state.segEnd = r[1]; } else { state.segEnd = 0; }
+  renderChapters();
+  applyMirror();
+}
+
+function playFull(){
+  state.chapter = 0;
+  state.segEnd = 0;
+  loadKind("full", 0, true);
+  renderChapters();
+  $("tEnd").textContent = "—";
+}
+
+function setSpeedNow(){
+  if (yt && yt.setPlaybackRate){
+    try { yt.setPlaybackRate(state.speed); } catch(e){}
+  }
+}
+function playSoon(){
+  var tries = 0;
+  var t = setInterval(function(){
+    tries++;
+    try {
+      if (yt && yt.playVideo){
+        var st = yt.getPlayerState();
+        if (st !== 1 && st !== 3) yt.playVideo();
+        if (st === 1){ clearInterval(t); return; }
+      }
+    } catch(e){}
+    if (tries > 15) clearInterval(t);
+  }, 250);
+}
+
+function confetti(){
+  var ems = ["🎉","✨","👏","💖","⭐","🎊"];
+  for (var i = 0; i < 18; i++){
+    var s = document.createElement("span");
+    s.textContent = ems[i % ems.length];
+    s.style.cssText = "position:fixed;left:" + (8 + Math.random()*84) + "%;top:-40px;font-size:" +
+      (18 + Math.random()*22) + "px;z-index:130;pointer-events:none;transition:transform 1.6s linear,opacity 1.6s linear";
+    document.body.appendChild(s);
+    (function(el){
+      setTimeout(function(){
+        el.style.transform = "translateY(" + (window.innerHeight + 90) + "px) rotate(" + (Math.random()*540-270) + "deg)";
+        el.style.opacity = "0.2";
+      }, 20 + Math.random()*220);
+      setTimeout(function(){ el.remove(); }, 2200);
+    })(s);
+  }
+}
+
+function setToggleLabel(playing){
+  var b = $("btnToggle");
+  b.textContent = playing ? "⏸ 잠깐 멈추기" : "▶︎ 재생";
+  b.setAttribute("aria-pressed", playing ? "true" : "false");
+}
+
+/* =====================================================================
+   진행 감시 (구간 끝 정지 · A-B 반복 · 진행바)
+   ===================================================================== */
+function startPoll(){ if (!polling) polling = setInterval(tick, 250); }
+function stopPoll(){ if (polling){ clearInterval(polling); polling = null; } }
+
+function tick(){
+  if (!yt || !yt.getCurrentTime) return;
+  var t = 0, d = 0;
+  try { t = yt.getCurrentTime() || 0; d = yt.getDuration() || 0; } catch(e){ return; }
+  if (d && Math.abs(d - state.dur) > 0.6){
+    state.dur = d;
+    $("tEnd").textContent = fmt(d);
+    markSegments();
+    syncChips();
+    if (state.song === -1) buildCustomSteps();
+  }
+  $("tNow").textContent = fmt(t);
+  var pct = d ? (t / d) * 100 : 0;
+  $("tlf").style.width = pct.toFixed(2) + "%";
+  $("tlbar").setAttribute("aria-valuenow", Math.round(pct));
+
+  // A-B 반복
+  if (state.loop){
+    var a = ab.a, b = ab.b;
+    if (a == null || b == null){ var r = chapterRange(state.chapter); a = r[0]; b = r[1]; }
+    if (b > a && t >= b - 0.12){ try { yt.seekTo(a, true); } catch(e){} return; }
+  }
+  // 1단계: 구간 끝 자동 정지
+  if (state.segEnd && t >= state.segEnd - 0.08){
+    state.segEnd = 0;
+    try { yt.pauseVideo(); } catch(e){}
+    toast("👀 잘 봤어요! 이제 2단계로 가 볼까요?");
+    dance();
+    return;
+  }
+  if (state.metro) drawBeat(t);
+}
+
+function onEnded(){
+  if (state.loop){
+    var r = chapterRange(state.chapter);
+    try { yt.seekTo(r[0], true); yt.playVideo(); } catch(e){}
+    return;
+  }
+  if (state.kind === "full" && state.playThrough){
+    state.playThrough = false;
+    confetti();
+    toast("🎉 한 곡 완주! 최고예요!");
+  }
+}
+
+/* =====================================================================
+   4단계 루틴
+   ===================================================================== */
+var ROUTINE_TEXT = {
+  1:'① <b>선생님을 봐요</b> — 이 동작을 눈으로 먼저 익혀요. 끝나면 저절로 멈춰요.',
+  2:'② <b>나 혼자 추기</b> — 3·2·1 세고 시작! 음악은 나오고 선생님은 안 보여요.',
+  3:'③ <b>같이 추기</b> — 선생님과 로희가 나란히! 같은 동작을 반복해서 춰요.',
+  4:'④ <b>한 곡 완주</b> — 처음부터 끝까지! 끝나면 박수 👏'
+};
+
+function setStep(n, opts){
+  opts = opts || {};
+  state.step = n;
+  renderSteps();
+  $("rnow").innerHTML = ROUTINE_TEXT[n] || "";
+  setMode(n === 1 ? "watch" : (n === 2 ? "solo" : "together"));
+
+  if (n === 1){
+    state.loop = false; syncChips();
+    if (opts.autoplay !== false) playChapter(state.chapter, { autopause:true });
+    setMetro(false);
+  } else if (n === 2){
+    state.segEnd = 0;
+    setMetro(true);
+    startSolo();
+  } else if (n === 3){
+    state.segEnd = 0;
+    state.loop = true; syncChips();
+    var r = chapterRange(state.chapter);
+    loadKind("lesson", r[0], false);
+    playSoon();
+    setMetro(true);
+  } else if (n === 4){
+    state.segEnd = 0;
+    state.loop = false; syncChips();
+    state.playThrough = true;
+    playFull();
+    setMetro(false);
+  }
+  applyMirror();
+}
+
+function dance(){ /* 1단계 끝나면 살짝 강조 */
+  var b = document.querySelectorAll(".stepbtn")[1];
+  if (b){ b.style.boxShadow = "0 0 0 4px rgba(255,61,139,.28)"; setTimeout(function(){ b.style.boxShadow = ""; }, 1600); }
+}
+
+function startSolo(){
+  var r = chapterRange(state.chapter);
+  countdown(3, function(){
+    loadKind("lesson", r[0], true);
+    state.loop = true;
+    syncChips();
+    playSoon();
+  });
+}
+
+function countdown(from, done){
+  var el = $("cdown"), sp = el.querySelector("span");
+  el.classList.add("on");
+  var n = from;
+  function beep(f, dur){
+    try {
+      var ac = audioCtx();
+      var o = ac.createOscillator(), g = ac.createGain();
+      o.type = "sine"; o.frequency.value = f;
+      g.gain.value = 0.14;
+      o.connect(g); g.connect(ac.destination);
+      var now = ac.currentTime;
+      o.start(now); g.gain.setValueAtTime(0.14, now);
+      g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+      o.stop(now + dur);
+    } catch(e){}
+  }
+  function step(){
+    sp.textContent = n > 0 ? n : "춤!";
+    sp.style.animation = "none"; void sp.offsetWidth; sp.style.animation = "";
+    beep(n > 0 ? 660 : 990, n > 0 ? 0.18 : 0.32);
+    if (n > 0){ n--; setTimeout(step, 780); }
+    else { setTimeout(function(){ el.classList.remove("on"); done(); }, 620); }
+  }
+  step();
+}
+
+function setMode(m){
+  state.mode = m;
+  $("stage").setAttribute("data-mode", m);
+}
+
+/* =====================================================================
+   메트로놈 (박자 소리)
+   ===================================================================== */
+var actx = null, metroTimer = null, beatN = 0;
+function audioCtx(){
+  if (!actx){ actx = new (window.AudioContext || window.webkitAudioContext)(); }
+  if (actx.state === "suspended") actx.resume();
+  return actx;
+}
+function click(freq, dur, vol){
+  try {
+    var ac = audioCtx();
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = "square"; o.frequency.value = freq;
+    o.connect(g); g.connect(ac.destination);
+    var now = ac.currentTime;
+    g.gain.setValueAtTime(vol, now);
+    g.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+    o.start(now); o.stop(now + dur);
+  } catch(e){}
+}
+function setMetro(on){
+  state.metro = on;
+  $("btnMetro").setAttribute("aria-pressed", on ? "true" : "false");
+  $("beatDots").classList.toggle("on", on);
+  if (metroTimer){ clearInterval(metroTimer); metroTimer = null; }
+  if (on){
+    beatN = 0;
+    var period = 60000 / state.tempo;
+    var fire = function(){
+      var strong = (beatN % 4 === 0);
+      click(strong ? 1180 : 780, strong ? 0.09 : 0.06, strong ? 0.22 : 0.12);
+      var dots = $("beatDots").children;
+      for (var i = 0; i < dots.length; i++) dots[i].classList.toggle("hit", i === (beatN % 4));
+      beatN++;
+    };
+    fire();
+    metroTimer = setInterval(fire, period);
+  } else {
+    var dots = $("beatDots").children;
+    for (var i = 0; i < dots.length; i++) dots[i].classList.remove("hit");
+  }
+}
+function drawBeat(t){
+  // 영상 재생 중에도 박자 점을 계속 보여 줘요 (메트로놈 타이머가 담당)
+}
+
+/* =====================================================================
+   카메라
+   ===================================================================== */
+var camStream = null;
+function startCam(){
+  if (state.camOn) return;
+  var msg = $("camMsg");
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia){
+    msg.textContent = "이 브라우저는 카메라를 지원하지 않아요. 영상만으로도 연습할 수 있어요!";
+    return;
+  }
+  msg.textContent = "카메라를 켜는 중이에요…";
+  navigator.mediaDevices.getUserMedia({
+    video: { facingMode: "user", width: { ideal: 1280 }, height: { ideal: 720 } },
+    audio: false
+  }).then(function(st){
+    camStream = st;
+    var v = $("cam");
+    v.srcObject = st;
+    v.play().catch(function(){});
+    v.classList.add("on");
+    $("camPh").classList.add("hide");
+    $("camState").textContent = "내 모습";
+    state.camOn = true;
+    if (st.getVideoTracks()[0]) st.getVideoTracks()[0].addEventListener("ended", function(){
+      $("camState").textContent = "카메라 꺼짐";
+    });
+  }).catch(function(err){
+    var m = "카메라를 켤 수 없어요. 영상만으로도 연습할 수 있어요!";
+    if (err && (err.name === "NotAllowedError" || err.name === "SecurityError"))
+      m = "카메라를 허락해야 내 모습이 보여요. 브라우저 주소창 옆 자물쇠에서 ‘카메라 허용’을 눌러 주세요.";
+    else if (err && err.name === "NotFoundError")
+      m = "카메라를 찾지 못했어요. 영상만으로도 연습할 수 있어요!";
+    msg.textContent = m;
+    $("camState").textContent = "카메라 꺼짐";
+  });
+}
+
+/* =====================================================================
+   곡 선택 / 커스텀 영상
+   ===================================================================== */
+function selectSong(i){
+  state.song = i;
+  state.chapter = 0;
+  state.playThrough = false;
+  ab = {a:null, b:null};
+  $("errbox").classList.remove("show");
+  renderSongs();
+  renderChapters();
+  renderSteps();
+  var s = curSong();
+  $("songMeta").textContent = s.artist + (s.year ? " · " + s.year : "");
+  $("teacherWho").textContent = (s.lesson && s.lesson.who) ? s.lesson.who : "선생님";
+  try { localStorage.setItem("pickle.kpop.song", String(i)); } catch(e){}
+  setStep(1, { autoplay:true });
+  if (!state.camOn) startCam();
+}
+
+function parseYT(url){
+  if (!url) return null;
+  url = url.trim();
+  var m = url.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?[^#]*v=|embed\/|shorts\/|live\/))([A-Za-z0-9_-]{6,})/);
+  if (m) return m[1];
+  if (/^[A-Za-z0-9_-]{11}$/.test(url)) return url;
+  return null;
+}
+
+function addCustom(){
+  var v = $("customUrl").value;
+  var id = parseYT(v);
+  if (!id){ toast("유튜브 주소를 다시 확인해 주세요"); return; }
+  state.custom = {
+    key:"custom",
+    title:"내가 넣은 영상",
+    artist:"유튜브 링크",
+    year:"",
+    diff:"내 영상",
+    emoji:"🔗",
+    pill:"내 영상",
+    lesson:{ id:id, who:"내가 고른 선생님" },
+    full:{ id:id, who:"내가 고른 영상" },
+    steps:[]
+  };
+  state.song = -1;
+  state.chapter = 0;
+  renderSongs();
+  renderChapters();
+  $("songMeta").textContent = "내 영상";
+  $("teacherWho").textContent = "내가 고른 선생님";
+  loadKind("lesson", 0, true);
+  state.dur = 0;
+  setTimeout(function(){
+    if (yt && yt.getDuration) { state.dur = yt.getDuration() || 0; }
+    buildCustomSteps();
+  }, 1800);
+  toast("영상 준비 중! 구간이 생기면 4개로 나눠 드려요");
+  $("customUrl").value = "";
+  setStep(1, { autoplay:true });
+}
+
+function buildCustomSteps(){
+  if (state.song !== -1 || !state.custom) return;
+  var d = state.dur || (yt && yt.getDuration ? yt.getDuration() : 0);
+  if (!d || d < 20) return;
+  var names = ["1구간", "2구간", "3구간", "4구간"];
+  var steps = [];
+  for (var i = 0; i < 4; i++){
+    steps.push({ t: Math.round(d * i / 4), name: names[i], note: (i===3 ? "마지막" : "") });
+  }
+  state.custom.steps = steps;
+  renderChapters();
+}
+
+/* =====================================================================
+   칩 상태 동기화
+   ===================================================================== */
+function syncChips(){
+  $("btnLoop").setAttribute("aria-pressed", state.loop ? "true" : "false");
+  $("btnMirrorV").setAttribute("aria-pressed", state.mirrorVideo ? "true" : "false");
+  $("btnMirrorC").setAttribute("aria-pressed", state.mirrorCam ? "true" : "false");
+  $("btnMetro").setAttribute("aria-pressed", state.metro ? "true" : "false");
+  $("btnTempo").textContent = state.tempo;
+  document.body.classList.toggle("mirror-cam", state.mirrorCam);
+  var sp = document.querySelectorAll("[data-speed]");
+  for (var i = 0; i < sp.length; i++){
+    sp[i].setAttribute("aria-pressed", (parseFloat(sp[i].getAttribute("data-speed")) === state.speed) ? "true" : "false");
+  }
+  $("mka").style.display = ab.a == null ? "none" : "block";
+  $("mkb").style.display = ab.b == null ? "none" : "block";
+  if (ab.a != null && state.dur){
+    $("mka").style.left = ((ab.a / state.dur) * 100).toFixed(2) + "%";
+  }
+  if (ab.b != null && state.dur){
+    $("mkb").style.left = ((ab.b / state.dur) * 100).toFixed(2) + "%";
+  }
+}
+
+function markSegments(){
+  var bar = $("tlbar");
+  var old = bar.querySelectorAll(".seg");
+  for (var i = 0; i < old.length; i++) old[i].remove();
+  var st = curSteps();
+  if (!st.length || !state.dur) return;
+  st.forEach(function(s){
+    if (!s.t) return;
+    var el = document.createElement("div");
+    el.className = "seg";
+    el.style.left = ((s.t / state.dur) * 100).toFixed(2) + "%";
+    bar.appendChild(el);
+  });
+}
+
+/* =====================================================================
+   이벤트 연결
+   ===================================================================== */
+function wire(){
+  $("camBtn").addEventListener("click", startCam);
+
+  $("btnToggle").addEventListener("click", function(){
+    ensurePlayer(function(){
+      try {
+        if (yt.getPlayerState() === 1) yt.pauseVideo();
+        else { yt.playVideo(); }
+      } catch(e){}
+    });
+  });
+
+  $("btnReplay").addEventListener("click", function(){
+    var r = chapterRange(state.chapter);
+    ensurePlayer(function(){ try { yt.seekTo(r[0], true); yt.playVideo(); } catch(e){} });
+  });
+
+  $("btnFullPlay").addEventListener("click", function(){ setStep(4, { autoplay:true }); });
+
+  document.querySelectorAll("[data-speed]").forEach(function(b){
+    b.addEventListener("click", function(){
+      state.speed = parseFloat(b.getAttribute("data-speed"));
+      syncChips(); setSpeedNow();
+      toast(state.speed === 1 ? "원래 속도로 틀어요" : state.speed + "배로 천천히 틀어요");
+    });
+  });
+
+  $("btnMirrorV").addEventListener("click", function(){
+    state.mirrorVideo = !state.mirrorVideo;
+    syncChips(); applyMirror();
+    toast(state.mirrorVideo ? "영상을 거울처럼 뒤집었어요" : "영상을 원래대로 돌렸어요");
+  });
+  $("btnMirrorC").addEventListener("click", function(){
+    state.mirrorCam = !state.mirrorCam;
+    syncChips();
+  });
+
+  $("btnLoop").addEventListener("click", function(){
+    state.loop = !state.loop;
+    syncChips();
+    toast(state.loop ? "지금 동작을 계속 반복해요" : "반복을 껐어요");
+  });
+
+  $("btnA").addEventListener("click", function(){
+    ab.a = (yt && yt.getCurrentTime) ? yt.getCurrentTime() : 0;
+    if (ab.b != null && ab.b <= ab.a) ab.b = null;
+    syncChips(); toast("A 지점 " + fmt(ab.a));
+  });
+  $("btnB").addEventListener("click", function(){
+    ab.b = (yt && yt.getCurrentTime) ? yt.getCurrentTime() : 0;
+    if (ab.a == null || ab.b <= ab.a){ ab.b = null; toast("B는 A보다 뒤에 찍어 주세요"); }
+    else { state.loop = true; syncChips(); toast("A-B 구간을 반복해요 (" + fmt(ab.a) + "~" + fmt(ab.b) + ")"); }
+  });
+  $("btnABClear").addEventListener("click", function(){
+    ab = {a:null, b:null}; syncChips(); toast("A-B 구간을 지웠어요");
+  });
+
+  $("btnMetro").addEventListener("click", function(){ setMetro(!state.metro); });
+  $("btnTempo").addEventListener("click", function(){
+    var list = [80, 100, 120];
+    var i = list.indexOf(state.tempo);
+    state.tempo = list[(i + 1) % list.length];
+    syncChips();
+    if (state.metro){ setMetro(false); setMetro(true); }
+    toast("박자 " + state.tempo);
+  });
+
+  $("btnNext").addEventListener("click", function(){
+    var n = state.step >= 4 ? 1 : state.step + 1;
+    if (n === 1){ setStep(1, { autoplay:true }); return; }
+    setStep(n, { autoplay:true });
+  });
+
+  $("tlbar").addEventListener("click", function(e){
+    if (!state.dur) return;
+    var rect = this.getBoundingClientRect();
+    var pct = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+    ensurePlayer(function(){ try { yt.seekTo(state.dur * pct, true); } catch(e2){} });
+  });
+
+  $("btnCustom").addEventListener("click", addCustom);
+  $("customUrl").addEventListener("keydown", function(e){ if (e.key === "Enter") addCustom(); });
+
+  // 화면 폭/전체화면 (viewctl)
+  initViewctl();
+}
+
+/* =====================================================================
+   viewctl
+   ===================================================================== */
+function initViewctl(){
+  var html = document.documentElement;
+  var KEY = "pickle.view";
+  var fsBtn = $("vbFull"), toastEl = $("vbToast"), tTimer = null;
+
+  function vtoast(msg){
+    if (!toastEl) return;
+    toastEl.textContent = msg; toastEl.classList.add("on");
+    clearTimeout(tTimer);
+    tTimer = setTimeout(function(){ toastEl.classList.remove("on"); }, 2400);
+  }
+  function markView(v){
+    var bs = document.querySelectorAll("[data-view-set]");
+    for (var i = 0; i < bs.length; i++)
+      bs[i].setAttribute("aria-pressed", bs[i].getAttribute("data-view-set") === v ? "true" : "false");
+    html.setAttribute("data-view", v);
+  }
+  function setView(v){
+    v = (v === "narrow") ? "narrow" : "wide";
+    try { localStorage.setItem(KEY, v); } catch(e){}
+    markView(v);
+    vtoast(v === "narrow" ? "휴대폰 폭으로 좁게 봐요." : "화면 폭에 꽉 차게 봐요.");
+  }
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch(e){}
+  markView(saved === "narrow" ? "narrow" : "wide");
+
+  document.addEventListener("click", function(e){
+    var b = e.target.closest ? e.target.closest("[data-view-set]") : null;
+    if (!b) return;
+    setView(b.getAttribute("data-view-set"));
+  });
+
+  function fsElement(){ return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function paintFs(){
+    if (!fsBtn) return;
+    if (fsElement()){ fsBtn.textContent = "⤡ 나가기"; fsBtn.setAttribute("aria-pressed","true"); return; }
+    if (html.classList.contains("fs-fallback")){ fsBtn.textContent = "⤢ 원래대로"; fsBtn.setAttribute("aria-pressed","true"); return; }
+    fsBtn.textContent = "⛶ 전체화면"; fsBtn.setAttribute("aria-pressed","false");
+  }
+  function enterFallback(){
+    html.classList.add("fs-fallback"); paintFs();
+    try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch(e){ window.scrollTo(0,0); }
+    vtoast("이 브라우저는 전체화면을 지원하지 않아 위쪽 큰 제목을 접었어요.");
+  }
+  function exitFs(){
+    var ex = document.exitFullscreen || document.webkitExitFullscreen;
+    if (!ex) return;
+    try { var p = ex.call(document); if (p && p.catch) p.catch(function(){}); } catch(e){}
+  }
+  if (fsBtn){
+    fsBtn.addEventListener("click", function(){
+      if (fsElement()){ exitFs(); return; }
+      if (html.classList.contains("fs-fallback")){ html.classList.remove("fs-fallback"); paintFs(); return; }
+      var req = html.requestFullscreen || html.webkitRequestFullscreen;
+      if (!req){ enterFallback(); return; }
+      var threw = false;
+      try {
+        var p = req.call(html, { navigationUI: "hide" });
+        if (p && p.catch) p.catch(function(){ enterFallback(); });
+      } catch(e){ threw = true; }
+      if (threw){ enterFallback(); return; }
+      setTimeout(function(){
+        if (!fsElement() && !html.classList.contains("fs-fallback")) enterFallback();
+      }, 700);
+    });
+  }
+  document.addEventListener("fullscreenchange", paintFs);
+  document.addEventListener("webkitfullscreenchange", paintFs);
+  paintFs();
+}
+
+/* =====================================================================
+   시작
+   ===================================================================== */
+function boot(){
+  renderSongs();
+  renderSteps();
+  renderChapters();
+  syncChips();
+  wire();
+  var saved = 0;
+  try { var v = localStorage.getItem("pickle.kpop.song"); if (v != null) saved = parseInt(v, 10); } catch(e){}
+  if (isNaN(saved) || saved < 0 || saved >= SONGS.length) saved = 0;
+  state.song = saved;
+  state.chapter = 0;
+  renderSongs();
+  renderChapters();
+  var s = curSong();
+  $("songMeta").textContent = s.artist + " · " + s.year;
+  $("teacherWho").textContent = s.lesson.who;
+  $("rnow").innerHTML = ROUTINE_TEXT[1];
+  setMode("watch");
+  // 플레이어는 사용자가 처음 누를 때 소리를 낼 수 있으므로 준비만 해 둡니다
+  if (window.YT && window.YT.Player) ytReady = true;
+  createPlayer();
+  $("tEnd").textContent = "—";
+  renderSteps();
+}
+
+/* 진단용: 영상 임베드 재생 가능 여부 확인 */
+window.__probe = function(id){
+  return new Promise(function(resolve){
+    var host = document.createElement("div");
+    host.style.cssText = "position:fixed;left:-9999px;top:0;width:320px;height:180px";
+    document.body.appendChild(host);
+    var inner = document.createElement("div");
+    inner.id = "probe_" + id;
+    host.appendChild(inner);
+    var out = { id:id, state:"init", error:null, dur:0, title:"" };
+    var done = false;
+    var p = new YT.Player(inner.id, {
+      videoId: id,
+      playerVars: { playsinline:1, controls:0, rel:0, origin: location.origin },
+      events: {
+        onReady: function(){
+          out.state = "ready";
+          out.dur = p.getDuration() || 0;
+          try { out.title = (p.getVideoData() && p.getVideoData().title) || ""; } catch(e){}
+          try { p.playVideo(); } catch(e){}
+        },
+        onStateChange: function(e){
+          if (e.data === 1 && !done){ done = true; out.state = "playing";
+            setTimeout(function(){ try { out.t = p.getCurrentTime(); } catch(err){}
+              try { p.destroy(); } catch(err){} host.remove(); resolve(out); }, 1200); }
+          if (e.data === 3) out.state = "buffering";
+        },
+        onError: function(e){
+          if (done) return;
+          done = true; out.state = "error"; out.error = e.data;
+          try { p.destroy(); } catch(err){}
+          host.remove(); resolve(out);
+        }
+      }
+    });
+    setTimeout(function(){
+      if (done) return;
+      done = true; out.state = out.state + "_timeout";
+      try { p.destroy(); } catch(e){}
+      host.remove(); resolve(out);
+    }, 9000);
+  });
+};
+
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+else boot();
+
+})();
+</script>
+</body>
+</html>
