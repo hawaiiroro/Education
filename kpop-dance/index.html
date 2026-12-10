@@ -683,7 +683,7 @@ function createPlayer(){
         if (s === YT.PlayerState.PLAYING && !state.dur){
           state.dur = yt.getDuration() || 0;
           $("tEnd").textContent = fmt(state.dur);
-          if (state.song === -1) buildCustomSteps();
+          buildCustomSteps();
         }
       },
       onError: function(e){ showError(e.data); }
@@ -827,7 +827,7 @@ function tick(){
     $("tEnd").textContent = fmt(d);
     markSegments();
     syncChips();
-    if (state.song === -1) buildCustomSteps();
+    buildCustomSteps();
   }
   $("tNow").textContent = fmt(t);
   var pct = d ? (t / d) * 100 : 0;
