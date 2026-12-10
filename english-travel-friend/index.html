@@ -1,0 +1,743 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>로희 영어 여행 친구</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{--ink:#24304d;--pink:#ff6b9d;--pink2:#ff8fab;--sky:#4db8ff;--sun:#ffc93c;--mint:#3fd0a7;--violet:#8b7cf6;--card:#ffffff;--soft:#eef6ff}
+html,body{margin:0;padding:0}
+body{font-family:"Noto Sans KR",system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,#bfe9ff 0%,#e8f7ff 45%,#fff6e5 100%);min-height:100dvh;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));overflow-x:hidden}
+h1,h2,h3,.jua{font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400;letter-spacing:.01em}
+button{font-family:inherit;cursor:pointer;border:0;min-height:44px}
+img{display:block;max-width:100%}
+.wrap{max-width:1080px;margin:0 auto;padding:10px 14px 40px}
+.topbar{display:flex;align-items:center;gap:8px;padding:8px 2px;flex-wrap:wrap}
+.logo{font-family:"Jua";font-size:22px;color:#1d4e89;display:flex;align-items:center;gap:8px;margin-right:auto}
+.logo .ball{width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#bff3ff,#35a7e8 55%,#1668b4);box-shadow:inset -6px -8px 12px rgba(0,60,120,.35),0 4px 8px rgba(30,90,160,.3);position:relative;flex:none}
+.logo .ball:after{content:"";position:absolute;inset:7px 12px auto 6px;height:12px;border-radius:50%;background:#58d68d;transform:rotate(-18deg);box-shadow:12px 10px 0 -2px #58d68d}
+.pill{display:inline-flex;align-items:center;gap:6px;background:#fff;color:var(--ink);font-weight:800;font-size:14px;padding:10px 14px;border-radius:999px;box-shadow:0 4px 0 #cfdff2,0 8px 16px rgba(50,110,180,.15);transition:transform .12s}
+.pill:active{transform:translateY(3px);box-shadow:0 1px 0 #cfdff2}
+.pill svg{width:18px;height:18px}
+.starpill{background:#fff7d6;box-shadow:0 4px 0 #f0d98a,0 8px 16px rgba(180,140,0,.15)}
+.screen{display:none;animation:pop .35s ease}
+.screen.on{display:block}
+@keyframes pop{from{opacity:0;transform:translateY(10px) scale(.995)}to{opacity:1;transform:none}}
+.hero{text-align:center;padding:6px 0 2px}
+.hero h1{font-size:clamp(30px,6vw,46px);margin:4px 0 2px;color:#174a7c;text-shadow:0 3px 0 #fff}
+.hero p{margin:0;font-weight:700;color:#4a6a94;font-size:clamp(14px,2.6vw,17px)}
+.globe-stage{position:relative;width:min(92vw,560px);aspect-ratio:1;margin:6px auto 0;touch-action:none;cursor:grab}
+.globe-stage:active{cursor:grabbing}
+#globe{width:100%;height:100%}
+.marker{position:absolute;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;padding:0;background:none;transition:transform .15s;z-index:3}
+.marker .thumb{width:52px;height:52px;margin:0 auto;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 6px 14px rgba(20,70,140,.45),inset 0 -6px 10px rgba(0,0,0,.2);animation:floaty 2.6s ease-in-out infinite}
+.marker .tag{display:block;margin-top:1px;font-family:"Jua";font-size:13px;color:#fff;text-shadow:0 2px 4px rgba(10,50,100,.8);white-space:nowrap}
+.marker:hover,.marker:focus-visible{transform:scale(1.18)}
+.marker .badge{position:absolute;top:-7px;left:50%;transform:translateX(-50%) rotate(-6deg);white-space:nowrap;font-size:10.5px;font-weight:900;padding:2px 7px;border-radius:999px;color:#fff;box-shadow:0 3px 6px rgba(0,0,0,.25)}
+.badge.visited{background:#ff6b9d}
+.badge.want{background:#8b7cf6}
+.marker .spark{position:absolute;inset:-6px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,transparent 58%,rgba(255,220,90,.0) 60%);animation:sparkle 1.8s ease-in-out infinite}
+@keyframes sparkle{0%,100%{box-shadow:0 0 0 0 rgba(255,215,80,.0)}50%{box-shadow:0 0 22px 6px rgba(255,215,80,.75)}}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+.globe-hint{text-align:center;font-weight:800;color:#4a6a94;margin:2px 0 10px}
+.country-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:8px}
+.ccard{background:linear-gradient(180deg,#fff,#eef6ff);border-radius:22px;padding:8px;text-align:left;box-shadow:0 10px 0 #b9d2ee,0 22px 30px rgba(50,110,180,.22);transition:transform .15s;position:relative;transform:perspective(600px) rotateX(5deg)}
+.ccard:active{transform:translateY(4px) scale(.98)}
+.ccard img{height:86px;width:100%;object-fit:cover;border-radius:16px;box-shadow:inset 0 -14px 20px rgba(0,40,90,.35),0 6px 12px rgba(50,110,180,.3)}
+.ccard b{display:block;font-family:"Jua";font-size:19px;margin:7px 4px 0}
+.ccard span{display:block;font-size:12.5px;font-weight:700;color:#6b83a5;margin:0 4px 5px}
+.ccard .flag{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.92);font-size:11px;font-weight:900;padding:3px 8px;border-radius:999px}
+.section-title{font-size:clamp(24px,4.6vw,34px);text-align:center;color:#174a7c;margin:14px 0 4px;text-shadow:0 2px 0 #fff}
+.section-sub{text-align:center;font-weight:700;color:#4a6a94;margin:0 0 16px}
+.backbtn{background:#fff;font-weight:900;padding:10px 16px;border-radius:999px;box-shadow:0 4px 0 #cfdff2;color:#2b5d94}
+.friend-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px}
+.fcard{background:#fff;border-radius:26px;padding:12px;text-align:center;box-shadow:0 7px 0 #d7e6f7,0 16px 28px rgba(50,110,180,.16);transition:transform .15s;position:relative;overflow:hidden}
+.fcard:before{content:"";position:absolute;inset:0 0 auto;height:54%;background:linear-gradient(180deg,var(--fc,#ffe3ee),transparent)}
+.fcard img{width:128px;height:128px;object-fit:cover;border-radius:50%;margin:6px auto 8px;border:5px solid #fff;box-shadow:0 10px 20px rgba(60,90,160,.3);position:relative;animation:floaty 3s ease-in-out infinite}
+.fcard b{font-family:"Jua";font-size:24px;display:block}
+.fcard span{font-weight:700;color:#6b83a5;font-size:13.5px;display:block;margin-bottom:10px}
+.fcard .go{background:linear-gradient(180deg,var(--pink2),var(--pink));color:#fff;font-family:"Jua";font-size:17px;padding:11px 18px;border-radius:999px;box-shadow:0 5px 0 #d94f7e;width:100%}
+.fcard:active{transform:scale(.98)}
+.fcard.sel{outline:4px solid var(--sun)}
+.stars-row{display:flex;justify-content:center;gap:2px;flex-wrap:wrap;margin:10px 0}
+.starbtn{background:none;padding:4px;width:52px;height:52px}
+.starbtn svg{width:44px;height:44px;filter:drop-shadow(0 5px 4px rgba(190,140,0,.35));transition:transform .15s}
+.starbtn.on svg{transform:scale(1.12) rotate(-6deg)}
+.level-card{max-width:560px;margin:8px auto;background:#fff;border-radius:26px;padding:20px;text-align:center;box-shadow:0 7px 0 #d7e6f7,0 16px 28px rgba(50,110,180,.15)}
+.level-card .big{font-family:"Jua";font-size:30px;color:#174a7c}
+.level-card p{font-weight:700;color:#5b759c;margin:6px 0 0}
+.bigcta{display:block;margin:18px auto 6px;background:linear-gradient(180deg,#ffb84d,#ff8a3c);color:#fff;font-family:"Jua";font-size:24px;padding:16px 38px;border-radius:999px;box-shadow:0 7px 0 #d96a1e,0 16px 28px rgba(230,120,30,.35);transition:transform .12s}
+.bigcta:active{transform:translateY(5px);box-shadow:0 2px 0 #d96a1e}
+.lockrow{display:flex;align-items:center;justify-content:center;gap:8px;font-weight:800;color:#5b759c;margin-top:12px;font-size:14px}
+.lockrow input{width:22px;height:22px;accent-color:var(--violet)}
+/* travel */
+.travel{position:relative;border-radius:28px;overflow:hidden;box-shadow:0 18px 40px rgba(30,80,150,.35);height:min(74dvh,640px);min-height:480px;background:#87c7ee;touch-action:none}
+.travel .bg{position:absolute;inset:-12%;background-size:cover;background-position:center;transition:transform .8s ease;will-change:transform}
+.travel .shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(10,40,80,.28),transparent 30%,transparent 62%,rgba(10,40,80,.35));pointer-events:none}
+.stopbar{position:absolute;top:12px;left:12px;right:12px;display:flex;gap:6px;z-index:6;flex-wrap:wrap}
+.stopchip{background:rgba(255,255,255,.88);backdrop-filter:blur(4px);font-weight:900;font-size:12.5px;padding:8px 12px;border-radius:999px;color:#41618c;box-shadow:0 3px 8px rgba(0,40,90,.2)}
+.stopchip.now{background:var(--sun);color:#6b4e00;transform:scale(1.06)}
+.stopchip.done{background:var(--mint);color:#fff}
+.place-title{position:absolute;top:56px;left:16px;z-index:5;color:#fff;text-shadow:0 3px 10px rgba(0,30,70,.65)}
+.place-title b{font-family:"Jua";font-size:clamp(24px,5vw,36px);display:block;line-height:1.05}
+.place-title span{font-weight:800;font-size:14px}
+.hotspot{position:absolute;z-index:5;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8d6,#ffc93c 60%,#f09a00);box-shadow:0 0 0 6px rgba(255,220,110,.45),0 8px 16px rgba(120,70,0,.4);font-family:"Jua";font-size:12px;color:#6b4e00;padding:2px;animation:pulse 1.7s ease-in-out infinite;line-height:1.05}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.13)}}
+.person{position:absolute;z-index:5;background:rgba(255,255,255,.94);border-radius:999px;padding:9px 14px;font-weight:900;font-size:13.5px;color:#2b5d94;box-shadow:0 6px 14px rgba(0,40,90,.3);display:flex;gap:7px;align-items:center}
+.person .dot{width:26px;height:26px;border-radius:50%;background:linear-gradient(180deg,#ffd9a8,#ffb27a);display:grid;place-items:center;font-size:14px}
+.friend-stage{position:absolute;left:14px;bottom:118px;z-index:6;width:138px;text-align:center;transition:left .9s ease,bottom .9s ease;pointer-events:none}
+.friend-stage img{width:128px;height:128px;object-fit:cover;border-radius:50% 50% 46% 46%;border:5px solid #fff;box-shadow:0 14px 26px rgba(0,40,90,.45);animation:bob 2.2s ease-in-out infinite}
+.friend-stage .shadow{width:92px;height:16px;margin:2px auto 0;border-radius:50%;background:rgba(0,30,70,.35);filter:blur(4px)}
+.friend-stage .nametag{display:inline-block;margin-top:4px;background:#fff;font-family:"Jua";padding:3px 14px;border-radius:999px;box-shadow:0 4px 10px rgba(0,40,90,.3);font-size:16px}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-1deg)}50%{transform:translateY(-8px) rotate(1deg)}}
+.friend-stage.jump img{animation:jump .55s ease}
+@keyframes jump{40%{transform:translateY(-34px) scale(1.05)}}
+.bubble{position:absolute;left:162px;right:14px;bottom:126px;z-index:7;background:rgba(255,255,255,.97);border-radius:22px;padding:14px 16px;box-shadow:0 12px 26px rgba(0,40,90,.35);max-height:38%;overflow:auto}
+.bubble:before{content:"";position:absolute;left:-10px;bottom:34px;border:10px solid transparent;border-right-color:#fff;border-left:0}
+.bubble .who{font-family:"Jua";color:var(--pink);font-size:15px}
+.bubble .say{font-size:clamp(18px,3.4vw,23px);font-weight:900;line-height:1.35;margin:2px 0}
+.bubble .ko{font-size:13.5px;font-weight:700;color:#7a90b2}
+.bubble .row{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.mini{background:var(--soft);color:#2b5d94;font-weight:900;border-radius:999px;padding:9px 14px;font-size:13.5px;display:inline-flex;gap:6px;align-items:center}
+.mini svg{width:16px;height:16px}
+.talkbar{position:absolute;left:12px;right:12px;bottom:12px;z-index:8;background:rgba(255,255,255,.96);border-radius:22px;padding:10px;box-shadow:0 12px 26px rgba(0,40,90,.35)}
+.quick{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:8px}
+.qbtn{background:#eaf4ff;color:#1d5fa8;font-weight:900;padding:10px 14px;border-radius:999px;font-size:14.5px;box-shadow:0 3px 0 #c4dcf5}
+.qbtn:active{transform:translateY(2px)}
+.qbtn.gold{background:#fff3cf;color:#8a6200;box-shadow:0 3px 0 #ecd28a}
+.inputrow{display:flex;gap:8px}
+.inputrow input{flex:1;min-width:0;border:2px solid #d7e6f7;border-radius:999px;padding:12px 16px;font-size:16px;font-family:inherit;font-weight:700;color:var(--ink);outline:none}
+.inputrow input:focus{border-color:var(--sky)}
+.sendbtn{background:linear-gradient(180deg,var(--sky),#2b93e8);color:#fff;font-family:"Jua";font-size:17px;padding:0 22px;border-radius:999px;box-shadow:0 4px 0 #1c6fb8}
+.micbtn{width:50px;height:50px;flex:none;border-radius:50%;background:linear-gradient(180deg,var(--pink2),var(--pink));color:#fff;display:grid;place-items:center;box-shadow:0 4px 0 #d94f7e}
+.micbtn svg{width:24px;height:24px}
+.micbtn.live{animation:pulse 1s infinite;background:linear-gradient(180deg,#ff8a8a,#f43f5e)}
+.micnote{font-size:12px;font-weight:700;color:#7a90b2;margin-top:6px;text-align:center}
+.nextrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px}
+.nextbtn{background:#fff;font-family:"Jua";font-size:18px;padding:13px 22px;border-radius:999px;box-shadow:0 5px 0 #d7e6f7;color:#174a7c}
+.nextbtn.main{background:linear-gradient(180deg,#5fe3bb,#25b98a);color:#fff;box-shadow:0 5px 0 #189a6e}
+/* panels */
+.panel{background:#fff;border-radius:26px;padding:20px;box-shadow:0 7px 0 #d7e6f7,0 16px 28px rgba(50,110,180,.14);margin-top:14px}
+.passport-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+.stamp{border:3px dashed #c9daf0;border-radius:20px;padding:10px;text-align:center;color:#93a9c6;font-weight:800;background:#f7fbff}
+.stamp.got{border:3px solid var(--pink);color:var(--ink);background:#fff5f8;transform:rotate(-2deg)}
+.stamp img{height:64px;width:100%;object-fit:cover;border-radius:12px;margin-bottom:6px;filter:grayscale(1);opacity:.45}
+.stamp.got img{filter:none;opacity:1}
+.stamp b{font-family:"Jua";font-size:17px;display:block}
+.sticker-row{display:flex;gap:10px;flex-wrap:wrap;font-size:15px;font-weight:900}
+.sticker{background:#fff3cf;border:2px dashed #e8c85a;border-radius:16px;padding:10px 14px}
+.note-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.notecard{background:linear-gradient(180deg,#fffdf4,#fff6da);border:2px solid #f3df9e;border-radius:20px;padding:16px}
+.notecard .en{font-size:19px;font-weight:900;line-height:1.35}
+.notecard .ko{font-weight:700;color:#8a7a45;font-size:13.5px;margin:3px 0 10px}
+.notecard .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.listen{background:var(--violet);color:#fff;font-weight:900;border-radius:999px;padding:10px 16px;display:inline-flex;gap:6px;align-items:center}
+.listen svg{width:17px;height:17px}
+.repeat{background:#fff;color:#6a55d8;font-weight:900;border-radius:999px;padding:10px 14px;box-shadow:0 3px 0 #ddd3ff}
+.empty{text-align:center;font-weight:800;color:#7a90b2;padding:26px 10px}
+.log{max-height:300px;overflow:auto;display:grid;gap:8px}
+.log div{background:var(--soft);border-radius:14px;padding:10px 13px;font-weight:700;font-size:14.5px}
+.log b{color:#1d5fa8}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:12px 0}
+.kv div{background:var(--soft);border-radius:16px;padding:13px;text-align:center}
+.kv b{font-family:"Jua";font-size:26px;display:block;color:#174a7c}
+.kv span{font-size:12.5px;font-weight:800;color:#6b83a5}
+.alert{background:#fff3cf;border:2px solid #f0d98a;border-radius:18px;padding:14px 16px;font-weight:900;margin:12px 0}
+.overlay{position:fixed;inset:0;background:rgba(20,50,100,.55);backdrop-filter:blur(3px);z-index:50;display:none;place-items:center;padding:18px}
+.overlay.on{display:grid}
+.celebrate{background:#fff;border-radius:30px;padding:28px 24px;text-align:center;max-width:440px;width:100%;box-shadow:0 24px 60px rgba(0,30,80,.4);animation:pop .4s ease}
+.celebrate .bigstamp{width:150px;height:150px;margin:0 auto;border-radius:50%;border:6px solid var(--pink);display:grid;place-items:center;transform:rotate(-8deg);overflow:hidden}
+.celebrate .bigstamp img{width:100%;height:100%;object-fit:cover}
+.celebrate h2{font-size:30px;margin:14px 0 4px;color:#174a7c}
+.celebrate p{font-weight:800;color:#5b759c;margin:4px 0}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+.confetti i{position:absolute;top:-20px;width:11px;height:16px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110dvh) rotate(720deg)}}
+.footer-note{text-align:center;font-size:12.5px;font-weight:700;color:#8aa3c2;margin-top:26px}
+@media(max-width:640px){
+ .friend-stage{width:92px;bottom:238px;left:6px}
+ .friend-stage img{width:88px;height:88px}
+ .bubble{left:102px;bottom:244px;padding:11px 13px;max-height:24%}
+ .travel{height:78dvh;min-height:540px}
+ .marker{width:54px;height:54px;margin:-27px 0 0 -27px}
+ .marker .thumb{width:44px;height:44px}
+ .marker .tag{font-size:11.5px}
+ .place-title{top:92px}
+ .logo{font-size:19px}
+ .pill{padding:9px 11px;font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <div class="topbar">
+  <div class="logo"><span class="ball"></span>로희 영어 여행</div>
+  <button class="pill starpill" id="starPill" aria-label="모은 별">★ <span id="starCount">0</span></button>
+  <button class="pill" data-nav="passport">여권</button>
+  <button class="pill" data-nav="notebook">정리노트</button>
+  <button class="pill" data-nav="parent">부모 화면</button>
+ </div>
+
+ <!-- 0 globe -->
+ <section class="screen on" id="scr-globe">
+  <div class="hero">
+   <h1>어디로 여행 갈까, 로희?</h1>
+   <p>지구본을 돌려서 가고 싶은 나라를 눌러봐!</p>
+  </div>
+  <div class="globe-stage" id="globeStage">
+   <canvas id="globe" width="900" height="900" aria-label="돌릴 수 있는 3D 지구본"></canvas>
+  </div>
+  <p class="globe-hint">손가락으로 지구본을 돌려봐 · 반짝이는 나라는 아직 안 가본 곳이야</p>
+  <div class="country-grid" id="countryGrid"></div>
+ </section>
+
+ <!-- friend -->
+ <section class="screen" id="scr-friend">
+  <button class="backbtn" data-nav="globe">← 지구본으로</button>
+  <h2 class="section-title" id="friendTitle">친구를 골라봐!</h2>
+  <p class="section-sub">모두 7살 친구야. 얼굴을 누르면 인사해줘!</p>
+  <div class="friend-grid" id="friendGrid"></div>
+ </section>
+
+ <!-- level -->
+ <section class="screen" id="scr-level">
+  <button class="backbtn" data-nav="friend">← 친구 다시 고르기</button>
+  <h2 class="section-title">별을 골라봐!</h2>
+  <p class="section-sub">별이 많을수록 문장이 조금 길어져. 단어는 계속 쉬워!</p>
+  <div class="stars-row" id="starsRow"></div>
+  <div class="level-card">
+   <div class="big" id="levelName">4단계 · Good!</div>
+   <p id="levelDesc"></p>
+   <p id="levelEx" style="color:#1d5fa8"></p>
+   <label class="lockrow"><input type="checkbox" id="levelLock"> 부모 잠금 (단계 고정하기)</label>
+  </div>
+  <button class="bigcta" id="startTrip">여행 출발!</button>
+ </section>
+
+ <!-- travel -->
+ <section class="screen" id="scr-travel">
+  <div class="travel" id="travelBox">
+   <div class="bg" id="travelBg"></div>
+   <div class="shade"></div>
+   <div class="stopbar" id="stopBar"></div>
+   <div class="place-title"><b id="placeEn"></b><span id="placeKo"></span></div>
+   <div id="hotspots"></div>
+   <div id="people"></div>
+   <div class="friend-stage" id="friendStage">
+    <img id="friendImg" alt="여행 친구">
+    <div class="shadow"></div>
+    <span class="nametag" id="friendNameTag"></span>
+   </div>
+   <div class="bubble">
+    <div class="who" id="bubbleWho"></div>
+    <div class="say" id="bubbleSay"></div>
+    <div class="ko" id="bubbleKo"></div>
+    <div class="row">
+     <button class="mini" id="replayBtn"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>다시 듣기</button>
+     <button class="mini" id="tiltBtn">기울여서 보기</button>
+    </div>
+   </div>
+   <div class="talkbar">
+    <div class="quick" id="quickRow"></div>
+    <div class="inputrow">
+     <button class="micbtn" id="micBtn" aria-label="마이크 켜기 끄기"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2z"/></svg></button>
+     <input id="talkInput" placeholder="영어로 말해봐! 단어 하나도 좋아" autocomplete="off">
+     <button class="sendbtn" id="sendBtn">말하기</button>
+    </div>
+    <div class="micnote" id="micNote">마이크를 켜면 말하는 대로 들어줘. 작게 말해도, 단어 하나만 말해도 괜찮아!</div>
+   </div>
+  </div>
+  <div class="nextrow">
+   <button class="nextbtn" id="askNextBtn">다음엔 어디 갈까?</button>
+   <button class="nextbtn main" id="nextStopBtn">다음 장소로 가기 →</button>
+   <button class="nextbtn" id="finishBtn">오늘 여행 끝내기</button>
+  </div>
+ </section>
+
+ <!-- passport -->
+ <section class="screen" id="scr-passport">
+  <button class="backbtn" data-nav="globe">← 지구본으로</button>
+  <h2 class="section-title">로희의 여권</h2>
+  <p class="section-sub">나라 여행을 끝낼 때마다 도장이 찍혀. 도장 2개면 엄마가 스티커를 줘!</p>
+  <div class="panel"><div class="passport-grid" id="passportGrid"></div></div>
+  <div class="panel">
+   <h3 class="jua" style="font-size:22px;margin:0 0 10px">스티커북</h3>
+   <div class="sticker-row" id="stickerRow"><span style="color:#93a9c6">아직 스티커가 없어. 도장 2개를 모아봐!</span></div>
+   <h3 class="jua" style="font-size:22px;margin:18px 0 10px">그리스 신 스티커</h3>
+   <div class="sticker-row" id="godRow"><span style="color:#93a9c6">그리스에 가면 신 스티커를 모을 수 있어!</span></div>
+  </div>
+ </section>
+
+ <!-- notebook -->
+ <section class="screen" id="scr-notebook">
+  <button class="backbtn" data-nav="globe">← 지구본으로</button>
+  <h2 class="section-title">영어 정리노트</h2>
+  <p class="section-sub">오늘 여행에서 쓴 표현 5개야. 듣고 따라 말해봐. 3번 따라 하면 별이 붙어!</p>
+  <div class="panel"><div class="note-grid" id="noteGrid"></div></div>
+ </section>
+
+ <!-- parent -->
+ <section class="screen" id="scr-parent">
+  <button class="backbtn" data-nav="globe">← 지구본으로</button>
+  <h2 class="section-title">부모 화면</h2>
+  <p class="section-sub">친구는 AI로 만든 가상의 친구예요. 실제 아이가 아니에요. 음성 원본은 저장하지 않고 요약만 보여줘요.</p>
+  <div id="parentAlert"></div>
+  <div class="panel">
+   <div class="kv">
+    <div><b id="kvTime">0분</b><span>오늘 대화 시간</span></div>
+    <div><b id="kvTalk">0번</b><span>로희가 말한 횟수</span></div>
+    <div><b id="kvStamp">0개</b><span>여권 도장</span></div>
+    <div><b id="kvLevel">4단계</b><span>지금 난이도</span></div>
+   </div>
+   <label class="lockrow" style="justify-content:flex-start"><input type="checkbox" id="parentLock"> 난이도 잠금 (자동으로 바뀌지 않게)</label>
+   <div id="stickerConfirm"></div>
+  </div>
+  <div class="panel">
+   <h3 class="jua" style="font-size:22px;margin:0 0 10px">오늘 배운 표현 5개</h3>
+   <div id="parentNotes"></div>
+  </div>
+  <div class="panel">
+   <h3 class="jua" style="font-size:22px;margin:0 0 10px">대화 요약</h3>
+   <div class="log" id="parentLog"><div>아직 대화가 없어요. 여행을 시작하면 여기에 요약이 쌓여요.</div></div>
+  </div>
+ </section>
+
+ <p class="footer-note">발음은 어느 나라 친구든 미국식 발음으로 또박또박 말해줘요 · 틀려도 지적하지 않고 예쁜 문장으로 다시 말해줘요</p>
+</div>
+
+<div class="overlay" id="overlay">
+ <div class="celebrate">
+  <div class="bigstamp"><img id="celebrateImg" alt="여권 도장"></div>
+  <h2 id="celebrateTitle"></h2>
+  <p id="celebrateEn" style="font-size:18px;color:#1d5fa8"></p>
+  <p id="celebrateKo"></p>
+  <button class="bigcta" id="celebrateOk">좋아!</button>
+ </div>
+</div>
+<div class="confetti" id="confetti"></div>
+<script>
+"use strict";
+/* ---------- data ---------- */
+/* stop: [ko, enPlace, thingEn, thingKo, personRole, personName, personLine, personKo] */
+var COUNTRIES=[
+{id:"usa",ko:"미국",en:"America",lat:39,lon:-98,landmark:"Statue of Liberty",landKo:"자유의 여신상",friends:["Emma","Mia","Liam","Noah"],stops:[
+["노란 택시 타기","Yellow Taxi","taxi","택시","택시 기사","Mr. Sam","Hello, Rohee! Where do you want to go?","안녕 로희! 어디 가고 싶어?"],
+["햄버거 먹기","Burger Shop","burger","햄버거","가게 주인","Ms. Lily","Hi! Do you want a burger or fries?","안녕! 햄버거 줄까, 감자튀김 줄까?"],
+["센트럴파크 놀기","Central Park","dog","강아지","공원에서 노는 아이","Ben","Hi! Do you want to play with me?","안녕! 나랑 같이 놀래?"],
+["자유의 여신상 보기","Statue of Liberty","statue","동상","지나가는 할머니","Grandma Rose","Hello, sweetie! She is so tall!","안녕 얘야! 정말 크지!"],
+["타임스퀘어 구경","Times Square","lights","불빛","아이스크림 가게 주인","Mr. Tom","What flavor do you like?","무슨 맛 좋아해?"]]},
+{id:"uk",ko:"영국",en:"the United Kingdom",lat:58,lon:-11,landmark:"Big Ben",landKo:"빅벤",friends:["Amelia","Isla","Oliver","George"],stops:[
+["빨간 버스 타기","Red Bus","bus","버스","버스 기사","Mr. Jack","Hello! Hop on the red bus!","안녕! 빨간 버스에 타!"],
+["피시앤칩스 먹기","Fish and Chips","fish","생선","가게 주인","Ms. Poppy","Yummy fish! Do you like it?","맛있는 생선이야! 좋아해?"],
+["하이드파크 놀기","Hyde Park","duck","오리","공원에서 노는 아이","Ella","Look! A cute duck!","봐! 귀여운 오리야!"],
+["빅벤 보기","Big Ben","clock","시계","지나가는 사람","Mr. Henry","Ding dong! It is Big Ben!","딩동! 빅벤이야!"],
+["타워브리지 걷기","Tower Bridge","bridge","다리","사진 찍는 언니","Sophie","Wow, the bridge is opening!","우와, 다리가 열리고 있어!"]]},
+{id:"canada",ko:"캐나다",en:"Canada",lat:56,lon:-106,landmark:"Niagara Falls",landKo:"나이아가라 폭포",friends:["Chloe","Ava","Lucas","Ethan"],stops:[
+["기차 타기","Train","train","기차","기차 기사","Mr. Noah","Choo choo! Let us go!","칙칙폭폭! 출발하자!"],
+["메이플 시럽 맛보기","Maple Shop","maple syrup","메이플 시럽","가게 주인","Ms. Emma","Sweet maple syrup! Try it!","달콤한 메이플 시럽이야! 먹어봐!"],
+["단풍 공원 놀기","Maple Park","maple leaf","단풍잎","공원에서 노는 아이","Mia","Red leaves! So pretty!","빨간 잎이야! 너무 예뻐!"],
+["나이아가라 폭포 보기","Niagara Falls","waterfall","폭포","배 운전기사","Captain Lee","Splash! So much water!","첨벙! 물이 정말 많아!"],
+["호수에서 카누 타기","Lake Canoe","canoe","카누","지나가는 할아버지","Grandpa Joe","The lake is so calm.","호수가 정말 잔잔해."]]},
+{id:"australia",ko:"호주",en:"Australia",lat:-29,lon:141,landmark:"Opera House",landKo:"오페라하우스",friends:["Ruby","Mia","Jack","Leo"],stops:[
+["페리 타기","Ferry","ferry","페리","페리 기사","Mr. Finn","Hello! The sea is blue!","안녕! 바다가 파래!"],
+["미트파이 먹기","Pie Shop","pie","파이","가게 주인","Ms. Ruby","Hot pie! Be careful!","뜨거운 파이야! 조심해!"],
+["본다이비치 놀기","Bondi Beach","sand","모래","바닷가 아이","Ruby","Let us make a sand castle!","모래성을 만들자!"],
+["오페라하우스 보기","Opera House","shell","조개껍데기","지나가는 사람","Ms. Ivy","It looks like big shells!","큰 조개껍데기 같아!"],
+["코알라 보기","Koala Park","koala","코알라","동물원 안내원","Mr. Sam","Shh, the koala is sleeping.","쉿, 코알라가 자고 있어."]]},
+{id:"india",ko:"인도",en:"India",lat:25,lon:73,landmark:"Taj Mahal",landKo:"타지마할",friends:["Aanya","Priya","Arjun","Kabir"],stops:[
+["툭툭 타기","Tuk-Tuk","tuk-tuk","툭툭","툭툭 기사","Mr. Patel","Hello, Rohee! Where do you want to go? The Taj Mahal?","안녕 로희! 어디 갈까? 타지마할?"],
+["커리와 난 먹기","Curry Restaurant","curry","커리","식당 주인","Ms. Priya","Yummy curry and warm naan!","맛있는 커리와 따뜻한 난이야!"],
+["시장 구경하기","Flower Market","flower","꽃","꽃 가게 주인","Mr. Ravi","Hello! Do you like flowers?","안녕! 꽃 좋아해?"],
+["타지마할 가기","Taj Mahal","palace","궁전","지나가는 할머니","Grandma Devi","Wow, it is so white and big!","우와, 하얗고 정말 커!"],
+["자이푸르 분홍 도시","Pink City","pink house","분홍 집","공원에서 노는 아이","Aanya","All the houses are pink!","집이 다 분홍색이야!"]]},
+{id:"japan",ko:"일본",en:"Japan",lat:41,lon:146,landmark:"Mount Fuji",landKo:"후지산",friends:["Sakura","Hana","Ren","Sora"],stops:[
+["기차 타기","Train","train","기차","기차 안내원","Ms. Yuki","Hello! The train is fast!","안녕! 기차가 빨라!"],
+["초밥 먹기","Sushi Shop","sushi","초밥","가게 주인","Mr. Ken","Fresh sushi! Do you like it?","신선한 초밥이야! 좋아해?"],
+["벚꽃 공원 놀기","Cherry Blossom Park","cherry blossom","벚꽃","공원에서 노는 아이","Hana","Pink flowers everywhere!","분홍 꽃이 가득해!"],
+["후지산 보기","Mount Fuji","mountain","산","지나가는 할머니","Grandma Hana","Look! Snow on the mountain!","봐! 산 위에 눈이 있어!"],
+["교토 절 걷기","Kyoto Temple","temple","절","안내원","Ms. Aoi","It is so quiet and pretty.","정말 조용하고 예뻐."]]},
+{id:"vietnam",ko:"베트남",en:"Vietnam",lat:12,lon:103,landmark:"Ha Long Bay",landKo:"하롱베이",visited:true,friends:["Linh","Mai","Minh","Nam"],stops:[
+["씨클로 타기","Cyclo Ride","cyclo","씨클로","씨클로 기사","Mr. Minh","Hello, Rohee! Sit here, please!","안녕 로희! 여기 앉아!"],
+["포 먹기","Pho Shop","pho","포(쌀국수)","포 가게 주인","Ms. Linh","Hot pho! Do you remember pho?","뜨거운 포야! 포 기억나?"],
+["야시장 구경하기","Night Market","mango","망고","과일 가게 아주머니","Ms. Mai","Sweet mango! Try one!","달콤한 망고야! 하나 먹어봐!"],
+["하롱베이 배 타기","Ha Long Bay","boat","배","배 운전기사","Captain Nam","Look! Big rocks in the sea!","봐! 바다에 큰 바위들이 있어!"],
+["호이안 옛 거리","Hoi An Street","lantern","등불","공원에서 노는 아이","Linh","Colorful lanterns! So pretty!","알록달록한 등불이야! 너무 예뻐!"]]},
+{id:"philippines",ko:"필리핀",en:"Philippines",lat:9,lon:129,landmark:"Boracay Beach",landKo:"보라카이 바다",visited:true,friends:["Maria","Ana","Jose","Miguel"],stops:[
+["지프니 타기","Jeepney","jeepney","지프니","지프니 기사","Mr. Jose","Hello! Hop on the jeepney!","안녕! 지프니에 타!"],
+["할로할로 먹기","Halo-Halo Shop","halo-halo","할로할로","가게 주인","Ms. Maria","Sweet and cold halo-halo!","달콤하고 차가운 할로할로야!"],
+["시장에서 망고 사기","Mango Market","mango","망고","시장 아주머니","Ms. Ana","Yellow mango! So sweet!","노란 망고야! 정말 달아!"],
+["보라카이 바다 놀기","Boracay Beach","sea","바다","바닷가 아이","Maria","Let us swim! The sea is blue!","수영하자! 바다가 파래!"],
+["야자수 그늘 쉬기","Palm Tree Shade","palm tree","야자수","지나가는 할머니","Grandma Rosa","Rest here, sweetie.","여기서 쉬어, 얘야."]]},
+{id:"bali",ko:"인도네시아(발리)",en:"Bali, Indonesia",lat:-12,lon:111,landmark:"Bali Temple",landKo:"발리 사원",visited:true,friends:["Putri","Ayu","Made","Kadek"],stops:[
+["스쿠터 타기","Scooter Ride","scooter","스쿠터","스쿠터 기사","Mr. Made","Hello! Hold on tight!","안녕! 꼭 잡아!"],
+["나시고렝 먹기","Nasi Goreng Shop","nasi goreng","나시고렝","가게 주인","Ms. Putri","Yummy fried rice!","맛있는 볶음밥이야!"],
+["우붓 계단식 논","Rice Terrace","rice field","논","농부 아저씨","Mr. Kadek","Green, green, green!","초록, 초록, 초록이야!"],
+["원숭이 숲 가기","Monkey Forest","monkey","원숭이","숲 관리인","Ms. Ayu","Look! A baby monkey!","봐! 아기 원숭이야!"],
+["발리 사원 가기","Bali Temple","temple","사원","사원 안내원","Mr. Made","This is a very old temple.","아주 오래된 사원이야."]]},
+{id:"greece",ko:"그리스",en:"Greece",lat:34,lon:29,landmark:"Parthenon",landKo:"파르테논",want:true,friends:["Eleni","Sofia","Nikos","Yannis"],stops:[
+["배 타기","Boat Ride","boat","배","배 운전기사","Captain Nikos","Hello, Rohee! The sea is blue!","안녕 로희! 바다가 파래!"],
+["수블라키 먹기","Souvlaki Shop","souvlaki","수블라키","식당 주인","Ms. Eleni","Yummy souvlaki! Try it!","맛있는 수블라키야! 먹어봐!"],
+["파르테논 가기","Parthenon","temple","신전","신전 안내원","Ms. Sofia","Athena lives here!","아테나가 여기 살아!"],
+["산토리니 바다 보기","Santorini","white house","하얀 집","바닷가 아이","Eleni","White houses and blue sea!","하얀 집과 파란 바다야!"],
+["올림포스 하늘 보기","Mount Olympus","sky","하늘","지나가는 할머니","Grandma Maria","Zeus is the king of the sky!","제우스는 하늘의 왕이야!"]]},
+{id:"france",ko:"프랑스",en:"France",lat:42,lon:-4,landmark:"Eiffel Tower",landKo:"에펠탑",friends:["Camille","Chloe","Louis","Hugo"],stops:[
+["지하철 타기","Metro Ride","metro","지하철","지하철 안내원","Ms. Camille","Hello! The metro is coming!","안녕! 지하철이 오고 있어!"],
+["크루아상 먹기","Bakery","croissant","크루아상","빵 가게 주인","Mr. Louis","Warm croissant! Smell it!","따뜻한 크루아상이야! 냄새 맡아봐!"],
+["카페 거리 걷기","Cafe Street","cafe","카페","카페 주인","Ms. Chloe","Sit here and rest!","여기 앉아서 쉬어!"],
+["에펠탑 보기","Eiffel Tower","tower","탑","지나가는 사람","Mr. Hugo","Wow! It is so tall!","우와! 정말 높아!"],
+["센강 배 타기","Seine River","river","강","배 운전기사","Captain Hugo","The river is so pretty.","강이 정말 예뻐."]]},
+{id:"brazil",ko:"브라질",en:"Brazil",lat:-10,lon:-53,landmark:"Christ the Redeemer",landKo:"리우 예수상",friends:["Ana","Beatriz","Gabriel","Lucas"],stops:[
+["버스 타기","Bus Ride","bus","버스","버스 기사","Mr. Gabriel","Hello! Let us go to the beach!","안녕! 바다로 가자!"],
+["아사이 먹기","Acai Shop","acai","아사이","가게 주인","Ms. Ana","Cold and sweet acai!","차갑고 달콤한 아사이야!"],
+["축구하기","Soccer Park","soccer ball","축구공","공원에서 노는 아이","Gabriel","Kick the ball! Goal!","공을 차봐! 골!"],
+["리우 예수상 보기","Christ the Redeemer","statue","동상","지나가는 할머니","Grandma Ana","He has big open arms!","팔을 크게 벌리고 있어!"],
+["아마존 동물 보기","Amazon Animals","parrot","앵무새","동물 안내원","Ms. Beatriz","Look! A colorful parrot!","봐! 알록달록한 앵무새야!"]]},
+{id:"china",ko:"중국",en:"China",lat:39,lon:99,landmark:"Great Wall",landKo:"만리장성",friends:["Mei","Lily","Wei","Chen"],stops:[
+["기차 타기","Fast Train","train","기차","기차 안내원","Ms. Mei","Hello! This train is very fast!","안녕! 이 기차는 정말 빨라!"],
+["딤섬 먹기","Dim Sum Shop","dim sum","딤섬","식당 주인","Mr. Chen","Hot dim sum! Try one!","뜨거운 딤섬이야! 하나 먹어봐!"],
+["자금성 걷기","Forbidden City","palace","궁전","안내원","Ms. Lily","Red walls and yellow roofs!","빨간 벽과 노란 지붕이야!"],
+["판다 보기","Panda Park","panda","판다","동물원 안내원","Mr. Wei","Shh, the panda is eating bamboo.","쉿, 판다가 대나무를 먹고 있어."],
+["만리장성 오르기","Great Wall","wall","성벽","지나가는 할아버지","Grandpa Chen","The wall is so, so long!","성벽이 정말, 정말 길어!"]]}
+];
+var LEVELS=[
+["1단계 · Easy!","단어 하나로 대답하면 돼. Yes / No 질문만 해.","Dog? Do you like dogs?"],
+["2단계 · Nice!","3~4단어 짧은 문장으로 말해.","This is a dog. I like red."],
+["3단계 · Great!","I like ~ because ~ 로 말해봐.","I like dogs because they are cute."],
+["4단계 · Good!","어제 한 일도 물어봐. 대답은 짧아도 돼.","What did you do yesterday?"],
+["5단계 · Super!","문장이 조금 길어져도 단어는 쉬워.","Yesterday, I went to the park."],
+["6단계 · Wow!","and, but, because로 이어서 말해.","I like cats, but I do not like rain."],
+["7단계 · Star!","bigger, smaller처럼 비교해서 말해.","This dog is bigger than that dog!"],
+["8단계 · Hero!","내일 할 일을 I will ~ 로 말해.","Tomorrow, I will go to the park."],
+["9단계 · Champion!","I think ~ 로 내 생각을 말해.","I think ice cream is yummy!"],
+["10단계 · Super Star!","짧은 이야기를 3~4문장으로 말해.","Yesterday, I went to the park. I saw a big duck!"]];
+var RAPPORT=[
+["Do you like cute things? I love cute things too!","귀여운 거 좋아해? 나도 좋아해!"],
+["How is Roa? Is your baby sister cute today?","로아는 어때? 아기 동생 오늘도 귀여워?"],
+["Do you play piano? Can you play a song for me?","피아노 쳐? 나한테 한 곡 들려줄래?"],
+["You won a prize in art! Wow! What did you draw?","미술상 받았대! 우와! 뭘 그렸어?"],
+["You went to Seoul! What did you see in Seoul?","서울 다녀왔대! 서울에서 뭘 봤어?"],
+["Last time you told me you love your animal hot pack! Do you still have it?","동물 핫팩 제일 좋아한댔지! 아직 있어?"]];
+var GODS={2:["Athena","아테나","Minerva","Athena is very smart. She gave people an olive tree. Athens is named after Athena!"],
+3:["Poseidon","포세이돈","Neptune","Poseidon is the king of the sea. He has a big fork. It is called a trident. Splash, splash!"],
+4:["Zeus","제우스","Jupiter","Zeus is the king of the sky. He has lightning. Boom! He lives on Mount Olympus!"]};
+var PRAISE=["Wow, you said it so well!","Amazing! You are so brave!","Great job, Rohee! I love your voice!","You spoke English! Super!","Yes! That was wonderful!"];
+</script>
+<script>
+"use strict";
+var $=function(s){return document.querySelector(s)};
+var state={country:null,friend:null,friendImg:"",level:4,locked:false,stop:0,done:{},stamps:{},godStickers:{},stickers:0,pendingSticker:false,stars:0,talkCount:0,notes:[],noteRepeat:{},log:[],rapportIdx:0,goodStreak:0,quietStreak:0,startedAt:null,rested:false,lastSay:"",lastKo:"",who:"",visitedStops:{}};
+COUNTRIES.forEach(function(c){if(c.visited)state.done[c.id]=true});
+function esc(s){return String(s).replace(/[&<>"']/g,function(m){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]})}
+function show(id){document.querySelectorAll(".screen").forEach(function(s){s.classList.remove("on")});$("#scr-"+id).classList.add("on");window.scrollTo({top:0,behavior:"smooth"});
+ if(id==="passport")renderPassport(); if(id==="notebook")renderNotes(); if(id==="parent")renderParent();}
+document.querySelectorAll("[data-nav]").forEach(function(b){b.addEventListener("click",function(){show(b.getAttribute("data-nav"))})});
+/* ---------- speech: General American, slow ---------- */
+var voice=null;
+function pickVoice(){try{var vs=speechSynthesis.getVoices();voice=vs.filter(function(v){return v.lang==="en-US"})[0]||vs.filter(function(v){return v.lang&&v.lang.indexOf("en")===0})[0]||null}catch(e){}}
+if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
+function speak(text){if(!("speechSynthesis" in window))return;try{speechSynthesis.cancel();
+ var u=new SpeechSynthesisUtterance(text.replace(/\s+/g," "));u.lang="en-US";if(voice)u.voice=voice;u.rate=0.85;u.pitch=1.12;speechSynthesis.speak(u)}catch(e){}}
+function addStars(n){state.stars+=n;$("#starCount").textContent=state.stars}
+function logLine(who,text){state.log.push({who:who,text:text});if(state.log.length>60)state.log.shift()}
+function addNote(en,ko){if(state.notes.some(function(n){return n.en===en}))return;if(state.notes.length>=5)return;state.notes.push({en:en,ko:ko})}
+/* ---------- globe ---------- */
+var stage=$("#globeStage"),canvas=$("#globe"),ctx=canvas.getContext("2d");
+var rotLon=105,rotLat=22,vel=0.06,dragging=false,lastX=0,lastY=0,moved=0;
+var LAND=[[-168,66],[-140,70],[-125,72],[-110,68],[-95,80],[-85,70],[-80,62],[-65,50],[-55,47],[-70,42],[-75,35],[-80,26],[-90,21],[-97,16],[-105,20],[-117,33],[-125,40],[-130,55],[-152,60],[-168,66],
+[-80,9],[-72,12],[-62,8],[-50,0],[-35,-8],[-40,-20],[-48,-28],[-58,-38],[-68,-50],[-72,-40],[-70,-20],[-75,-15],[-80,-5],[-80,9],
+[-17,15],[-10,31],[0,36],[10,37],[20,32],[32,31],[35,24],[43,12],[51,12],[48,5],[40,-6],[40,-18],[33,-27],[20,-35],[14,-23],[12,-18],[9,-1],[9,4],[-8,4],[-17,15],
+[-9,43],[-2,49],[0,51],[5,53],[8,55],[12,56],[18,56],[21,60],[25,66],[30,70],[45,68],[60,69],[80,73],[100,77],[120,73],[140,72],[160,70],[178,66],[170,60],[158,52],[142,50],[141,42],[135,35],[129,33],[122,30],[118,25],[108,15],[105,8],[100,6],[98,12],[92,16],[89,22],[80,13],[76,8],[72,20],[66,25],[57,27],[50,29],[48,30],[44,29],[36,36],[30,36],[27,37],[23,36],[19,42],[12,44],[3,43],[-9,37],[-9,43],
+[113,-22],[114,-32],[118,-35],[130,-32],[136,-35],[140,-38],[147,-38],[150,-37],[153,-27],[153,-20],[146,-19],[142,-11],[136,-15],[132,-11],[126,-14],[122,-17],[113,-22],
+[95,5],[100,0],[105,-6],[110,-7],[115,-8],[120,-9],[125,-9],[131,-3],[136,-2],[141,-3],[146,-6],[150,-9],[147,-9],[140,-8],[132,-4],[125,-2],[118,-2],[110,-3],[102,2],[95,5]];
+function project(lat,lon){var la=lat*Math.PI/180,lo=(lon-rotLon)*Math.PI/180,phi=rotLat*Math.PI/180;
+ var x=Math.cos(la)*Math.sin(lo),y=Math.sin(la)*Math.cos(phi)-Math.cos(la)*Math.cos(lo)*Math.sin(phi),z=Math.sin(la)*Math.sin(phi)+Math.cos(la)*Math.cos(lo)*Math.cos(phi);
+ return{x:x,y:y,z:z}}
+var markers=[];
+COUNTRIES.forEach(function(c){var b=document.createElement("button");b.className="marker";b.setAttribute("aria-label",c.ko+" 여행하기");
+ var badge=c.visited?'<span class="badge visited">가봤어!</span>':(c.want?'<span class="badge want">가고 싶어!</span>':"");
+ b.innerHTML=(c.visited?"":'<span class="spark"></span>')+'<img class="thumb" src="assets/'+c.id+'.jpg" alt="'+esc(c.landKo)+'">'+badge+'<span class="tag">'+esc(c.ko.replace("인도네시아(발리)","발리"))+"</span>";
+ b.addEventListener("click",function(){selectCountry(c)});stage.appendChild(b);markers.push({c:c,el:b})});
+function drawGlobe(){var W=canvas.width,H=canvas.height,cx=W/2,cy=H/2,R=W*0.42;
+ ctx.clearRect(0,0,W,H);
+ var g=ctx.createRadialGradient(cx-R*0.45,cy-R*0.5,R*0.1,cx,cy,R*1.15);
+ g.addColorStop(0,"#c9f2ff");g.addColorStop(0.45,"#4db8ff");g.addColorStop(0.85,"#1d7fd6");g.addColorStop(1,"#1463ad");
+ ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.fillStyle=g;ctx.fill();
+ ctx.save();ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.clip();
+ ctx.strokeStyle="rgba(255,255,255,.28)";ctx.lineWidth=2;
+ for(var lon=-180;lon<180;lon+=30){ctx.beginPath();for(var lat=-80;lat<=80;lat+=4){var p=project(lat,lon);if(p.z<=0)continue;var X=cx+p.x*R,Y=cy-p.y*R;if(lat===-80||project(lat-4,lon).z<=0)ctx.moveTo(X,Y);else ctx.lineTo(X,Y)}ctx.stroke()}
+ for(var la2=-60;la2<=60;la2+=30){ctx.beginPath();for(var lo2=-180;lo2<=180;lo2+=4){var p2=project(la2,lo2);if(p2.z<=0)continue;var X2=cx+p2.x*R,Y2=cy-p2.y*R;if(lo2===-180||project(la2,lo2-4).z<=0)ctx.moveTo(X2,Y2);else ctx.lineTo(X2,Y2)}ctx.stroke()}
+ /* land: dotted continents */
+ ctx.fillStyle="#57d68d";
+ for(var i=0;i<LAND.length;i++){var a=LAND[i],b2=LAND[(i+1)%LAND.length];
+  for(var t=0;t<1;t+=0.06){var lat3=a[1]+(b2[1]-a[1])*t,lon3=a[0]+(b2[0]-a[0])*t;var p3=project(lat3,lon3);if(p3.z>0.05){ctx.beginPath();ctx.arc(cx+p3.x*R,cy-p3.y*R,7+p3.z*7,0,7);ctx.fill()}}}
+ var sh=ctx.createRadialGradient(cx-R*0.5,cy-R*0.55,10,cx,cy,R*1.25);
+ sh.addColorStop(0,"rgba(255,255,255,.5)");sh.addColorStop(0.4,"rgba(255,255,255,0)");sh.addColorStop(0.85,"rgba(0,40,100,0)");sh.addColorStop(1,"rgba(0,40,100,.38)");
+ ctx.fillStyle=sh;ctx.fillRect(cx-R,cy-R,R*2,R*2);ctx.restore();
+ ctx.beginPath();ctx.arc(cx,cy,R,0,7);ctx.strokeStyle="rgba(255,255,255,.85)";ctx.lineWidth=5;ctx.stroke();
+ var rect=stage.getBoundingClientRect();
+ markers.forEach(function(m){var p=project(m.c.lat,m.c.lon);
+  if(p.z>0.12){m.el.style.display="block";m.el.style.left=((0.5+p.x*0.42)*100)+"%";m.el.style.top=((0.5-p.y*0.42)*100)+"%";
+   m.el.style.opacity=Math.min(1,p.z*2.2);m.el.style.zIndex=3+Math.round(p.z*5);m.el.style.transform="scale("+(0.75+p.z*0.35)+")"}
+  else m.el.style.display="none"});
+}
+function tick(){if(!dragging)rotLon+=vel;drawGlobe();requestAnimationFrame(tick)}
+stage.addEventListener("pointerdown",function(e){dragging=true;moved=0;lastX=e.clientX;lastY=e.clientY;stage.setPointerCapture(e.pointerId)});
+stage.addEventListener("pointermove",function(e){if(!dragging)return;var dx=e.clientX-lastX,dy=e.clientY-lastY;moved+=Math.abs(dx)+Math.abs(dy);
+ rotLon-=dx*0.35;rotLat=Math.max(-55,Math.min(65,rotLat+dy*0.25));lastX=e.clientX;lastY=e.clientY});
+stage.addEventListener("pointerup",function(){dragging=false});
+tick();
+/* country cards */
+$("#countryGrid").innerHTML=COUNTRIES.map(function(c){
+ return '<button class="ccard" data-country="'+c.id+'"><img src="assets/'+c.id+'.jpg" alt="'+esc(c.landKo)+' 사진">'+
+ (c.visited?'<span class="flag">가봤어!</span>':c.want?'<span class="flag">가고 싶어!</span>':"")+
+ "<b>"+esc(c.ko)+"</b><span>"+esc(c.en)+" · "+esc(c.landKo)+"</span></button>"}).join("");
+document.querySelectorAll("[data-country]").forEach(function(b){b.addEventListener("click",function(){
+ selectCountry(COUNTRIES.filter(function(c){return c.id===b.getAttribute("data-country")})[0])})});
+function selectCountry(c){state.country=c;speak(c.en+"! "+c.landmark+"!");
+ $("#friendTitle").textContent=c.ko+" 친구를 골라봐!";
+ var off=COUNTRIES.indexOf(c)%4,cols=["#ffe3ee","#e3f2ff","#fff3cf","#e6ffe9"];
+ $("#friendGrid").innerHTML=c.friends.map(function(name,i){
+  var img=i<2?("friend-g"+(((off+i)%4)+1)):("friend-b"+(((off+i-2)%4)+1));
+  return '<div class="fcard" style="--fc:'+cols[i]+'"><img src="assets/'+img+'.jpg" alt="'+esc(name)+' 친구 얼굴"><b>'+esc(name)+'</b><span>7살 · '+esc(c.ko)+' 친구</span>'+
+  '<button class="go" data-friend="'+esc(name)+'" data-img="'+img+'">Hi! I\'m '+esc(name)+'!</button></div>'}).join("");
+ document.querySelectorAll("[data-friend]").forEach(function(b){b.addEventListener("click",function(){
+  state.friend=b.getAttribute("data-friend");state.friendImg=b.getAttribute("data-img");
+  document.querySelectorAll(".fcard").forEach(function(x){x.classList.remove("sel")});b.closest(".fcard").classList.add("sel");
+  speak("Hi! I am "+state.friend+"! Let's play, Rohee!");
+  setTimeout(function(){show("level")},650)})});
+ show("friend")}
+/* ---------- level ---------- */
+function starSVG(on){return '<svg viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.9l-6.4 3.5L7 14.3 1.7 9.3l7.2-.9z" fill="'+(on?"#ffc93c":"#d9e6f5")+'" stroke="'+(on?"#e8a200":"#b9cde6")+'" stroke-width="1.2" stroke-linejoin="round"/></svg>'}
+function renderStars(){$("#starsRow").innerHTML=LEVELS.map(function(l,i){
+ return '<button class="starbtn'+(i<state.level?" on":"")+'" data-level="'+(i+1)+'" aria-label="'+(i+1)+'단계">'+starSVG(i<state.level)+"</button>"}).join("");
+ document.querySelectorAll("[data-level]").forEach(function(b){b.addEventListener("click",function(){
+  if(state.locked){speak("It is locked. Ask Mommy!");return}
+  state.level=+b.getAttribute("data-level");renderStars();speak("Level "+state.level+"!")})});
+ var l=LEVELS[state.level-1];$("#levelName").textContent=l[0];$("#levelDesc").textContent=l[1];$("#levelEx").textContent="예) "+l[2];
+ $("#kvLevel").textContent=state.level+"단계"}
+renderStars();
+$("#levelLock").addEventListener("change",function(e){state.locked=e.target.checked;$("#parentLock").checked=state.locked});
+$("#parentLock").addEventListener("change",function(e){state.locked=e.target.checked;$("#levelLock").checked=state.locked});
+/* ---------- travel ---------- */
+$("#startTrip").addEventListener("click",function(){startTrip()});
+function startTrip(){state.stop=0;state.visitedStops={};if(!state.startedAt)state.startedAt=Date.now();
+ $("#friendImg").src="assets/"+state.friendImg+".jpg";$("#friendNameTag").textContent=state.friend;
+ show("travel");enterStop(true)}
+function stopData(){return state.country.stops[state.stop]}
+function friendSay(en,ko,who){state.lastSay=en;state.lastKo=ko||"";state.who=who||state.friend;
+ $("#bubbleWho").textContent=state.who;$("#bubbleSay").textContent=en;$("#bubbleKo").textContent=ko||"";
+ logLine(state.who,en);speak(en);
+ var fs=$("#friendStage");fs.classList.remove("jump");void fs.offsetWidth;fs.classList.add("jump")}
+function enterStop(first){var c=state.country,s=stopData();state.visitedStops[state.stop]=true;
+ $("#travelBg").style.backgroundImage="url(assets/"+c.id+".jpg)";
+ panX=0;panY=0;applyPan();
+ $("#placeEn").textContent=s[1];$("#placeKo").textContent=c.ko+" · "+s[0];
+ $("#stopBar").innerHTML=c.stops.map(function(x,i){
+  return '<span class="stopchip'+(i===state.stop?" now":state.visitedStops[i]?" done":"")+'">'+(i+1)+". "+esc(x[0])+"</span>"}).join("");
+ var thing=s[2];
+ var spots=[[50,23,thing],[84,35,"Look!"],[26,31,"Wow!"]];
+ if(c.id==="greece"&&GODS[state.stop])spots[1]=[84,35,GODS[state.stop][0]];
+ $("#hotspots").innerHTML=spots.map(function(h,i){
+  return '<button class="hotspot" data-hot="'+i+'" style="left:'+h[0]+"%;top:"+h[1]+'%">'+esc(h[2])+"</button>"}).join("");
+ document.querySelectorAll("[data-hot]").forEach(function(b){b.addEventListener("click",function(){hotspot(+b.getAttribute("data-hot"))})});
+ $("#people").innerHTML='<button class="person" id="personBtn" style="right:12px;top:22%"><span class="dot">☺</span>'+esc(s[4])+" "+esc(s[5])+"</button>";
+ $("#personBtn").addEventListener("click",meetPerson);
+ $("#friendStage").style.left="14px";
+ var intro,ko;
+ if(first&&c.visited){intro="Hi, Rohee! I am "+state.friend+"! You went to "+c.en.split(",")[0]+" before! Do you remember? Let us go! This is a "+thing+". "+thing+"!";
+  ko="안녕 로희! 나 "+state.friend+"야! 너 전에 "+c.ko+" 가봤지? 기억나? 출발하자!"}
+ else if(first){intro="Hi, Rohee! I am "+state.friend+"! Welcome to "+c.en+"! Look! This is a "+thing+". "+thing+"! Do you like it?";
+  ko="안녕 로희! 나 "+state.friend+"야! "+c.ko+"에 온 걸 환영해!"}
+ else{intro="Come on, Rohee! Look! This is a "+thing+". "+thing+"! Do you like it?";
+  ko="이리 와, 로희! 봐! 이건 "+s[3]+"이야. 좋아해?"}
+ if(c.id==="greece"&&GODS[state.stop]){var gd=GODS[state.stop];
+  intro+=" "+gd[3]+" "+gd[0]+" is "+gd[2]+"!";
+  ko+=" "+gd[1]+" 이야기야. 그리스 이름 "+gd[0]+", 로마 이름 "+gd[2]+"! 신 스티커를 받았어!";
+  if(!state.godStickers[gd[0]]){state.godStickers[gd[0]]=true;addStars(2)}}
+ friendSay(intro,ko);
+ addNote("This is a "+thing+".","이건 "+s[3]+"이야.");
+ setQuick(["Yes, I like it!","Wow! "+thing+"!","I love it!","모르겠어요"]);
+}
+function setQuick(list){$("#quickRow").innerHTML=list.map(function(q){
+ return '<button class="qbtn'+(q.indexOf("모르")===0?" gold":"")+'" data-q="'+esc(q)+'">'+esc(q)+"</button>"}).join("");
+ document.querySelectorAll("[data-q]").forEach(function(b){b.addEventListener("click",function(){roheeSays(b.getAttribute("data-q"))})})}
+function hotspot(i){var s=stopData(),thing=s[2];
+ $("#friendStage").style.left=(38+i*16)+"%";
+ $("#travelBg").style.transform="scale(1.35) translate("+(-4-i*3)+"%, -3%)";
+ var lines=["Look, Rohee! This is a "+thing+". "+thing+"! Can you say '"+thing+"'?",
+  "Wow! So pretty! Do you like it, Rohee?",
+  "I love this place! What do you see, Rohee?"];
+ var kos=["봐, 로희! 이건 "+s[3]+"이야. '"+thing+"' 말해볼래?","우와! 너무 예뻐! 좋아해, 로희?","여기 너무 좋아! 뭐가 보여, 로희?"];
+ friendSay(lines[i],kos[i]);addNote("Look! This is a "+thing+".","봐! 이건 "+s[3]+"이야.");
+ setQuick([thing+"!","Yes!","So pretty!","모르겠어요"])}
+function meetPerson(){var s=stopData();
+ friendSay("Rohee, this is "+s[5]+"! Say hello!","로희, 이분은 "+s[4]+" "+s[5]+"이야! 인사해봐!");
+ setTimeout(function(){friendSay(s[6],s[7],s[5]);
+  addNote(s[6],s[7]);
+  setQuick(["Hello!","Yes, please!","Thank you!","모르겠어요"])},2600)}
+/* pan / tilt */
+var panX=0,panY=0,panning=false,px=0,py=0;
+function applyPan(){$("#travelBg").style.transform="scale(1.18) translate("+panX+"%, "+panY+"%)"}
+var tbox=$("#travelBox");
+tbox.addEventListener("pointerdown",function(e){if(e.target.closest("button,input,.bubble,.talkbar"))return;panning=true;px=e.clientX;py=e.clientY});
+tbox.addEventListener("pointermove",function(e){if(!panning)return;panX=Math.max(-7,Math.min(7,panX+(e.clientX-px)*0.03));panY=Math.max(-5,Math.min(5,panY+(e.clientY-py)*0.02));px=e.clientX;py=e.clientY;applyPan()});
+tbox.addEventListener("pointerup",function(){panning=false});
+$("#tiltBtn").addEventListener("click",function(){
+ function listen(){window.addEventListener("deviceorientation",function(e){if(e.gamma===null)return;
+  panX=Math.max(-7,Math.min(7,e.gamma*0.18));panY=Math.max(-5,Math.min(5,(e.beta-45)*0.1));applyPan()})}
+ if(typeof DeviceOrientationEvent!=="undefined"&&DeviceOrientationEvent.requestPermission){
+  DeviceOrientationEvent.requestPermission().then(function(r){if(r==="granted")listen()}).catch(function(){})}
+ else listen();
+ friendSay("Tilt your phone! Look around!","스마트폰을 기울여봐! 둘러봐!")});
+$("#replayBtn").addEventListener("click",function(){speak(state.lastSay)});
+/* ---------- dialogue brain: always understands, never corrects ---------- */
+function recast(text){var t=text.toLowerCase();
+ if(/dog|도그|강아지/.test(t))return"Yes! A big dog! You said 'dog' so well!";
+ if(/cat|캣|고양이/.test(t))return"Yes! A cute cat! I love cats too!";
+ if(/ice|아이스/.test(t))return"Ice cream! Yummy ice cream! Do you want ice cream?";
+ if(/hot ?pack|핫팩/.test(t))return"Your animal hot pack! That is so cute! What animal is it?";
+ if(/roa|로아/.test(t))return"Roa is so cute! You are a good big sister, Rohee!";
+ if(/piano|피아노/.test(t))return"You play piano! Wow! Play a song for me one day!";
+ if(/draw|art|그림|미술/.test(t))return"You draw so well! You are good with your hands!";
+ if(/seoul|서울/.test(t))return"You went to Seoul! Wow, fun! What did you see?";
+ if(/park|공원/.test(t)&&/yesterday|어제|go|went/.test(t))return"Oh, you went to the park yesterday? Wow, fun!";
+ if(/butterfly|나비/.test(t))return"Wow, you said 'butterfly' so well! A pretty butterfly!";
+ if(/zeus|제우스/.test(t))return"Zeus! Yes! Zeus is Jupiter, king of the sky!";
+ if(/athena|아테나/.test(t))return"Athena! Yes! Athena is Minerva, so smart!";
+ if(/poseidon|포세이돈/.test(t))return"Poseidon! Yes! Poseidon is Neptune, king of the sea!";
+ if(/^yes|응|네|좋아/.test(t))return"Yay! I am so happy!";
+ if(/thank|고마/.test(t))return"You are welcome, Rohee! You are so kind!";
+ if(/hello|hi|안녕/.test(t))return"Hello, Rohee! I am so happy to see you!";
+ var clean=text.replace(/[.!?]+$/,"").trim();
+ if(clean.split(/\s+/).length===1&&/^[a-zA-Z-]+$/.test(clean))
+  return"Wow! "+clean.charAt(0).toUpperCase()+clean.slice(1)+"! Yes! You said '"+clean+"' so well!";
+ return"Oh, "+clean+"? Wow! Tell me more, Rohee!"}
+function nextQuestion(){var s=stopData();
+ if(state.rapportIdx<RAPPORT.length&&state.talkCount%3===2){var r=RAPPORT[state.rapportIdx++];return r}
+ var qs=[["Do you like the "+s[2]+"?",""+s[3]+" 좋아해?"],
+  ["What color do you like? I like pink!","무슨 색 좋아해? 나는 분홍색!"],
+  ["What did you do yesterday?","어제 뭐 했어?"],
+  ["Do you want to play with me?","나랑 같이 놀래?"],
+  ["What is your favorite animal?","제일 좋아하는 동물이 뭐야?"]];
+ if(state.country.id==="greece")qs.push(["Who is your favorite god? Zeus or Athena?","제일 좋아하는 신이 누구야? 제우스 아니면 아테나?"]);
+ return qs[state.talkCount%qs.length]}
+function roheeSays(text){text=(text||"").trim();if(!text)return;
+ logLine("로희",text);
+ if(text.indexOf("모르겠")===0){state.quietStreak++;state.goodStreak=0;
+  if(state.quietStreak>=3&&!state.locked&&state.level>1){state.level--;state.quietStreak=0;renderStars()}
+  var s=stopData();
+  friendSay("It is okay, Rohee! Take your time. Look! "+s[2]+"! Do you like it? Yes or no?",
+   "괜찮아 로희! 천천히 해. 봐! "+s[3]+"! 좋아해? Yes 아니면 No?");
+  setQuick(["Yes!","No, thank you.","Wow!"]);return}
+ state.talkCount++;state.quietStreak=0;state.goodStreak++;addStars(1);
+ if(state.goodStreak>=3&&!state.locked&&state.level<10){state.level++;state.goodStreak=0;renderStars()}
+ var praise=PRAISE[state.talkCount%PRAISE.length];
+ var q=nextQuestion();
+ friendSay(praise+" "+recast(text)+" "+q[0],"말해줘서 고마워! "+q[1]);
+ addNote(q[0],q[1]);
+ setQuick(["Yes!","I like it because it is cute.","Yesterday, I played.","모르겠어요"]);
+ checkRest()}
+$("#sendBtn").addEventListener("click",function(){var v=$("#talkInput").value;$("#talkInput").value="";roheeSays(v)});
+$("#talkInput").addEventListener("keydown",function(e){if(e.key==="Enter")$("#sendBtn").click()});
+/* mic: auto-listen simulation with real recognition when available */
+var recog=null,micOn=false;
+$("#micBtn").addEventListener("click",function(){
+ var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!SR){$("#micNote").textContent="이 브라우저는 음성 인식이 안 돼. 아래 버튼을 누르거나 영어로 써서 말해봐!";return}
+ if(micOn){micOn=false;try{recog.stop()}catch(e){}$("#micBtn").classList.remove("live");
+  $("#micNote").textContent="마이크를 켜면 말하는 대로 들어줘. 작게 말해도 괜찮아!";return}
+ recog=new SR();recog.lang="en-US";recog.interimResults=false;recog.continuous=true;
+ recog.onresult=function(e){var last=e.results[e.results.length-1];if(last.isFinal)roheeSays(last[0].transcript)};
+ recog.onend=function(){if(micOn){try{recog.start()}catch(e){}}};
+ recog.onerror=function(){};
+ try{recog.start();micOn=true;$("#micBtn").classList.add("live");
+  $("#micNote").textContent="듣고 있어! 버튼 없이 그냥 말하면 돼. 작게 말해도, 단어 하나만 말해도 알아들어!"}catch(e){}});
+/* next place choice */
+$("#askNextBtn").addEventListener("click",function(){var c=state.country;
+ var rest=c.stops.map(function(s,i){return i}).filter(function(i){return i!==state.stop&&!state.visitedStops[i]});
+ if(!rest.length){friendSay("We saw everything! Great job, Rohee!","다 봤어! 정말 잘했어 로희!");return}
+ var a=rest[0],b=rest[1]!==undefined?rest[1]:rest[0];
+ friendSay("Where do you want to go next? "+c.stops[a][1]+" or "+c.stops[b][1]+"?",
+  "다음엔 어디 가고 싶어? 골라봐!");
+ setQuick([c.stops[a][1]+"!",c.stops[b][1]+"!"]);
+ var orig=roheeSays;
+ document.querySelectorAll("[data-q]").forEach(function(btn){btn.onclick=function(){
+  state.stop=btn.getAttribute("data-q").indexOf(c.stops[a][1])===0?a:b;enterStop(false)}})});
+$("#nextStopBtn").addEventListener("click",function(){
+ if(state.stop<state.country.stops.length-1){state.stop++;enterStop(false)}
+ else finishTrip()});
+$("#finishBtn").addEventListener("click",finishTrip);
+function finishTrip(){var c=state.country;
+ var allDone=c.stops.every(function(s,i){return state.visitedStops[i]});
+ if(!allDone&&Object.keys(state.visitedStops).length<c.stops.length){
+  friendSay("Let us see one more place, Rohee! Come on!","한 곳만 더 보자, 로희! 이리 와!");
+  var nxt=c.stops.findIndex(function(s,i){return !state.visitedStops[i]});
+  if(nxt>=0){state.stop=nxt;setTimeout(function(){enterStop(false)},1400)}return}
+ var isNew=!state.stamps[c.id];state.stamps[c.id]=true;state.done[c.id]=true;addStars(5);
+ var count=Object.keys(state.stamps).length;
+ $("#celebrateImg").src="assets/"+c.id+".jpg";
+ $("#celebrateTitle").textContent=c.ko+" 도장 쾅!";
+ var en="Rohee, you did it! You visited "+c.en+"! You have "+count+(count===1?" stamp":" stamps")+"!";
+ var ko="로희, 해냈어! "+c.ko+" 여행 끝! 여권에 도장이 찍혔어.";
+ if(count%2===0&&isNew){en+=" You have "+count+" stamps! Show Mommy! Mommy gives you a sticker!";
+  ko+=" 도장 "+count+"개! 엄마한테 보여줘! 엄마가 스티커를 줘!";state.pendingSticker=true}
+ $("#celebrateEn").textContent=en;$("#celebrateKo").textContent=ko;
+ $("#overlay").classList.add("on");speak(en);confetti();
+ logLine("여행 완료",c.ko+" · 도장 "+count+"개 · 배운 표현 "+state.notes.length+"개")}
+$("#celebrateOk").addEventListener("click",function(){$("#overlay").classList.remove("on");show("passport")});
+function confetti(){var box=$("#confetti");box.innerHTML="";var cols=["#ff6b9d","#ffc93c","#4db8ff","#3fd0a7","#8b7cf6"];
+ for(var i=0;i<60;i++){var d=document.createElement("i");d.style.left=Math.random()*100+"%";
+  d.style.background=cols[i%5];d.style.animationDuration=(1.6+Math.random()*1.6)+"s";d.style.animationDelay=(Math.random()*0.5)+"s";box.appendChild(d)}
+ setTimeout(function(){box.innerHTML=""},3800)}
+function checkRest(){if(state.startedAt&&!state.rested&&Date.now()-state.startedAt>15*60*1000){state.rested=true;
+ friendSay("Let's rest now, Rohee. See you tomorrow!","이제 쉬자, 로희. 내일 또 만나!")}}
+/* ---------- passport / notebook / parent ---------- */
+function renderPassport(){$("#passportGrid").innerHTML=COUNTRIES.map(function(c){
+ var got=state.stamps[c.id];
+ return '<div class="stamp'+(got?" got":"")+'"><img src="assets/'+c.id+'.jpg" alt="'+esc(c.landKo)+'"><b>'+esc(c.ko)+"</b>"+
+ (got?"도장 완료!":c.visited?"가본 곳 · 여행하면 도장!":c.want?"가고 싶은 곳!":"아직 안 가봤어")+"</div>"}).join("");
+ $("#stickerRow").innerHTML=state.stickers?
+  Array.from({length:state.stickers},function(_,i){return '<span class="sticker">★ 엄마 스티커 '+(i+1)+"</span>"}).join(""):
+  '<span style="color:#93a9c6">아직 스티커가 없어. 도장 2개를 모아봐!</span>';
+ var gods=Object.keys(state.godStickers);
+ $("#godRow").innerHTML=gods.length?gods.map(function(g){return '<span class="sticker">'+esc(g)+" 스티커</span>"}).join(""):
+  '<span style="color:#93a9c6">그리스에 가면 신 스티커를 모을 수 있어!</span>'}
+function renderNotes(){var g=$("#noteGrid");
+ if(!state.notes.length){g.innerHTML='<div class="empty">아직 표현이 없어. 여행을 가면 오늘 쓴 표현 5개가 여기에 모여!</div>';return}
+ g.innerHTML=state.notes.map(function(n,i){var r=state.noteRepeat[i]||0;
+  return '<div class="notecard"><div class="en">'+esc(n.en)+'</div><div class="ko">'+esc(n.ko)+"</div>"+
+  '<div class="row"><button class="listen" data-listen="'+i+'"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>듣기</button>'+
+  '<button class="repeat" data-repeat="'+i+'">따라 말했어요 ('+r+"/3)</button>"+
+  (r>=3?'<span style="font-size:22px;color:#e8a200">★</span>':"")+"</div></div>"}).join("");
+ g.querySelectorAll("[data-listen]").forEach(function(b){b.addEventListener("click",function(){speak(state.notes[+b.getAttribute("data-listen")].en)})});
+ g.querySelectorAll("[data-repeat]").forEach(function(b){b.addEventListener("click",function(){
+  var i=+b.getAttribute("data-repeat");state.noteRepeat[i]=(state.noteRepeat[i]||0)+1;
+  if(state.noteRepeat[i]===3){addStars(1);speak("Great! You said it! Star for you!")}
+  else speak("Great! You said it!");
+  renderNotes()})})}
+function renderParent(){var mins=state.startedAt?Math.max(0,Math.round((Date.now()-state.startedAt)/60000)):0;
+ $("#kvTime").textContent=mins+"분";$("#kvTalk").textContent=state.talkCount+"번";
+ $("#kvStamp").textContent=Object.keys(state.stamps).length+"개";$("#kvLevel").textContent=state.level+"단계";
+ $("#parentAlert").innerHTML=state.pendingSticker?
+  '<div class="alert">로희가 도장을 2개 모았어요! 약속한 스티커를 주세요.</div>':"";
+ $("#stickerConfirm").innerHTML=state.pendingSticker?
+  '<button class="nextbtn main" id="confirmSticker" style="margin-top:12px">스티커 줬어요</button>':"";
+ var cb=$("#confirmSticker");
+ if(cb)cb.addEventListener("click",function(){state.pendingSticker=false;state.stickers++;renderParent();
+  speak("Yay! A sticker for Rohee!")});
+ $("#parentNotes").innerHTML=state.notes.length?state.notes.map(function(n){
+  return '<div style="background:#eef6ff;border-radius:14px;padding:10px 13px;font-weight:800;margin-bottom:8px">'+esc(n.en)+' <span style="color:#7a90b2;font-weight:700">· '+esc(n.ko)+"</span></div>"}).join(""):
+  '<div class="empty">아직 오늘 배운 표현이 없어요.</div>';
+ $("#parentLog").innerHTML=state.log.length?state.log.slice(-30).map(function(l){
+  return "<div><b>"+esc(l.who)+"</b> · "+esc(l.text)+"</div>"}).join(""):
+  "<div>아직 대화가 없어요. 여행을 시작하면 여기에 요약이 쌓여요.</div>"}
+setInterval(function(){if($("#scr-parent").classList.contains("on"))renderParent()},30000);
+</script>
+</body>
+</html>
