@@ -69,7 +69,7 @@
 
   /* ---------- song picker ---------- */
   .songs{display:grid;gap:9px;grid-template-columns:1fr}
-  @media (min-width:700px){.songs{grid-template-columns:repeat(3,1fr)}}
+  @media (min-width:700px){.songs{grid-template-columns:repeat(2,1fr)}}
   .song{position:relative;display:flex;align-items:center;gap:11px;text-align:left;width:100%;
     border:2px solid transparent;border-radius:18px;background:#FAF7FF;padding:10px 12px;cursor:pointer;
     transition:transform .12s ease,box-shadow .12s ease,border-color .12s ease;box-shadow:0 2px 0 rgba(94,53,177,.06)}
@@ -266,7 +266,7 @@
   .topbar,.top-in,main,footer{max-width:var(--page-max)}
   @media (min-width:1060px){ main{max-width:1040px} }
   @media (min-width:720px){
-    .songs{grid-template-columns:repeat(3,1fr)}
+    .songs{grid-template-columns:repeat(2,1fr)}
     .chaps{grid-template-columns:1fr 1fr}
   }
   html[data-view="narrow"] .songs,html[data-view="narrow"] .chaps{grid-template-columns:1fr}
@@ -398,7 +398,7 @@
       <small id="chapWho">선생님 영상 구간</small>
     </div>
     <div class="chaps" id="chaps" role="group" aria-label="단계별 동작"></div>
-    <p class="hint">구간 시각은 선생님 영상 설명란에 적힌 타임스탬프를 그대로 썼어요. 누르면 그 동작부터 시작해요.</p>
+    <p class="hint">구간 시각은 선생님 영상 설명란에 적힌 타임스탬프를 그대로 썼어요. 누르면 그 동작부터 시작해요.<br>선생님 영상은 이미 <b>거울 모드</b>로 찍힌 게 많아요. 방향이 반대면 <b>🪞 영상 거울</b>을 한 번 눌러 주세요.</p>
   </section>
 
   <!-- ============ 내 영상 ============ -->
@@ -465,6 +465,19 @@ var SONGS = [
     ]
   },
   {
+    key:"catchcatch",
+    title:"Catch Catch",
+    artist:"최예나 (YENA)",
+    year:"2026",
+    diff:"쉬움",
+    emoji:"💗",
+    pill:"유행",
+    autoSteps:true,
+    lesson:{ id:"0hM1PM7YwqA", who:"최예나 안무 (거울)" },
+    full:{ id:"0hM1PM7YwqA", who:"최예나 안무 (거울)" },
+    steps:[]
+  },
+  {
     key:"supershy",
     title:"Super Shy",
     artist:"뉴진스 (NewJeans)",
@@ -499,7 +512,7 @@ var state = {
   step:1,
   speed:1,
   loop:false,
-  mirrorVideo:true,
+  mirrorVideo:false,
   mirrorCam:true,
   metro:false,
   tempo:100,
@@ -888,6 +901,7 @@ function setStep(n, opts){
     state.playThrough = true;
     playFull();
     setMetro(false);
+    toast("한 곡 완주! 광고가 나오면 잠깐만 기다려요 🎬");
   }
   applyMirror();
 }
@@ -1058,6 +1072,7 @@ function addCustom(){
   var id = parseYT(v);
   if (!id){ toast("유튜브 주소를 다시 확인해 주세요"); return; }
   state.custom = {
+    autoSteps:true,
     key:"custom",
     title:"내가 넣은 영상",
     artist:"유튜브 링크",
@@ -1087,15 +1102,18 @@ function addCustom(){
 }
 
 function buildCustomSteps(){
-  if (state.song !== -1 || !state.custom) return;
+  var song = curSong();
+  if (!song || !song.autoSteps) return;
+  if (song.steps && song.steps.length) return;
   var d = state.dur || (yt && yt.getDuration ? yt.getDuration() : 0);
   if (!d || d < 20) return;
   var names = ["1구간", "2구간", "3구간", "4구간"];
+  var notes = ["영상 앞부분", "영상 가운데", "영상 뒷부분", "마지막 구간"];
   var steps = [];
   for (var i = 0; i < 4; i++){
-    steps.push({ t: Math.round(d * i / 4), name: names[i], note: (i===3 ? "마지막" : "") });
+    steps.push({ t: Math.round(d * i / 4), name: names[i], note: notes[i] });
   }
-  state.custom.steps = steps;
+  song.steps = steps;
   renderChapters();
 }
 
