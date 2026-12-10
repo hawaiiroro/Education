@@ -399,7 +399,7 @@
       <small id="chapWho">선생님 영상 구간</small>
     </div>
     <div class="chaps" id="chaps" role="group" aria-label="단계별 동작"></div>
-    <p class="hint">구간 시각은 선생님 영상 설명란에 적힌 타임스탬프를 그대로 썼어요. 누르면 그 동작부터 시작해요.<br>선생님 영상은 이미 <b>거울 모드</b>로 찍힌 게 많아요. 방향이 반대면 <b>🪞 영상 거울</b>을 한 번 눌러 주세요.</p>
+    <p class="hint" id="chapHint">구간 시각은 선생님 영상 설명란에 적힌 타임스탬프를 그대로 썼어요. 누르면 그 동작부터 시작해요.<br>선생님 영상은 이미 <b>거울 모드</b>로 찍힌 게 많아요. 방향이 반대면 <b>🪞 영상 거울</b>을 한 번 눌러 주세요.</p>
   </section>
 
   <!-- ============ 내 영상 ============ -->
@@ -602,6 +602,12 @@ function renderChapters(){
   box.innerHTML = "";
   var st = curSteps();
   $("chapWho").textContent = (state.song === -1) ? "내 영상 연습 구간" : (curSong().lesson.who + " 구간");
+  var hint = $("chapHint");
+  if (hint){
+    hint.innerHTML = curSong().autoSteps
+      ? "이 영상은 길이를 <b>4개 연습 구간</b>으로 나눠서 연습해요. 누르면 그 구간부터 시작해요."
+      : "구간 시각은 선생님 영상 설명란에 적힌 타임스탬프를 그대로 썼어요. 누르면 그 동작부터 시작해요.<br>선생님 영상은 이미 <b>거울 모드</b>로 찍힌 게 많아요. 방향이 반대면 <b>🪞 영상 거울</b>을 한 번 눌러 주세요.";
+  }
   if (!st.length){
     box.innerHTML = '<p class="hint">영상이 열리면 연습 구간이 자동으로 만들어져요.</p>';
     return;
@@ -664,6 +670,8 @@ function createPlayer(){
       onReady: function(){
         state.dur = yt.getDuration() || 0;
         $("tEnd").textContent = fmt(state.dur);
+        buildCustomSteps();
+        markSegments();
         applyMirror();
         if (pendingAction){ var f = pendingAction; pendingAction = null; f(); }
       },
