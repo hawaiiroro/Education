@@ -528,6 +528,12 @@ body.travel-mode .wrap{max-width:none;padding:0}
 .fcard .today-badge{position:absolute;top:10px;left:8px;z-index:5;background:var(--sun);color:#6b4e00;
  font-family:"Jua";font-size:11px;padding:3px 8px;border-radius:999px;transform:rotate(-5deg);white-space:nowrap;
  box-shadow:0 4px 10px rgba(160,110,0,.35)}
+/* tapping a friend starts talking with THAT friend; tapping another friend
+   switches the conversation to them. Travel starts only from this button,
+   so there is always time to change your mind and pick someone else. */
+.fcard.sel .go{background:linear-gradient(180deg,#5fe3bb,#25b98a);box-shadow:0 5px 0 #189a6e}
+#friendGoBtn{display:none;flex:none;margin:8px auto 10px;padding:11px 30px;font-size:20px}
+#friendGoBtn.on{display:block}
 </style>
 </head>
 <body>
@@ -557,8 +563,9 @@ body.travel-mode .wrap{max-width:none;padding:0}
  <section class="screen" id="scr-friend">
   <button class="backbtn" data-nav="globe">← 지구본으로</button>
   <h2 class="section-title" id="friendTitle">친구를 골라봐!</h2>
-  <p class="section-sub">모두 7살 친구야. 친구를 누르면 인사해줘!</p>
+  <p class="section-sub">모두 7살 친구야. 친구를 누르면 그 친구가 인사해줘. 다른 친구를 누르면 그 친구랑 얘기해!</p>
   <div class="friend-grid" id="friendGrid"></div>
+  <button class="bigcta" id="friendGoBtn">이 친구랑 여행 출발!</button>
  </section>
 
  <!-- level -->
@@ -904,26 +911,67 @@ var state={country:null,friend:null,friendImg:"",friendGender:"girl",level:4,loc
  cardPhotos:null,friendTapCount:0,lastFriendTap:0};
 COUNTRIES.forEach(function(c){if(c.visited)state.done[c.id]=true});
 function esc(s){return String(s).replace(/[&<>"']/g,function(m){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]})}
-function show(id){if(id!=="travel"){if(typeof stopMic==="function")stopMic(false);if(typeof ambStop==="function")ambStop();
-  if(typeof cleanupRide==="function")cleanupRide()}
+function show(id){
+ /* leaving the trip stops the talking; moving between the globe,
+    friend and level screens does not cut a greeting off mid-sentence */
+ var wasTravel=$("#scr-travel").classList.contains("on");
+ if(id!=="travel"){if(typeof stopMic==="function")stopMic(false);if(typeof ambStop==="function")ambStop();
+  if(typeof cleanupRide==="function")cleanupRide();
+  if(wasTravel&&typeof stopSpeech==="function")stopSpeech()}
  document.body.classList.toggle("travel-mode",id==="travel");
  document.querySelectorAll(".screen").forEach(function(s){s.classList.remove("on")});$("#scr-"+id).classList.add("on");
  if(id==="passport")renderPassport(); if(id==="notebook")renderNotes(); if(id==="parent")renderParent();}
 document.querySelectorAll("[data-nav]").forEach(function(b){b.addEventListener("click",function(){show(b.getAttribute("data-nav"))})});
 /* ---------- speech: General American, slow, a different voice per friend ---------- */
 var girlVoices=[],boyVoices=[],anyVoice=null,ttsSpeaking=false,ttsEndedAt=0;
-function pickVoice(){try{var vs=speechSynthesis.getVoices().filter(function(v){return v.lang==="en-US"});
- if(!vs.length)vs=speechSynthesis.getVoices().filter(function(v){return v.lang&&v.lang.indexOf("en")===0});
- var girlRe=/samantha|zira|aria|jenny|ana|michelle|emma|joanna|salli|kimberly|amy|nicole|female|woman|girl|google us english/i;
- var boyRe=/alex|david|guy|christopher|eric|fred|aaron|justin|matthew|joey|male|man|boy/i;
- girlVoices=vs.filter(function(v){return girlRe.test(v.name)});
- boyVoices=vs.filter(function(v){return boyRe.test(v.name)&&!girlRe.test(v.name)});
- anyVoice=vs[0]||null}catch(e){}}
+function pickVoice(){try{
+ /* American voices only — the pronunciation stays General American
+    whoever is talking. Sort by name so the same friend always gets the
+    same system voice on this phone. */
+ var vs=speechSynthesis.getVoices().filter(function(v){
+  return v.lang&&v.lang.replace("_","-").toLowerCase()==="en-us"});
+ if(!vs.length)vs=speechSynthesis.getVoices().filter(function(v){
+  return v.lang&&v.lang.indexOf("en")===0});
+ var seen={},uniq=[];
+ vs.forEach(function(v){var k=(v.name||"")+"|"+(v.voiceURI||"");
+  if(!seen[k]){seen[k]=1;uniq.push(v)}});
+ uniq.sort(function(a,b){return String(a.name).localeCompare(String(b.name))});
+ /* phones name their voices very differently (Samantha / Zira / Aria on
+    desktop, "#female_1" / "#male_2" style ids on Android), so check the
+    voiceURI as well as the display name */
+ function tag(v){return (v.name||"")+" "+(v.voiceURI||"")}
+ var girlRe=/samantha|zira|aria|jenny|\bana\b|michelle|emma|joanna|salli|kimberly|\bamy\b|nicole|allison|\bava\b|susan|vicki|victoria|kathy|nicky|eva|female|woman|girl|google us english/i;
+ var boyRe=/alex|david|\bguy\b|christopher|\beric\b|fred|aaron|justin|matthew|joey|daniel|brian|ryan|james|john|paul|bruce|ralph|albert|junior|male|\bman\b|boy/i;
+ girlVoices=uniq.filter(function(v){return girlRe.test(tag(v))});
+ boyVoices=uniq.filter(function(v){return boyRe.test(tag(v))&&!girlRe.test(tag(v))});
+ anyVoice=girlVoices[0]||uniq[0]||null}catch(e){}}
 if("speechSynthesis" in window){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 function nameSeed(name){var h=0;name=String(name||"");for(var i=0;i<name.length;i++)h=(h*31+name.charCodeAt(i))%997;return h}
-/* opts: {gender:"girl"|"boy", name:friendName, adult:true} — defaults to the chosen friend.
-   Girl friends get a girl voice, boy friends a boy voice; pitch also shifts a little per
-   friend so every friend sounds like themselves. Rate is always 0.85, accent always en-US. */
+/* opts: {gender:"girl"|"boy", name, idx:0..3, img, adult:true, interrupt:true}
+   Every friend has her/his OWN voice, and girl vs boy is unmistakable:
+   - a different system voice per friend when the phone has several,
+   - plus a clearly different pitch AND speed per friend, so even on a
+     phone with only ONE American voice (most Android phones) the two
+     girls sound different from each other, the two boys sound different
+     from each other, and boys are always much lower than girls.
+   Accent is always en-US. */
+var KID_VOICE={
+ girl:[{pitch:1.34,rate:0.84},{pitch:1.54,rate:0.90}],
+ boy:[{pitch:0.76,rate:0.83},{pitch:0.90,rate:0.89}]};
+function voiceProfile(opts){
+ var seed=nameSeed(opts.name);
+ var slot=(opts.idx!=null?opts.idx:seed)%2;
+ if(opts.adult)return opts.gender==="boy"
+  ?{pitch:0.62+(seed%3)*0.04,rate:0.86}
+  :{pitch:1.06+(seed%3)*0.05,rate:0.88};
+ return KID_VOICE[opts.gender==="boy"?"boy":"girl"][slot]}
+function systemVoiceFor(opts){
+ if(!girlVoices.length&&!boyVoices.length&&!anyVoice)pickVoice();
+ var pool=opts.gender==="boy"?boyVoices:girlVoices;
+ if(pool.length){
+  var slot=(opts.idx!=null?opts.idx:nameSeed(opts.name))%pool.length;
+  return pool[slot]}
+ return anyVoice}
 /* ---------- lip sync: the friend's mouth moves as she talks ----------
    Each friend photo's mouth, measured on the picture itself:
    [center-x %, center-y %, mouth width % of the photo width]. */
@@ -996,32 +1044,104 @@ function startLipSync(text){var token=++lipToken;
   if(el<tl.total+250&&now-started<safety)lipRaf=requestAnimationFrame(step);
   else stopLipSync()})(performance.now())}
 var lipSyncCtl=null,speakSeq=0;
-function speak(text,opts){if(!("speechSynthesis" in window))return;try{speechSynthesis.cancel();
- opts=opts||{gender:state.friendGender,name:state.friend};
- var seed=nameSeed(opts.name),pool=opts.gender==="boy"?boyVoices:girlVoices;
- var clean=text.replace(/\s+/g," ");
- var u=new SpeechSynthesisUtterance(clean);u.lang="en-US";
- if(pool.length)u.voice=pool[seed%pool.length];else if(anyVoice)u.voice=anyVoice;
- u.rate=0.85;
- u.pitch=opts.adult?(opts.gender==="boy"?0.78+(seed%3)*0.05:1.02+(seed%3)*0.06)
-  :(opts.gender==="boy"?0.94+(seed%4)*0.05:1.28+(seed%4)*0.06);
- ttsSpeaking=true;if(typeof ambDuck==="function")ambDuck(true);
- /* only the friend's own mouth moves: when a local person (shop owner,
-    grandma…) is the one talking, the friend listens with her mouth closed */
- var friendVoice=!opts.adult&&(!opts.name||opts.name===state.friend);
- var seq=++speakSeq,lipStarted=false,ended=false;
+/* ---------- one sentence at a time, never overlapping ----------
+   The friend used to talk over herself: a new line called cancel() and
+   spoke immediately, and on phones the cancelled sentence kept playing
+   under the new one — two sentences at once. Now every line is split
+   into sentences and queued: one sentence finishes completely, a short
+   breath, then the next sentence starts. A line that arrives while she
+   is talking (the driver, a suggestion, a tapped sparkle) simply waits
+   its turn instead of crashing into the sentence before it.
+   interrupt:true is only for moments Rohee herself changes the subject
+   (tapping a different friend, replay, the mic): the queue is cleared,
+   the voice is cancelled, and the new sentence waits a beat for the old
+   sound to die before it starts, so even then nothing overlaps. */
+var speechQueue=[],speechBusy=false,speechTimer=null,speechWatchdog=null;
+function splitSentences(text){
+ var clean=String(text||"").replace(/\s+/g," ").trim();
+ if(!clean)return[];
+ /* keep Mr. / Ms. / Mrs. / Dr. inside their sentence */
+ clean=clean.replace(/\b(Mr|Ms|Mrs|Dr)\./g,"$1\u0001");
+ var parts=clean.match(/[^.!?]+[.!?]+["'”’)]?|[^.!?]+$/g)||[clean];
+ return parts.map(function(p){return p.replace(/\u0001/g,".").trim()})
+  .filter(function(p){return /[A-Za-z0-9]/.test(p)})}
+function stopSpeech(){
+ speakSeq++;speechQueue=[];speechBusy=false;
+ clearTimeout(speechTimer);clearTimeout(speechWatchdog);
+ speechTimer=speechWatchdog=null;
+ try{if("speechSynthesis" in window)speechSynthesis.cancel()}catch(e){}
+ ttsSpeaking=false;ttsEndedAt=Date.now();stopLipSync();
+ var ls=$("#localStage");if(ls)ls.classList.remove("speaking");
+ if(typeof ambDuck==="function")ambDuck(false)}
+function speak(text,opts){
+ if(!("speechSynthesis" in window)||!text)return;
+ opts=opts||{};
+ var who={gender:opts.gender||state.friendGender,
+  name:opts.name||state.friend,
+  idx:opts.idx!=null?opts.idx:state.friendIdx,
+  adult:!!opts.adult};
+ var sentences=splitSentences(text);
+ if(!sentences.length)return;
+ if(opts.interrupt){
+  var wasBusy=speechBusy||speechQueue.length>0;
+  stopSpeech();
+  sentences.forEach(function(s){speechQueue.push({text:s,who:who})});
+  /* let the cancelled voice actually stop before the new one starts */
+  speechTimer=setTimeout(pumpSpeech,wasBusy?320:60);
+  return}
+ sentences.forEach(function(s){speechQueue.push({text:s,who:who})});
+ /* if little fingers tap everything at once, drop the oldest waiting
+    sentences (never the one being spoken) instead of talking forever */
+ while(speechQueue.length>10)speechQueue.shift();
+ pumpSpeech()}
+function pumpSpeech(){
+ if(speechBusy||!speechQueue.length)return;
+ var item=speechQueue.shift(),who=item.who,seq=++speakSeq;
+ speechBusy=true;ttsSpeaking=true;
+ if(typeof ambDuck==="function")ambDuck(true);
+ var prof=voiceProfile(who);
+ var u=new SpeechSynthesisUtterance(item.text);u.lang="en-US";
+ var v=systemVoiceFor(who);if(v)u.voice=v;
+ u.rate=prof.rate;u.pitch=prof.pitch;
+ /* only the chosen friend's mouth moves: when a local person (shop
+    owner, grandma…) talks, the friend listens with her mouth closed
+    and the local person does the talking animation instead */
+ var friendVoice=!who.adult&&who.name===state.friend;
+ var lipStarted=false,ended=false;
  var beginLip=function(){if(friendVoice&&!lipStarted&&!ended&&seq===speakSeq){
-  lipStarted=true;startLipSync(clean)}};
+  lipStarted=true;startLipSync(item.text)}};
+ if(!friendVoice){stopLipSync();
+  var ls=$("#localStage");
+  if(ls&&who.name&&who.name!==state.friend&&
+     $("#scr-travel").classList.contains("on"))ls.classList.add("speaking")}
  u.onstart=beginLip;
  u.onboundary=function(e){beginLip();
   if(lipSyncCtl&&typeof e.charIndex==="number")lipSyncCtl.resync(e.charIndex)};
  /* some voices never fire onstart: don't leave her mouth still */
  setTimeout(beginLip,400);
- u.onend=u.onerror=function(){ended=true;if(seq!==speakSeq)return;
-  ttsSpeaking=false;ttsEndedAt=Date.now();stopLipSync();
-  if(typeof ambDuck==="function")ambDuck(false)};
- if(!friendVoice)stopLipSync();
- speechSynthesis.speak(u)}catch(e){ttsSpeaking=false;stopLipSync()}}
+ var finish=function(){
+  if(ended||seq!==speakSeq)return;ended=true;
+  clearTimeout(speechWatchdog);speechWatchdog=null;
+  speechBusy=false;stopLipSync();
+  var ls2=$("#localStage");
+  if(ls2&&!speechQueue.some(function(q){return q.who.name===who.name}))
+   ls2.classList.remove("speaking");
+  if(speechQueue.length){
+   /* one sentence has fully ended — a little breath, then the next */
+   speechTimer=setTimeout(pumpSpeech,240)}
+  else{ttsSpeaking=false;ttsEndedAt=Date.now();
+   if(typeof ambDuck==="function")ambDuck(false)}};
+ u.onend=finish;u.onerror=finish;
+ /* watchdog: a few phone voices never fire onend. If this sentence has
+    had far longer than it needs, cancel it and wait a beat before the
+    next one, so the queue can never freeze — and never overlap. */
+ var est=1600+item.text.length*105;
+ speechWatchdog=setTimeout(function(){
+  if(ended||seq!==speakSeq)return;
+  try{speechSynthesis.cancel()}catch(e){}
+  setTimeout(finish,320)},est);
+ try{speechSynthesis.speak(u)}
+ catch(e){finish()}}
 function addStars(n){state.stars+=n;$("#starCount").textContent=state.stars}
 function logLine(who,text){state.log.push({who:who,text:text});if(state.log.length>60)state.log.shift()}
 function addNote(en,ko){if(state.notes.some(function(n){return n.en===en}))return;if(state.notes.length>=5)return;state.notes.push({en:en,ko:ko})}
@@ -1092,12 +1212,17 @@ function friendPhotosFor(c,visit){
   t=imgs[2];imgs[2]=imgs[3];imgs[3]=t}
  return imgs}
 function selectCountry(c){state.country=c;
+ /* a new country means a new choice: nobody is picked yet, so tapping
+    any friend starts the conversation with that friend */
+ state.friend=null;state.friendImg="";state.friendGender="girl";state.friendIdx=0;
+ var goBtn=$("#friendGoBtn");goBtn.classList.remove("on");
  var hello=(COUNTRY_FACTS[c.id]||{}).hello||"Hello";
  speak(pickFresh("pick-country-"+c.id,[
   c.en+"! "+c.landmark+"!",
   hello+"! Let's go to "+c.en+"!",
   c.en+" is waiting for us! Come on!",
-  "Yay, "+c.en+"! I want to see the "+c.landmark+"!"]));
+  "Yay, "+c.en+"! I want to see the "+c.landmark+"!"]),
+  {gender:"girl",name:"guide",adult:true,interrupt:true});
  /* every visit: a different friend comes out first, the order changes,
     and the real photos swap names — no painted-on outfits */
  var visit=(state.countryVisit[c.id]||0)+1;
@@ -1126,29 +1251,54 @@ function selectCountry(c){state.country=c;
    '<span class="friend-mouth" aria-hidden="true"></span></span><b>'+esc(name)+'</b>'+
    '<span>7살 · '+esc(c.ko)+' 친구</span>'+
    '<span class="go">Hi! I\'m '+esc(name)+'!</span></button>'}).join("");
- var lastPickAt=0;
+ /* Tapping a friend talks WITH that friend, right here, in that
+    friend's own voice. Tapping a different friend switches the
+    conversation to them at once (the old greeting stops cleanly,
+    nothing overlaps). The screen no longer jumps away after half a
+    second, so there is always time to tap someone else; travel
+    starts from the big button under the friends. */
  document.querySelectorAll("[data-friend]").forEach(function(b){b.addEventListener("click",function(){
-  var now=Date.now();if(now-lastPickAt<700)return;lastPickAt=now;
-  state.friend=b.getAttribute("data-friend");state.friendImg=b.getAttribute("data-img");
+  var name=b.getAttribute("data-friend");
+  var sameFriend=state.friend===name;
+  state.friend=name;state.friendImg=b.getAttribute("data-img");
   state.friendGender=b.getAttribute("data-gender");
   state.friendIdx=+b.getAttribute("data-idx");
   document.querySelectorAll(".fcard").forEach(function(x){x.classList.remove("sel")});b.classList.add("sel");
-  speak(pickFresh("greet-"+state.friend+"-"+visit,[
-   "Hi! I am "+state.friend+"! Let's play together!",
-   "Hello! I'm "+state.friend+". I am so happy to see you!",
-   "Hi hi! "+state.friend+" is here! Where shall we go today?",
-   "Hello, my friend! I'm "+state.friend+". Today it is my turn to travel with you!",
-   "Yay, you picked me! I'm "+state.friend+". Come on, let's travel!"]),
-   {gender:state.friendGender,name:state.friend});
-  setTimeout(function(){show("level")},650)})});
+  var goBtn=$("#friendGoBtn");
+  goBtn.textContent=name+"랑 여행 출발!";
+  goBtn.classList.add("on");
+  var opts={gender:state.friendGender,name:state.friend,
+   idx:state.friendIdx,interrupt:true};
+  if(sameFriend){
+   speak(pickFresh("greet-again-"+state.friend,[
+    "Hee hee, it is still me, "+state.friend+"! Shall we go now?",
+    "I am right here! Tap the big button and let's travel!",
+    "You tapped me again! I like you. Let's go together!",
+    "Hi again! I am "+state.friend+". Ready when you are!"]),opts);
+  }else{
+   speak(pickFresh("greet-"+state.friend+"-"+visit,[
+    "Hi! I am "+state.friend+"! Let's play together!",
+    "Hello! I'm "+state.friend+". I am so happy to see you!",
+    "Hi hi! "+state.friend+" is here! Where shall we go today?",
+    "Hello, my friend! I'm "+state.friend+". Today it is my turn to travel with you!",
+    "Yay, you picked me! I'm "+state.friend+". Come on, let's travel!"]),opts)}
+ })});
  show("friend")}
+$("#friendGoBtn").addEventListener("click",function(){
+ if(!state.friend)return;
+ speak(pickFresh("friend-go-"+state.friend,[
+  "Yay! Let's go! I will show you everything!",
+  "Come on! Hold my hand. We are going!",
+  "Yes! Our trip starts now!"]),
+  {gender:state.friendGender,name:state.friend,idx:state.friendIdx,interrupt:true});
+ show("level")});
 /* ---------- level ---------- */
 function starSVG(on){return '<svg viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.9l-6.4 3.5L7 14.3 1.7 9.3l7.2-.9z" fill="'+(on?"#ffc93c":"#d9e6f5")+'" stroke="'+(on?"#e8a200":"#b9cde6")+'" stroke-width="1.2" stroke-linejoin="round"/></svg>'}
 function renderStars(){$("#starsRow").innerHTML=LEVELS.map(function(l,i){
  return '<button class="starbtn'+(i<state.level?" on":"")+'" data-level="'+(i+1)+'" aria-label="'+(i+1)+'단계">'+starSVG(i<state.level)+"</button>"}).join("");
  document.querySelectorAll("[data-level]").forEach(function(b){b.addEventListener("click",function(){
-  if(state.locked){speak("It is locked. Ask Mommy!");return}
-  state.level=+b.getAttribute("data-level");renderStars();speak("Level "+state.level+"!")})});
+  if(state.locked){speak("It is locked. Ask Mommy!",{interrupt:true});return}
+  state.level=+b.getAttribute("data-level");renderStars();speak("Level "+state.level+"!",{interrupt:true})})});
  var l=LEVELS[state.level-1];$("#levelName").textContent=l[0];$("#levelDesc").textContent=l[1];$("#levelEx").textContent="예) "+l[2];
  $("#kvLevel").textContent=state.level+"단계"}
 renderStars();
@@ -1195,14 +1345,14 @@ function startTrip(){state.stop=0;state.visitedStops={};if(!state.startedAt)stat
  $("#friendStage").setAttribute("aria-label",state.friend+" 친구에게 말 걸기");
  state.lastFriendIdx[state.country.id]=state.friendIdx;
  preloadPlaces(state.country); /* every stop's own photo, ready before we walk there */
- show("travel");enterStop(true);
+ show("travel");stopSpeech();enterStop(true);
  var mem=state.countryMemory[state.country.id]||(state.countryMemory[state.country.id]={});
  mem.trips=(mem.trips||0)+1;mem.friend=state.friend}
 function nextInRoute(){for(var i=0;i<state.route.length;i++)
  if(!state.visitedStops[state.route[i]])return state.route[i];return -1}
 function unvisitedRoute(){return state.route.filter(function(i){return !state.visitedStops[i]})}
 function stopData(){return state.country.stops[state.stop]}
-function voiceFor(who){if(!who||who===state.friend)return{gender:state.friendGender,name:state.friend};
+function voiceFor(who){if(!who||who===state.friend)return{gender:state.friendGender,name:state.friend,idx:state.friendIdx};
  if(/^(Mr\.|Captain|Grandpa)/.test(who))return{gender:"boy",name:who,adult:true};
  if(/^(Ms\.|Mrs\.|Grandma)/.test(who))return{gender:"girl",name:who,adult:true};
  var girlKid=/^(Ella|Mia|Ruby|Hana|Linh|Maria|Aanya|Eleni|Sophie|Ana|Beatriz|Mei|Lily|Putri|Ayu|Sakura|Camille|Chloe|Isla|Amelia|Emma|Ava)$/;
@@ -1946,8 +2096,6 @@ function hideVehicleDriveOff(){
  setTimeout(function(){stage.classList.remove("show","leave","moving")},1350)}
 function cleanupRide(){
  rideToken++;traveling=false;pendingRide=null;pendingFinish=false;
- try{if("speechSynthesis" in window)speechSynthesis.cancel()}catch(e){}
- if(typeof stopLipSync==="function")stopLipSync();
  var box=$("#travelBox");box.classList.remove("traveling","riding","vehicle-here");
  state.depth=1;
  var stage=$("#vehicleStage");
@@ -2240,7 +2388,7 @@ $("#fsBtn").addEventListener("click",function(){
 $("#homeBtn").addEventListener("click",function(){show("globe")});
 $("#kbBtn").addEventListener("click",function(){
  $("#talkBar").classList.add("open");$("#talkInput").focus()});
-$("#replayBtn").addEventListener("click",function(){speak(state.lastSay,state.lastVoice)});
+$("#replayBtn").addEventListener("click",function(){var v=Object.assign({},state.lastVoice,{interrupt:true});speak(state.lastSay,v)});
 /* ---------- dialogue brain: a real back-and-forth, not a lesson ----------
    Rules the friend lives by:
    - If Rohee asks a question, answer THAT question first, directly.
@@ -3298,8 +3446,7 @@ function armSilenceTimer(){clearTimeout(micSilence);
 function startMic(){
  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){micNote("이 브라우저는 음성 인식이 안 돼. 영어로 써서 말해봐!");return}
- if("speechSynthesis" in window)speechSynthesis.cancel(); /* friend stops talking first: no echo */
- speakSeq++;ttsSpeaking=false;ttsEndedAt=Date.now();stopLipSync(); /* and her mouth stops too */
+ stopSpeech(); /* friend stops talking first, queue cleared: no echo, no overlap */
  micFinal="";micInterim="";micBase="";micOn=true;micSessionStart=Date.now();
  if(typeof ambMicDuck==="function")ambMicDuck(true);
  recog=new SR();recog.lang="en-US";recog.interimResults=true;recog.continuous=true;recog.maxAlternatives=1;
@@ -3372,7 +3519,7 @@ function finishTrip(){if(traveling)return;if(typeof stopMic==="function")stopMic
  if(count%2===0&&isNew){en+=" You have "+count+" stamps! Show Mommy! Mommy gives you a sticker!";
   ko+=" 도장 "+count+"개! 엄마한테 보여줘! 엄마가 스티커를 줘!";state.pendingSticker=true}
  $("#celebrateEn").textContent=en;$("#celebrateKo").textContent=ko;
- $("#overlay").classList.add("on");speak(en);confetti();
+ $("#overlay").classList.add("on");speak(en,{interrupt:true});confetti();
  logLine("여행 완료",c.ko+" · 도장 "+count+"개 · 배운 표현 "+state.notes.length+"개")}
 $("#celebrateOk").addEventListener("click",function(){$("#overlay").classList.remove("on");show("passport")});
 function confetti(){var box=$("#confetti");box.innerHTML="";var cols=["#ff6b9d","#ffc93c","#4db8ff","#3fd0a7","#8b7cf6"];
@@ -3399,11 +3546,11 @@ function renderNotes(){var g=$("#noteGrid");
   '<div class="row"><button class="listen" data-listen="'+i+'"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>듣기</button>'+
   '<button class="repeat" data-repeat="'+i+'">따라 말했어요 ('+r+"/3)</button>"+
   (r>=3?'<span style="font-size:22px;color:#e8a200">★</span>':"")+"</div></div>"}).join("");
- g.querySelectorAll("[data-listen]").forEach(function(b){b.addEventListener("click",function(){speak(state.notes[+b.getAttribute("data-listen")].en)})});
+ g.querySelectorAll("[data-listen]").forEach(function(b){b.addEventListener("click",function(){speak(state.notes[+b.getAttribute("data-listen")].en,{interrupt:true})})});
  g.querySelectorAll("[data-repeat]").forEach(function(b){b.addEventListener("click",function(){
   var i=+b.getAttribute("data-repeat");state.noteRepeat[i]=(state.noteRepeat[i]||0)+1;
-  if(state.noteRepeat[i]===3){addStars(1);speak("Star for you!")}
-  else speak(state.notes[i].en);
+  if(state.noteRepeat[i]===3){addStars(1);speak("Star for you!",{interrupt:true})}
+  else speak(state.notes[i].en,{interrupt:true});
   renderNotes()})})}
 function renderParent(){var mins=state.startedAt?Math.max(0,Math.round((Date.now()-state.startedAt)/60000)):0;
  $("#kvTime").textContent=mins+"분";$("#kvTalk").textContent=state.talkCount+"번";
@@ -3414,7 +3561,7 @@ function renderParent(){var mins=state.startedAt?Math.max(0,Math.round((Date.now
   '<button class="nextbtn main" id="confirmSticker" style="margin-top:12px">스티커 줬어요</button>':"";
  var cb=$("#confirmSticker");
  if(cb)cb.addEventListener("click",function(){state.pendingSticker=false;state.stickers++;renderParent();
-  speak("Yay! A sticker for you!")});
+  speak("Yay! A sticker for you!",{interrupt:true})});
  $("#parentNotes").innerHTML=state.notes.length?state.notes.map(function(n){
   return '<div style="background:#eef6ff;border-radius:14px;padding:10px 13px;font-weight:800;margin-bottom:8px">'+esc(n.en)+' <span style="color:#7a90b2;font-weight:700">· '+esc(n.ko)+"</span></div>"}).join(""):
   '<div class="empty">아직 오늘 배운 표현이 없어요.</div>';
