@@ -353,11 +353,22 @@ body.travel-mode .wrap{max-width:none;padding:0}
  .friend-stage img{height:min(58dvh,500px);max-width:62vw}
  .micbtn{width:72px;height:72px}
 }
-/* ===== talking mouth: the friend's lips move with her voice =====
-   The figure wraps the full-body photo so the jaw + mouth layers ride along
-   with the idle / walking / nod motion instead of sliding off the face.
-   --mx/--my/--mw locate this friend's mouth in her photo (percent);
-   --open (0..1) and --roundw are driven by the lip-sync in speak(). */
+/* ===== v22 viseme lip-sync: the friend's mouth moves with her voice =====
+   The figure wraps the full-body photo so the jaw, skin patch, viseme
+   mouth and lip line ride along with the idle / walking / nod motion
+   instead of sliding off the face. --mx/--my/--mw locate this friend's
+   mouth in her photo (percent of the photo: centre-x, upper-lip line,
+   smile width), measured on her own picture; --skin/--lip are sampled
+   from that same photo. Every layer is positioned in % of the figure
+   box only — no px — so the mouth stays glued to the real mouth at any
+   size. The lip-sync driver (startLipSync) paints --open (0..1 jaw
+   opening), --mwid (width coefficient), --mrad (roundness), --teeth,
+   --tongue, --jaw, and the two fades --pop (skin patch) / --lipop
+   (closed-lip line). At rest every fade is 0 and her own smile shows;
+   while she speaks the opaque skin patch covers the photographed
+   smile and the viseme mouth — skin-toned base, lip-coloured rim,
+   dark inside, teeth, tongue — does the talking. No cartoon outline:
+   every colour comes from her photo. */
 .friend-figure{position:relative;display:inline-block;line-height:0;transform-origin:50% 100%;will-change:transform;animation:friendidle 2.6s ease-in-out infinite}
 .friend-stage img,.friend-stage.walking img,.friend-stage.jump img,.friend-stage.nod img{animation:none}
 .friend-stage.walking .friend-figure{animation:friendwalk .38s ease-in-out infinite alternate}
@@ -365,32 +376,80 @@ body.travel-mode .wrap{max-width:none;padding:0}
 .friend-stage.nod .friend-figure{animation:friendnod .55s ease}
 .fcard img{animation:none}
 .fcard .friend-figure{display:inline-block;margin:0 0 2px;animation:friendidle 2.4s ease-in-out infinite}
-.fcard .friend-figure>img{margin:0;max-width:100%}
-.friend-figure .friend-jaw,.friend-figure .friend-mouth{margin:0}
-/* jaw: a second copy of the photo, masked to the chin/jaw area, nudged down
-   as the mouth opens so the whole lower face moves, not just a painted hole */
-/* --mw is this friend's real smile width (% of photo width) and --my is
-   her upper-lip line (% of photo height), both measured on her own photo.
-   The jaw copy is masked to the chin below the lip line — the mask's top
-   edge sits exactly on the lip line, never above it toward the nose —
-   and drops as the mouth opens, so the lower face itself moves. */
+.fcard .friend-figure>img{margin:0}
+/* keep the figure box exactly the photo box: cap by max-height AND
+   max-width with auto width/height, so the aspect ratio is never
+   clamped into a letterbox that would shift the % coordinates —
+   checked down to a 320px-wide screen */
+.friend-figure>img{display:block;width:auto;height:auto}
+.friend-stage .friend-figure>img{max-height:min(68dvh,580px);max-width:58vw}
+.fcard .friend-figure>img{max-height:min(196px,27dvh);max-width:min(128px,36vw)}
+@media(max-width:640px){
+ .friend-stage .friend-figure>img{max-height:min(58dvh,500px);max-width:62vw}
+ .fcard .friend-figure>img{max-height:min(150px,23dvh)}
+}
+@media(max-height:700px){
+ .friend-stage .friend-figure>img{max-height:min(44dvh,360px)}
+ .fcard .friend-figure>img{max-height:min(128px,21dvh)}
+}
+.friend-figure .friend-jaw,.friend-figure .friend-patch,
+.friend-figure .friend-mouth,.friend-figure .friend-lips{margin:0}
+/* jaw: a second copy of the photo, masked to the chin below the lip
+   line (the mask's top edge never rises above --my toward the nose),
+   dropping with the same smoothed opening that drives the lips, so
+   the whole lower face moves — not just a painted hole */
 .friend-jaw{position:absolute;inset:0;pointer-events:none;will-change:transform;
- transform:translateY(calc(var(--open,0) * 0.9%));
- -webkit-mask-image:radial-gradient(ellipse calc(var(--mw,20%) * 0.85) calc(var(--mw,20%) * 0.22) at var(--mx,50%) calc(var(--my,16%) + var(--mw,20%) * 0.22),#000 56%,transparent 80%);
- mask-image:radial-gradient(ellipse calc(var(--mw,20%) * 0.85) calc(var(--mw,20%) * 0.22) at var(--mx,50%) calc(var(--my,16%) + var(--mw,20%) * 0.22),#000 56%,transparent 80%)}
+ transform:translateY(calc(var(--jaw,0) * 0.85%));
+ -webkit-mask-image:radial-gradient(ellipse calc(var(--mw,20%) * 0.9) calc(var(--mw,20%) * 0.24) at var(--mx,50%) calc(var(--my,16%) + var(--mw,20%) * 0.3),#000 54%,transparent 80%);
+ mask-image:radial-gradient(ellipse calc(var(--mw,20%) * 0.9) calc(var(--mw,20%) * 0.24) at var(--mx,50%) calc(var(--my,16%) + var(--mw,20%) * 0.3),#000 54%,transparent 80%)}
 .friend-figure .friend-jaw img{width:100%;height:100%;max-width:none;margin:0;object-fit:contain;filter:none;animation:none}
-/* mouth opening, exactly on the real mouth: as wide as her smile, the
-   top edge pinned to her upper-lip line, opening downward like a real
-   jaw — dark inside, tongue at the bottom, a soft lip-coloured rim.
-   The old -22% lift floated the dark opening up onto her nose; now it
-   starts at the lip line and only ever opens downward. scaleY is how
-   open, scaleX narrows for round sounds (o, u, w). */
+/* skin patch: while she speaks this opaque, feather-edged ellipse of
+   her own sampled skin tone completely covers the photographed smile,
+   so there is never a double mouth. Its opacity (--pop) fades in and
+   out on its own clock, separate from the opening, so the mouth never
+   pops into existence in one frame; at rest it is fully transparent
+   and her real smile is back. */
+.friend-patch{position:absolute;left:var(--mx,50%);
+ top:calc(var(--my,16%) + var(--mw,20%) * 0.055);pointer-events:none;
+ width:calc(var(--mw,20%) * 1.52);height:calc(var(--mw,20%) * 0.27);
+ border-radius:50%;opacity:var(--pop,0);will-change:opacity;
+ transform:translate(-50%,-50%);
+ background:radial-gradient(ellipse 64% 60% at 42% 36%,var(--skin2,#e8b49c),transparent 72%),
+            radial-gradient(ellipse 50% 50% at 50% 50%,var(--skin,#dfa184) 0 60%,transparent 100%)}
+@supports(background:color-mix(in srgb,red 50%,transparent)){
+ .friend-patch{background:radial-gradient(ellipse 64% 60% at 42% 36%,var(--skin2,#e8b49c),transparent 72%),
+            radial-gradient(ellipse 50% 50% at 50% 50%,var(--skin,#dfa184) 0 58%,color-mix(in srgb,var(--skin,#dfa184) 68%,transparent) 78%,transparent 100%)}
+}
+/* viseme mouth: top edge pinned to her upper-lip line, opening
+   downward only like a real jaw — never up on her nose. Height is the
+   measured mw*0.11 at full AA opening; scaleY is how open, scaleX the
+   viseme's width coefficient (wide EE, narrow round OO), border-radius
+   its roundness. Inside: dark mouth, lip-coloured rim sampled from
+   her photo, teeth and tongue as soft pseudo-element shapes whose
+   opacity the viseme sets (FV/TH/L show them, AA hides the teeth). */
 .friend-mouth{position:absolute;left:var(--mx,50%);top:var(--my,16%);pointer-events:none;
- width:calc(var(--mw,20%) * 0.94);height:calc(var(--mw,20%) * 0.11);
- border-radius:50%;opacity:var(--mop,0);transform-origin:50% 0;will-change:transform,opacity;
- transform:translate(-50%,0) scale(var(--roundw,1),var(--open,0));
- background:radial-gradient(ellipse 58% 42% at 50% 92%,rgba(196,110,114,.95) 0 56%,transparent 72%),
-            radial-gradient(ellipse 100% 100% at 50% 40%,#6e232c 0 58%,#7c2d33 74%,rgba(150,72,82,.75) 88%,rgba(150,72,82,0) 100%)}
+ width:calc(var(--mw,20%) * 0.98);height:calc(var(--mw,20%) * 0.11);
+ border-radius:var(--mrad,50%);opacity:var(--pop,0);transform-origin:50% 0;
+ will-change:transform,opacity;
+ transform:translate(-50%,0) scale(var(--mwid,1),var(--open,0));
+ background:radial-gradient(ellipse 100% 100% at 50% 50%,transparent 58%,var(--lip,#cf7f6d) 84%,transparent 100%),
+            radial-gradient(ellipse 100% 100% at 50% 38%,#66242e 0 50%,#7a3038 70%,var(--lipd,#9c5648) 92%,transparent 100%)}
+.friend-mouth::before{content:"";position:absolute;left:15%;top:1%;width:70%;height:54%;
+ border-radius:0 0 48% 48%/0 0 92% 92%;opacity:var(--teeth,0);
+ background:linear-gradient(180deg,#fffaf0,#ece1cf)}
+.friend-mouth::after{content:"";position:absolute;left:24%;bottom:-4%;width:52%;height:60%;
+ border-radius:50%;opacity:var(--tongue,0);
+ background:radial-gradient(ellipse 50% 50% at 50% 50%,var(--tonguec,#c96a6e) 0 62%,transparent 100%)}
+/* closed-lip line: REST / MBP while the patch is up — her lips pressed
+   together in her own lip colour, so a closed mouth still reads as a
+   mouth on the patch instead of bare skin. Fades out as the mouth
+   opens wide and the viseme rim takes over. */
+.friend-lips{position:absolute;left:var(--mx,50%);
+ top:calc(var(--my,16%) + var(--mw,20%) * 0.038);pointer-events:none;
+ width:calc(var(--mw,20%) * 0.94);height:calc(var(--mw,20%) * 0.07);
+ border-radius:50%;opacity:var(--lipop,0);will-change:opacity,transform;
+ transform:translate(-50%,0) scaleX(var(--mwid,1));
+ background:radial-gradient(ellipse 50% 50% at 50% 50%,var(--lipd,#9c5648) 0 32%,var(--lip,#cf7f6d) 56%,transparent 82%)}
 @media(prefers-reduced-motion:reduce){
  .friend-figure{animation:none!important}
 }
@@ -722,7 +781,7 @@ body.travel-mode .wrap{max-width:none;padding:0}
    <div id="hotspots"></div>
    <button class="local-stage" id="localStage" aria-label="현지 사람에게 인사하기"><img id="localImg" alt=""><span class="shadow" style="display:block"></span><span class="local-name" id="localName"></span></button>
    <div class="friend-stage" id="friendStage" role="button" tabindex="0" aria-label="친구에게 말 걸기">
-    <div class="friend-body" id="friendBody"><span class="friend-figure" id="friendFigure" style="--mx:55%;--my:15.5%;--mw:16%"><img id="friendImg" src="assets/person-philippines-f1.webp" alt="여행 친구 전신" draggable="false"><span class="friend-jaw" aria-hidden="true"><img id="friendJawImg" src="assets/person-philippines-f1.webp" alt=""></span><span class="friend-mouth" aria-hidden="true"></span></span></div>
+    <div class="friend-body" id="friendBody"><span class="friend-figure" id="friendFigure" style="--mx:55%;--my:15.5%;--mw:16%"><img id="friendImg" src="assets/person-philippines-f1.webp" alt="여행 친구 전신" draggable="false"><span class="friend-jaw" aria-hidden="true"><img id="friendJawImg" src="assets/person-philippines-f1.webp" alt=""></span><span class="friend-patch" aria-hidden="true"></span><span class="friend-mouth" aria-hidden="true"></span><span class="friend-lips" aria-hidden="true"></span></span></div>
     <div class="shadow"></div>
    </div>
    <!-- the country's transport pulls up here; the door really opens -->
@@ -821,7 +880,7 @@ body.travel-mode .wrap{max-width:none;padding:0}
   </div>
  </section>
 
- <p class="footer-note">발음은 어느 나라 친구든 미국식 발음으로 또박또박 말해줘요 · 틀려도 지적하지 않고 예쁜 문장으로 다시 말해줘요</p>
+ <p class="footer-note">발음은 어느 나라 친구든 미국식 발음으로 또박또박 말해줘요 · 틀려도 지적하지 않고 예쁜 문장으로 다시 말해줘요 · v22</p>
 </div>
 
 <div class="overlay" id="overlay">
@@ -1286,21 +1345,29 @@ function systemVoiceFor(opts){
   if(!used[voiceKey(cand)]){pick=cand;break}}
  voiceAssign[key]=voiceKey(pick);
  return pick}
-/* ---------- lip sync: the friend's mouth moves as she talks ----------
-   Each friend photo's mouth, measured on the picture itself:
-   centre-x %, upper-lip line %, smile width % of the photo width. */
-/* Upper-lip line (% of photo height) and smile width (% of photo
-   width) for every one of the 52 friends, measured one by one on her
-   own photo with a grid enlargement (v21). The opening's top edge is
-   pinned to this lip line and opens downward only, so it sits on her
-   real mouth — never up on her nose. */
-var MOUTH_Y={usa:[16,16.5,16,16],uk:[16,16,16,16],
- canada:[15.5,15.5,15.5,15.5],australia:[16,15,15,14.5],
- india:[15.5,15.5,15.5,15.5],japan:[16.5,16.5,16.5,16.5],
- vietnam:[16,16,16,16],philippines:[15.5,15.5,15.5,15.5],
- bali:[15.5,15.5,15.5,15.5],greece:[16.5,16,16,16.5],
- france:[16,16,16,16],brazil:[15.5,15.5,15.5,15.5],
- china:[16,15,15.5,15.5]};
+/* ---------- v22 viseme lip-sync ----------
+   The friend is a real photo, so her talking mouth is built from her
+   own photo: --mx/--my/--mw (centre-x %, upper-lip line %, smile
+   width % of the photo) measured on each of the 52 friend photos with
+   a grid enlargement, and --skin/--lip sampled from the same photo
+   (skin = median of forehead/cheek/chin points with hair and shadow
+   outliers rejected; lip = median of the reddest pixels in the mouth
+   box). While she speaks, an opaque feather-edged skin patch covers
+   the photographed smile and a viseme mouth in her colours does the
+   talking; at rest the patch fades away and her own smile returns.
+   The voice is speechSynthesis: it exposes no viseme timestamps and
+   no audio stream, so volume-based lip-sync is impossible in this
+   stack. Instead the sentence is turned into sounds (G2P rules plus a
+   ~200-word exception table), the sounds into a viseme timeline paced
+   by the utterance's real rate, and onboundary events re-anchor the
+   timeline to the voice whenever the phone provides them. */
+var MOUTH_Y={usa:[15.7,16.7,14.7,15],uk:[15.5,15.2,15.3,15.2],
+ canada:[14.2,14.7,14,13.7],australia:[15.7,13.7,14.2,14.2],
+ india:[15.2,14.2,14.2,14.7],japan:[15.7,15.7,16.2,18.7],
+ vietnam:[15.2,14.7,15.2,15.2],philippines:[15.2,14.2,14.7,15.2],
+ bali:[15.2,15.7,15.2,16.2],greece:[16.2,15.7,15.2,17.2],
+ france:[16.7,16.7,15.2,14.2],brazil:[15.7,17.7,15.2,15.7],
+ china:[15.7,14.2,14.7,16.2]};
 var MOUTH_W={usa:[18,15,19,17],uk:[16,15,19,17],
  canada:[16,15,18,16],australia:[16,18,17,18],
  india:[16,16,18,16],japan:[15,15,16,18],
@@ -1308,80 +1375,359 @@ var MOUTH_W={usa:[18,15,19,17],uk:[16,15,19,17],
  bali:[16,18,16,18],greece:[15,16,18,19],
  france:[16,16,15,16],brazil:[16,18,16,16],
  china:[16,16,16,18]};
-/* only three faces sit off-centre in their photo; the rest are at 50.
-   Centres re-checked on a grid overlay of the photos themselves:
-   these three mouths sit right of centre, not left. */
-var MOUTH_X={"india-f1":55,"japan-f1":52.5,"philippines-f1":55};
+/* only a few faces sit off-centre in their photo; the rest are at 50.
+   Centres checked on a grid overlay of the photos themselves: these
+   mouths sit right of centre, not left. */
+var MOUTH_X={"india-f1":55,"japan-f1":52.5,"philippines-f1":55,"usa-f2":52};
+/* [skin, lip] sampled from each friend's own photo, f1..f4 */
+var MOUTH_COLORS={
+ usa:[["#e7a695","#d48774"],["#a46144","#95522c"],["#e2ae8d","#db9579"],["#dc9c7e","#d38775"]],
+ uk:[["#e5b6a3","#d98385"],["#c58159","#b9724a"],["#e8beb6","#c17676"],["#a36b4e","#db877f"]],
+ canada:[["#e3af9b","#ca7f7a"],["#dda684","#d88f73"],["#dfa284","#d38a71"],["#c98a66","#dd946b"]],
+ australia:[["#de9885","#db8975"],["#a16038","#a35d37"],["#e3a68c","#ca7777"],["#dfa077","#d98e60"]],
+ india:[["#de9b74","#d7875d"],["#de9b75","#bb724a"],["#d69068","#da9162"],["#d78f6f","#cf8257"]],
+ japan:[["#dd9e7b","#e09571"],["#d99a7e","#e69f7e"],["#ce936f","#d5846c"],["#d39976","#c37958"]],
+ vietnam:[["#d5946e","#d1855d"],["#d69978","#de877c"],["#e1a88b","#e18a88"],["#d89b7e","#e18e86"]],
+ philippines:[["#d79570","#bc744c"],["#dd9c82","#c37651"],["#d99670","#d68763"],["#d39476","#c7825f"]],
+ bali:[["#d49872","#c36e62"],["#cf9073","#c0714f"],["#dfa283","#d27974"],["#cd8966","#c97b56"]],
+ greece:[["#dda490","#d98a84"],["#da9a7c","#e08886"],["#dba387","#e19185"],["#d18f73","#d58971"]],
+ france:[["#e6b4a3","#b47862"],["#9c654a","#ac6a58"],["#eac2b1","#d58d88"],["#dfa488","#c77f74"]],
+ brazil:[["#dd936e","#ce7c53"],["#ac6e4c","#c6786b"],["#e1a37c","#e09b69"],["#dca386","#e58b85"]],
+ china:[["#e0a78a","#dc9379"],["#d29f80","#db857d"],["#eab79f","#ea9997"],["#d1937b","#e4a289"]]};
+function mixHex(a,b,t){ /* t=0 -> a, t=1 -> b */
+ function ch(h,i){return parseInt(h.substr(i,2),16)}
+ var r=Math.round(ch(a,1)+(ch(b,1)-ch(a,1))*t),
+     g=Math.round(ch(a,3)+(ch(b,3)-ch(a,3))*t),
+     bl=Math.round(ch(a,5)+(ch(b,5)-ch(a,5))*t);
+ return "#"+[r,g,bl].map(function(v){
+  return ("0"+Math.max(0,Math.min(255,v)).toString(16)).slice(-2)}).join("")}
 function mouthVars(img){
  var m=/person-([a-z]+)-f([1-4])/.exec(img||"");
  var y=m&&MOUTH_Y[m[1]]?MOUTH_Y[m[1]][+m[2]-1]:16;
  var w=m&&MOUTH_W[m[1]]?MOUTH_W[m[1]][+m[2]-1]:20;
  var x=(m&&MOUTH_X[m[1]+"-f"+m[2]])||50;
- return "--mx:"+x+"%;--my:"+y+"%;--mw:"+w+"%;--open:0;--mop:0;--roundw:1"}
-/* Build a mouth timeline from the words themselves: wide open for "a",
-   round for "o/u/w", lips pressed shut for "m/b/p", closed in the pauses —
-   so the shape follows the sounds, not a metronome. Times are paced for the
-   slow 0.85 voice and re-synced to the real voice by boundary events. */
-function lipTimeline(text){var frames=[],t=0,s=String(text).toLowerCase();
- for(var i=0;i<s.length;i++){var ch=s[i],open,round=0,dur;
-  if(ch===" "){open=0;dur=85}
-  else if(".!?".indexOf(ch)>=0){open=0;dur=300}
-  else if(",;:".indexOf(ch)>=0){open=0;dur=170}
-  else if(ch==="a"){open=.95;dur=115}
-  else if(ch==="e"){open=.55;dur=95}
-  else if(ch==="i"||ch==="y"){open=.38;dur=85}
-  else if(ch==="o"){open=.82;round=.85;dur=115}
-  else if(ch==="u"){open=.66;round=1;dur=105}
-  else if(ch==="w"){open=.5;round=.9;dur=85}
-  else if("mbp".indexOf(ch)>=0){open=0;dur=85}      /* lips close */
-  else if("fv".indexOf(ch)>=0){open=.16;dur=80}
-  else if("szcx".indexOf(ch)>=0){open=.27;dur=85}
-  else if(ch==="h"){open=.45;dur=70}
-  else if("lr".indexOf(ch)>=0){open=.46;dur=80}
-  else if(/[a-z0-9]/.test(ch)){open=.36;dur=72}
-  else{open=.3;dur=60}
-  frames.push({t:t,open:open,round:round,at:i});t+=dur}
- frames.push({t:t,open:0,round:0,at:s.length});
- return{frames:frames,total:t}}
-var lipRaf=0,lipToken=0,lipEls=[],lipCur={open:0,round:0};
+ var cols=m&&MOUTH_COLORS[m[1]]?MOUTH_COLORS[m[1]][+m[2]-1]:["#dfa184","#cf7f6d"];
+ var skin=cols[0],lip=cols[1];
+ return "--mx:"+x+"%;--my:"+y+"%;--mw:"+w+"%"+
+  ";--skin:"+skin+";--skin2:"+mixHex(skin,"#ffffff",0.08)+
+  ";--lip:"+lip+";--lipd:"+mixHex(lip,"#571c25",0.42)+
+  ";--tonguec:"+mixHex(lip,"#c65b63",0.45)+
+  ";--open:0;--mwid:1;--mrad:50%;--teeth:0;--tongue:0;--jaw:0;--pop:0;--lipop:0"}
+/* The ten viseme shapes. open = jaw opening (1 = the full measured
+   mw*0.11 height), wid = width coefficient, rad = roundness
+   (border-radius), teeth/tongue = how much shows, jaw = how far the
+   chin drops with it. REST and MBP are both fully closed; MBP presses
+   the lips (narrower, lip line strong), REST is the neutral close. */
+var VISEMES={
+ REST:{open:0,wid:0.96,rad:50,teeth:0,tongue:0,jaw:0},
+ MBP:{open:0,wid:0.88,rad:50,teeth:0,tongue:0,jaw:0},
+ FV:{open:0.22,wid:0.94,rad:46,teeth:1,tongue:0,jaw:0.08},
+ AA:{open:1,wid:0.9,rad:48,teeth:0.35,tongue:0.8,jaw:1},
+ EE:{open:0.42,wid:1.14,rad:42,teeth:0.95,tongue:0.12,jaw:0.3},
+ OH:{open:0.72,wid:0.66,rad:50,teeth:0.1,tongue:0.3,jaw:0.8},
+ OO:{open:0.42,wid:0.46,rad:50,teeth:0,tongue:0.08,jaw:0.42},
+ TH:{open:0.32,wid:0.96,rad:46,teeth:0.95,tongue:0.95,jaw:0.18},
+ L:{open:0.36,wid:0.94,rad:46,teeth:0.65,tongue:0.9,jaw:0.24},
+ SMALL:{open:0.3,wid:0.9,rad:48,teeth:0.3,tongue:0.25,jaw:0.3}};
+/* Sound -> viseme + base duration (ms at rate 1.0). Vowels carry the
+   shape; most consonants are a brief SMALL or their signature shape. */
+var PHONEMES={
+ AA:["AA",128],AE:["AA",118],AH:["AA",105],AO:["OH",122],AW:["AA",135],
+ AY:["AA",135],EH:["EE",102],ER:["SMALL",112],EY:["EE",118],IH:["EE",88],
+ IY:["EE",108],OW:["OH",128],OY:["OH",135],UH:["OO",95],UW:["OO",118],
+ B:["MBP",82],P:["MBP",82],M:["MBP",95],F:["FV",92],V:["FV",92],
+ TH:["TH",88],DH:["TH",78],L:["L",82],W:["OO",88],R:["SMALL",82],
+ S:["EE",92],Z:["EE",88],SH:["OH",98],ZH:["OH",92],CH:["OH",95],
+ JH:["OH",92],K:["SMALL",72],G:["SMALL",72],T:["SMALL",70],D:["SMALL",70],
+ N:["SMALL",78],NG:["SMALL",85],HH:["SMALL",68],Y:["EE",72]};
+/* Exception table: the words this app actually says most, spelled the
+   way they sound. Everything else goes through the rules below. */
+var G2P_EXCEPTIONS={
+ "the":"DH AH","you":"Y UW","your":"Y AO R","yours":"Y AO R Z",
+ "i":"AY","my":"M AY","she":"SH IY","they":"DH EY",
+ "there":"DH EH R","here":"HH IY R","where":"W EH R","who":"HH UW",
+ "why":"W AY","how":"HH AW","could":"K UH D","do":"D UW",
+ "does":"D AH Z","have":"HH AE V","would":"W UH D","should":"SH UH D",
+ "no":"N OW","okay":"OW K EY","ok":"OW K EY","hi":"HH AY",
+ "hello":"HH AH L OW","hey":"HH EY","bye":"B AY","sorry":"S AA R IY",
+ "wow":"W AW","oh":"OW","ah":"AA","ooh":"UW",
+ "shh":"SH","mmm":"M","likes":"L AY K S","love":"L AH V",
+ "go":"G OW","goes":"G OW Z","come":"K AH M","comes":"K AH M Z",
+ "know":"N OW","taste":"T EY S T","find":"F AY N D","walk":"W AO K",
+ "hold":"HH OW L D","give":"G IH V","put":"P UH T","try":"T R AY",
+ "one":"W AH N","two":"T UW","four":"F AO R","seven":"S EH V AH N",
+ "eight":"EY T","together":"T AH G EH DH ER","little":"L IH T AH L","big":"B IH G",
+ "small":"S M AO L","cute":"K Y UW T","cold":"K OW L D","warm":"W AO R M",
+ "soft":"S AO F T","quiet":"K W AY AH T","sure":"SH UH R","to":"T UW",
+ "off":"AO F","over":"OW V ER","very":"V EH R IY","so":"S OW",
+ "now":"N AW","water":"W AO T ER","sky":"S K AY","dog":"D AO G",
+ "koala":"K OW AA L AH","elephant":"EH L AH F AH N T","monkey":"M AH NG K IY","tiger":"T AY G ER",
+ "lion":"L AY AH N","apple":"AE P AH L","mango":"M AE NG G OW","orange":"AO R AH N JH",
+ "purple":"P ER P AH L","gold":"G OW L D","eye":"AY","eyes":"AY Z",
+ "laugh":"L AE F","grandma":"G R AE N M AA","grandpa":"G R AE N P AA","baby":"B EY B IY",
+ "school":"S K UW L","song":"S AO NG","picture":"P IH K CH ER","photo":"F OW T OW",
+ "ferry":"F EH R IY","door":"D AO R","castle":"K AE S AH L","palace":"P AE L AH S",
+ "temple":"T EH M P AH L","market":"M AA R K AH T","mountain":"M AW N T AH N","island":"AY L AH N D",
+ "world":"W ER L D","travel":"T R AE V AH L","magic":"M AE JH IH K","secret":"S IY K R AH T",
+ "special":"S P EH SH AH L","favorite":"F EY V ER IH T","beautiful":"B Y UW T AH F AH L","amazing":"AH M EY Z IH NG",
+ "careful":"K EH R F AH L","slowly":"S L OW L IY","almost":"AO L M OW S T","always":"AO L W EY Z",
+ "sometimes":"S AH M T AY M Z","maybe":"M EY B IY","into":"IH N T UW","behind":"B IH HH AY N D",
+ "long":"L AO NG","tall":"T AO L","old":"OW L D","all":"AO L",
+ "some":"S AH M","any":"EH N IY","many":"M EH N IY","own":"OW N",
+ "only":"OW N L IY","even":"IY V AH N","also":"AO L S OW","away":"AH W EY",
+ "around":"ER AW N D","through":"TH R UW","people":"P IY P AH L","children":"CH IH L D R AH N",
+ "family":"F AE M AH L IY","doctor":"D AA K T ER","captain":"K AE P T AH N","goddess":"G AA D AH S",
+ "poseidon":"P OW S AY D AH N","hades":"HH EY D IY Z","hera":"HH IH R AH","apollo":"AH P AA L OW",
+ "artemis":"AA R T AH M IH S","ares":"EH R IY Z","aphrodite":"AE F R AH D AY T IY","olympus":"OW L IH M P AH S",
+ "fuji":"F UW JH IY","boracay":"B AO R AH K AY","jeepney":"JH IY P N IY","sushi":"S UW SH IY",
+ "halo":"HH AE L OW","croissant":"K R W AA S AA N","baguette":"B AE G EH T","eiffel":"AY F AH L",
+ "vietnam":"V IY EH T N AA M","philippines":"F IH L AH P IY N Z","america":"AH M EH R AH K AH","australia":"AO S T R EY L Y AH",
+ "china":"CH AY N AH","paris":"P EH R IH S","sydney":"S IH D N IY","kyoto":"K Y OW T OW",
+ "jaipur":"JH AY P UH R","niagara":"N AY AE G ER AH","bondi":"B AA N D AY","kumusta":"K UW M UW S T AA",
+ "namaste":"N AH M AH S T EY","bonjour":"B AA N ZH UH R","hola":"OW L AA","ciao":"CH AW",
+ "aloha":"AH L OW HH AA","dong":"D AO NG"};
+/* G2P rules for words outside the exception table: digraphs first,
+   then vowel teams, magic-e, and single letters. Rough on purpose —
+   the mouth only needs the right shape at the right moment. */
+function g2pWord(word){
+ var w=word.toLowerCase().replace(/[^a-z']/g,"");
+ if(!w)return[];
+ if(G2P_EXCEPTIONS[w])return G2P_EXCEPTIONS[w].split(" ");
+ w=w.replace(/'s$/,"s").replace(/'re$/,"r").replace(/'ll$/,"l")
+    .replace(/'ve$/,"v").replace(/'d$/,"d").replace(/n't$/,"nt")
+    .replace(/'/g,"");
+ var out=[],i=0,n=w.length;
+ function peek(s){return w.substr(i,s.length)===s}
+ while(i<n){
+  var c=w[i],c2=w.substr(i,2),c3=w.substr(i,3);
+  if(c3==="tch"){out.push("CH");i+=3;continue}
+  if(c3==="dge"){out.push("JH");i+=3;continue}
+  if(c3==="igh"){out.push("AY");i+=3;continue}
+  if(c3==="eau"){out.push("OW");i+=3;continue}
+  if(c2==="sh"){out.push("SH");i+=2;continue}
+  if(c2==="ch"){out.push("CH");i+=2;continue}
+  if(c2==="th"){out.push(/^(the|this|that|they|them|there|then|than|with)/.test(w)?"DH":"TH");i+=2;continue}
+  if(c2==="ph"){out.push("F");i+=2;continue}
+  if(c2==="wh"){out.push("W");i+=2;continue}
+  if(c2==="ck"){out.push("K");i+=2;continue}
+  if(c2==="ng"){out.push("NG");i+=2;continue}
+  if(c2==="qu"){out.push("K","W");i+=2;continue}
+  if(c2==="oo"){out.push(/^(book|look|good|foot|cook|took|wood|stood)/.test(w)?"UH":"UW");i+=2;continue}
+  if(c2==="ee"||c2==="ea"||c2==="ie"||c2==="ei"){out.push("IY");i+=2;continue}
+  if(c2==="ai"||c2==="ay"){out.push("EY");i+=2;continue}
+  if(c2==="oa"||c2==="ow"&&i===n-2){out.push("OW");i+=2;continue}
+  if(c2==="ou"||c2==="ow"){out.push("AW");i+=2;continue}
+  if(c2==="oi"||c2==="oy"){out.push("OY");i+=2;continue}
+  if(c2==="au"||c2==="aw"){out.push("AO");i+=2;continue}
+  if(c2==="eu"||c2==="ew"||c2==="ue"||c2==="ui"){out.push("UW");i+=2;continue}
+  if(c2==="er"||c2==="ir"||c2==="ur"){out.push("ER");i+=2;continue}
+  if(c2==="ar"){out.push("AA","R");i+=2;continue}
+  if(c2==="or"){out.push("AO","R");i+=2;continue}
+  if(c==="e"&&i===n-1&&n>2){i++;continue} /* silent final e */
+  if("aeiou".indexOf(c)>=0){
+   /* magic e: vowel + consonant + final e lengthens the vowel */
+   var magic=i+2===n-1&&w[n-1]==="e"&&"bcdfgklmnprstvz".indexOf(w[i+1])>=0;
+   if(c==="a")out.push(magic?"EY":(i===n-1?"AH":"AE"));
+   else if(c==="e")out.push(magic?"IY":"EH");
+   else if(c==="i")out.push(magic?"AY":"IH");
+   else if(c==="o")out.push(magic?"OW":"AA");
+   else out.push(magic?"UW":"AH");
+   i++;continue}
+  if(c==="y"){out.push(i===0?"Y":(i===n-1?"IY":"IH"));i++;continue}
+  if(c==="c")out.push(w[i+1]&&"eiy".indexOf(w[i+1])>=0?"S":"K");
+  else if(c==="g")out.push(w[i+1]&&"eiy".indexOf(w[i+1])>=0&&i>0?"JH":"G");
+  else if(c==="x")out.push("K","S");
+  else if(c==="j")out.push("JH");
+  else if(c==="h")out.push("HH");
+  else if(c==="q")out.push("K");
+  else out.push(c.toUpperCase());
+  i++;
+  /* doubled consonants sound once */
+  if(i<n&&w[i]===c&&"bcdfglmnprstz".indexOf(c)>=0)i++}
+ return out.filter(function(p){return PHONEMES[p]})}
+/* Sentence -> viseme timeline. Frames carry their character index so
+   onboundary can re-anchor; pauses are REST; emphasis (exclamation,
+   ALL-CAPS, the last word) opens x1.15, quiet words x0.85 — the same
+   stress signals emotionAdjust() uses for the voice. Durations are
+   for rate 1.0; the driver scales them by the utterance rate. */
+function lipTimeline(text){
+ var s=String(text||""),frames=[],t=0;
+ var quiet=/\b(shh|quiet|sleep|rest|tired|sad|scared|sorry|slowly)\b/i.test(s);
+ var excited=/!/.test(s)||/\b(yay|wow|hooray|ta-da|come on|let'?s go)\b/i.test(s);
+ var tokens=s.match(/[A-Za-z']+|[^A-Za-z']+/g)||[];
+ var wordTotal=tokens.filter(function(tk){return/[A-Za-z]/.test(tk)}).length;
+ var wordSeen=0,pos=0;
+ tokens.forEach(function(tk){
+  var at=pos;pos+=tk.length;
+  if(!/[A-Za-z]/.test(tk)){
+   var dur=0;
+   if(/[.!?]/.test(tk))dur=300;
+   else if(/[,;:]/.test(tk))dur=180;
+   else if(/\s/.test(tk))dur=70;
+   if(dur){frames.push({t:t,vis:"REST",dur:dur,at:at,amp:1});t+=dur}
+   return}
+  wordSeen++;
+  var amp=1;
+  if(excited||tk.length>2&&tk===tk.toUpperCase())amp=1.15;
+  else if(wordSeen===wordTotal&&wordTotal>2)amp=1.12;
+  if(quiet)amp*=0.85;
+  var phones=g2pWord(tk);
+  if(!phones.length)phones=["SMALL"];
+  phones.forEach(function(ph,pi){
+   var spec=PHONEMES[ph]||["SMALL",80];
+   var dur=spec[1]*(phones.length>6?0.88:1);
+   frames.push({t:t,vis:spec[0],dur:dur,at:at+Math.floor(tk.length*pi/phones.length),amp:amp});
+   t+=dur})});
+ frames.push({t:t,vis:"REST",dur:120,at:s.length,amp:1});
+ return{frames:frames,total:t+120}}
+/* ---------- voice state: one place decides who may move ----------
+   IDLE / LISTENING (Rohee's mic is on — the friend's mouth NEVER
+   moves) / THINKING (her answer is being made) / SPEAKING (friend or
+   local person; lip-sync runs only when the speaker is the friend) /
+   INTERRUPTED (a cut: cancel, clear, mouth eased to REST within
+   120ms, then IDLE or LISTENING). Every transition out of SPEAKING
+   stops the lip-sync here, in setVoiceState, and nowhere else. */
+var voiceState="IDLE",voiceSpeaker=null;
+var lipRaf=0,lipToken=0,lipEls=[],lipSyncCtl=null,speakSeq=0;
+var lipCur={open:0,wid:0.96,rad:50,teeth:0,tongue:0,jaw:0,pop:0};
 function lipTargets(){var els=[],fig=$("#friendFigure");
  if(fig)els.push(fig);
  var card=document.querySelector(".fcard.sel .friend-figure");
  if(card)els.push(card);
  return els}
-function lipPaint(open,round){lipEls.forEach(function(el){
- el.style.setProperty("--open",open.toFixed(3));
- el.style.setProperty("--roundw",(1-round*0.38).toFixed(3));
- el.style.setProperty("--mop",Math.min(1,open*1.9).toFixed(3))})}
 function lipUnion(els){lipTargets().forEach(function(el){
  if(els.indexOf(el)<0)els.push(el)});return els}
-function stopLipSync(){var token=++lipToken;
- lipEls=lipUnion(lipEls); /* close every mouth that could be open, not just the last one */
- if(lipRaf)cancelAnimationFrame(lipRaf);lipRaf=0;
- /* ease the mouth shut instead of snapping */
- (function close(){if(token!==lipToken)return;
-  lipCur.open*=0.55;lipCur.round*=0.55;lipPaint(lipCur.open,lipCur.round);
-  if(lipCur.open>0.02)lipRaf=requestAnimationFrame(close);
-  else{lipCur.open=0;lipCur.round=0;lipPaint(0,0);lipRaf=0}})()}
-function startLipSync(text){var token=++lipToken;
- if(lipRaf)cancelAnimationFrame(lipRaf);
+function lipPaint(){
+ var open=Math.max(0,Math.min(1.08,lipCur.open));
+ var pop=Math.max(0,Math.min(1,lipCur.pop));
+ /* closed-lip line: strong when shut, yielding as the mouth opens */
+ var lipop=pop*Math.max(0,Math.min(1,1.12-open*1.55));
+ lipEls.forEach(function(el){
+  el.style.setProperty("--open",open.toFixed(3));
+  el.style.setProperty("--mwid",lipCur.wid.toFixed(3));
+  el.style.setProperty("--mrad",lipCur.rad.toFixed(1)+"%");
+  el.style.setProperty("--teeth",(lipCur.teeth*pop).toFixed(3));
+  el.style.setProperty("--tongue",(lipCur.tongue*pop).toFixed(3));
+  el.style.setProperty("--jaw",lipCur.jaw.toFixed(3));
+  el.style.setProperty("--pop",pop.toFixed(3));
+  el.style.setProperty("--lipop",lipop.toFixed(3))})}
+function lipReset(){ /* no afterimage: every layer back to her smile */
+ lipCur={open:0,wid:0.96,rad:50,teeth:0,tongue:0,jaw:0,pop:0};
+ lipEls=lipUnion(lipEls);lipPaint()}
+/* Ease the mouth to REST over ~150ms (120ms on interrupt): opening
+   closes on the fast 40ms clock, the skin patch fades on its own
+   slower clock so her photographed smile returns gently. */
+function stopLipSync(fast){
+ var token=++lipToken;lipSyncCtl=null;
  lipEls=lipUnion(lipEls);
- var tl=lipTimeline(text),frames=tl.frames,idx=0;
- var started=performance.now(),offset=0,safety=tl.total*2.2+1800;
- lipSyncCtl={token:token,resync:function(charIndex){
-   /* the voice reached this letter: jump the mouth timeline to match */
-   for(var i=0;i<frames.length;i++)if(frames[i].at>=charIndex){idx=i;break}
-   offset=frames[idx].t-(performance.now()-started)}};
- (function step(now){if(token!==lipToken)return;
-  var el=now-started+offset;
+ if(lipRaf)cancelAnimationFrame(lipRaf);lipRaf=0;
+ var last=performance.now(),fadeMs=fast?120:150;
+ (function close(now){
+  if(token!==lipToken)return;
+  var dt=Math.min(100,Math.max(1,now-last));last=now;
+  var k=1-Math.exp(-dt/40);
+  lipCur.open+=(0-lipCur.open)*k;
+  lipCur.jaw+=(0-lipCur.jaw)*k;
+  lipCur.teeth+=(0-lipCur.teeth)*k;
+  lipCur.tongue+=(0-lipCur.tongue)*k;
+  lipCur.wid+=(0.96-lipCur.wid)*k;
+  lipCur.rad+=(50-lipCur.rad)*k;
+  lipCur.pop=Math.max(0,lipCur.pop-dt/fadeMs);
+  lipPaint();
+  if(lipCur.pop>0.01||lipCur.open>0.01)lipRaf=requestAnimationFrame(close);
+  else{lipRaf=0;lipReset()}})(performance.now())}
+/* Drive the mouth along the viseme timeline. Time-based smoothing:
+   closing is fast (~40ms), opening medium (~70ms), so MBP really
+   shuts and stays shut for its whole sound. The patch fades in over
+   ~90ms at the start (separate from the opening) and the sentence
+   begins with an 80ms closed-mouth preparation beat. onboundary
+   re-anchors by charIndex; drift over 250ms stretches or squeezes
+   the remaining timeline. If no boundary arrives within 600ms the
+   driver stays in wall-clock pacing (the timeline itself, scaled by
+   the utterance rate) — that is the honest fallback on phones whose
+   voices never fire boundary events. */
+function startLipSync(text,rate){
+ var token=++lipToken;
+ if(lipRaf)cancelAnimationFrame(lipRaf);lipRaf=0;
+ lipEls=lipUnion(lipEls);
+ var tl=lipTimeline(text),frames=tl.frames;
+ var scale=1/Math.max(0.45,Math.min(1.3,rate||0.85));
+ var prep=80,started=performance.now(),last=started;
+ var anchorT=0,anchorAt=started+prep,stretch=1,boundarySeen=false;
+ var safety=tl.total*scale*2.4+2200;
+ function frameAt(el){
+  var idx=0;
   while(idx<frames.length-1&&frames[idx+1].t<=el)idx++;
-  var f=frames[idx];
-  lipCur.open+=(f.open-lipCur.open)*0.5;
-  lipCur.round+=(f.round-lipCur.round)*0.5;
-  lipPaint(lipCur.open,lipCur.round);
-  if(el<tl.total+250&&now-started<safety)lipRaf=requestAnimationFrame(step);
-  else stopLipSync()})(performance.now())}
-var lipSyncCtl=null,speakSeq=0;
+  return frames[idx]}
+ lipSyncCtl={token:token,
+  resync:function(charIndex){
+   if(token!==lipToken||typeof charIndex!=="number")return;
+   boundarySeen=true;
+   var target=null;
+   for(var i=0;i<frames.length;i++)
+    if(frames[i].at>=charIndex){target=frames[i].t;break}
+   if(target===null)target=tl.total;
+   var now=performance.now();
+   var expected=anchorT+(now-anchorAt)/(scale*stretch);
+   var drift=(target-expected)*scale;
+   if(Math.abs(drift)>250){
+    /* stretch or squeeze what remains so the mouth lands with the
+       voice instead of jumping */
+    var remain=Math.max(1,tl.total-target);
+    var remainMs=Math.max(60,(tl.total-expected)*scale*stretch-drift);
+    stretch=Math.max(0.55,Math.min(1.9,remainMs/(remain*scale)))}
+   anchorT=target;anchorAt=now}};
+ (function step(now){
+  if(token!==lipToken)return;
+  var dt=Math.min(100,Math.max(1,now-last));last=now;
+  var el=anchorT+(now-anchorAt)/(scale*stretch);
+  var f=el<0?{vis:"REST",amp:1}:frameAt(el);
+  var shape=VISEMES[f.vis]||VISEMES.SMALL;
+  var targetOpen=Math.min(1.05,shape.open*(f.amp||1));
+  if(f.vis==="MBP"||f.vis==="REST")targetOpen=0;
+  /* asymmetric, frame-rate independent smoothing; MBP/REST snap shut
+     and hold, never just passing through closed */
+  var tau=targetOpen<lipCur.open?40:70;
+  var k=1-Math.exp(-dt/tau);
+  if(f.vis==="MBP"||f.vis==="REST"){lipCur.open=0;lipCur.jaw=0}
+  else{
+   lipCur.open+=(targetOpen-lipCur.open)*k;
+   lipCur.jaw+=(shape.jaw*(f.amp||1)-lipCur.jaw)*k}
+  lipCur.wid+=(shape.wid-lipCur.wid)*k;
+  lipCur.rad+=(shape.rad-lipCur.rad)*k;
+  lipCur.teeth+=(shape.teeth-lipCur.teeth)*k;
+  lipCur.tongue+=(shape.tongue-lipCur.tongue)*k;
+  /* patch fade-in, its own clock, ahead of the first opening */
+  lipCur.pop=Math.min(1,lipCur.pop+dt/90);
+  lipPaint();
+  if(el<tl.total&&now-started<safety)lipRaf=requestAnimationFrame(step);
+  else{lipRaf=0;stopLipSync()}})(performance.now());
+ return lipSyncCtl}
+function setVoiceState(next,speaker){
+ var prev=voiceState;
+ voiceState=next;
+ if(next==="SPEAKING")voiceSpeaker=speaker||null;
+ if(next==="INTERRUPTED"){
+  /* a cut: mouth eased to REST within 120ms, local sway off */
+  voiceSpeaker=null;stopLipSync(true);
+  var ls=$("#localStage");if(ls)ls.classList.remove("speaking")}
+ else if(prev==="SPEAKING"&&next!=="SPEAKING"){
+  /* leaving SPEAKING always stops the lip-sync, here only */
+  stopLipSync(false);
+  var ls3=$("#localStage");if(ls3)ls3.classList.remove("speaking")}
+ if(next==="LISTENING"||next==="THINKING"||next==="IDLE"){
+  voiceSpeaker=null;
+  if(prev!=="SPEAKING"&&prev!=="INTERRUPTED")stopLipSync()}
+ if(next==="SPEAKING"&&speaker==="local"){
+  /* a local person talks: friend listens, mouth at REST, and the
+     local person does the talking sway instead */
+  stopLipSync();
+  var ls2=$("#localStage");
+  if(ls2&&$("#scr-travel").classList.contains("on"))
+   ls2.classList.add("speaking")}
+ return voiceState}
+$("#friendFigure").style.cssText=mouthVars("person-philippines-f1");
+
 /* ---------- one sentence at a time, never overlapping ----------
    The friend used to talk over herself: a new line called cancel() and
    spoke immediately, and on phones the cancelled sentence kept playing
@@ -1404,13 +1750,17 @@ function splitSentences(text){
  return parts.map(function(p){return p.replace(/\u0001/g,".").trim()})
   .filter(function(p){return /[A-Za-z0-9]/.test(p)})}
 function stopSpeech(){
+ /* INTERRUPTED: cancel the voice, clear the queue, kill the lip-sync
+    rAF and ease the mouth to REST within 120ms with no afterimage,
+    then settle to LISTENING if Rohee's mic is on, else IDLE */
+ setVoiceState("INTERRUPTED");
  speakSeq++;speechQueue=[];speechBusy=false;
  clearTimeout(speechTimer);clearTimeout(speechWatchdog);
  speechTimer=speechWatchdog=null;
  try{if("speechSynthesis" in window)speechSynthesis.cancel()}catch(e){}
- ttsSpeaking=false;ttsEndedAt=Date.now();stopLipSync();
- var ls=$("#localStage");if(ls)ls.classList.remove("speaking");
- if(typeof ambDuck==="function")ambDuck(false)}
+ ttsSpeaking=false;ttsEndedAt=Date.now();
+ if(typeof ambDuck==="function")ambDuck(false);
+ setVoiceState(typeof micOn!=="undefined"&&micOn?"LISTENING":"IDLE")}
 /* Phone voices sometimes stop in the middle of a long utterance.
    A long sentence is spoken in two or three breath-sized pieces, one
    after another, so every word is actually said to the end. */
@@ -1469,6 +1819,10 @@ function emotionAdjust(text){
  return{pitch:pitch,rate:rate}}
 function pumpSpeech(){
  if(speechBusy||!speechQueue.length)return;
+ /* never talk over Rohee: while her mic is on (LISTENING) the friend
+    waits, mouth at REST, and the sentence goes out after her turn */
+ if(typeof micOn!=="undefined"&&micOn){
+  clearTimeout(speechTimer);speechTimer=setTimeout(pumpSpeech,600);return}
  var item=speechQueue.shift(),who=item.who,seq=++speakSeq;
  speechBusy=true;ttsSpeaking=true;
  if(typeof ambDuck==="function")ambDuck(true);
@@ -1485,14 +1839,13 @@ function pumpSpeech(){
     owner, grandma…) talks, the friend listens with her mouth closed
     and the local person does the talking animation instead */
  var friendVoice=!who.adult&&who.name===state.friend;
+ /* SPEAKING begins here; lip-sync is armed only for the friend, a
+    local speaker gets the sway and the friend's mouth stays at REST */
+ setVoiceState("SPEAKING",friendVoice?"friend":"local");
  var lipStarted=false,ended=false,voiceStarted=false;
  var beginLip=function(){voiceStarted=true;
   if(friendVoice&&!lipStarted&&!ended&&seq===speakSeq){
-  lipStarted=true;startLipSync(item.text)}};
- if(!friendVoice){stopLipSync();
-  var ls=$("#localStage");
-  if(ls&&who.name&&who.name!==state.friend&&
-     $("#scr-travel").classList.contains("on"))ls.classList.add("speaking")}
+  lipStarted=true;startLipSync(item.text,prof.rate)}};
  u.onstart=beginLip;
  u.onboundary=function(e){beginLip();
   if(lipSyncCtl&&typeof e.charIndex==="number")lipSyncCtl.resync(e.charIndex)};
@@ -1516,10 +1869,10 @@ function pumpSpeech(){
     return}}
   ended=true;
   clearTimeout(speechWatchdog);speechWatchdog=null;
-  speechBusy=false;stopLipSync();
-  var ls2=$("#localStage");
-  if(ls2&&!speechQueue.some(function(q){return q.who.name===who.name}))
-   ls2.classList.remove("speaking");
+  speechBusy=false;
+  /* sentence done: timeline stops with the voice, mouth eases to
+     REST; THINKING for the breath before the next sentence */
+  setVoiceState(speechQueue.length?"THINKING":"IDLE");
   if(speechQueue.length){
    /* one sentence has fully ended — a little breath, then the next */
    speechTimer=setTimeout(pumpSpeech,360)}
@@ -1534,7 +1887,7 @@ function pumpSpeech(){
       once, rather than leaving it half-said */
    item.retried=true;ended=true;
    clearTimeout(speechWatchdog);speechWatchdog=null;
-   speechBusy=false;stopLipSync();
+   speechBusy=false;setVoiceState("THINKING");
    speechQueue.unshift(item);
    speechTimer=setTimeout(pumpSpeech,350);return}
   finish()};
@@ -1560,7 +1913,7 @@ function pumpSpeech(){
    if(!item.retried){item.retried=true;ended=true;
     clearTimeout(speechWatchdog);speechWatchdog=null;
     try{speechSynthesis.cancel()}catch(e){}
-    speechBusy=false;stopLipSync();speechQueue.unshift(item);
+    speechBusy=false;setVoiceState("THINKING");speechQueue.unshift(item);
     speechTimer=setTimeout(pumpSpeech,350);return}
    finish();return}
   if(waited>=est*3){
@@ -1734,7 +2087,9 @@ function selectCountry(c){state.country=c;
    (i===featured?'<span class="today-badge">오늘 먼저 온 친구</span>':"")+
    '<span class="friend-figure" style="'+mouthVars(img)+'"><img src="assets/'+img+'.webp" alt="'+esc(name)+' 친구 전신" draggable="false">'+
    '<span class="friend-jaw" aria-hidden="true"><img src="assets/'+img+'.webp" alt=""></span>'+
-   '<span class="friend-mouth" aria-hidden="true"></span></span><b>'+esc(name)+'</b>'+
+   '<span class="friend-patch" aria-hidden="true"></span>'+
+   '<span class="friend-mouth" aria-hidden="true"></span>'+
+   '<span class="friend-lips" aria-hidden="true"></span></span><b>'+esc(name)+'</b>'+
    '<span>7살 · '+esc(c.ko)+' 친구</span>'+
    '<span class="go">Hi! I\'m '+esc(name)+'!</span></button>'}).join("");
  /* Tapping a friend talks WITH that friend, right here, in that
@@ -5059,7 +5414,15 @@ function doAction(a){
   friendSay(a.line,a.ko||"");
   state.talksAtStop++;maybeSuggest(5200);return true}
  return false}
+var thinkTimer=null;
 function roheeSays(text){text=(text||"").trim();if(!text||traveling)return;
+ /* her turn is over; the friend is making the answer (mouth at REST)
+    until pumpSpeech moves to SPEAKING */
+ setVoiceState("THINKING");
+ clearTimeout(thinkTimer);
+ thinkTimer=setTimeout(function(){
+  if(voiceState==="THINKING"&&!speechBusy&&!speechQueue.length)
+   setVoiceState("IDLE")},3000);
  logLine("로희",text);state.lastUser=text;state.suggestToken++;
  captureMyExpression(text);
  var lowText=text.toLowerCase();
@@ -5196,6 +5559,7 @@ function stopMic(send){if(!micOn&&!recog)return;
  if(recog){try{recog.onresult=recog.onend=recog.onerror=null;recog.stop()}catch(e){}recog=null}
  $("#micBtn").classList.remove("live");
  if(typeof ambMicDuck==="function")ambMicDuck(false);
+ if(voiceState==="LISTENING")setVoiceState("IDLE");
  if(send&&isRealSpeech(text)&&!isEcho(text)){$("#talkInput").value="";micNote(MIC_IDLE_NOTE);roheeSays(text)}
  else{$("#talkInput").value="";micNote(send?"괜찮아! 말하고 싶을 때 마이크를 다시 눌러줘. 천천히 해도 돼!":MIC_IDLE_NOTE)}
  micFinal="";micInterim="";micBase=""}
@@ -5228,6 +5592,7 @@ function startMic(){
   if(err==="not-allowed"||err==="service-not-allowed"){
    micOn=false;clearTimeout(micSilence);clearTimeout(micDeadline);
    clearTimeout(micRestartTimer);micRestartTimer=null;recog=null;
+   setVoiceState("IDLE");
    $("#micBtn").classList.remove("live");
    if(typeof ambMicDuck==="function")ambMicDuck(false);
    micNote("마이크 사용을 허락해줘야 들을 수 있어. 영어로 써서 말해도 돼!");return}
@@ -5253,9 +5618,11 @@ function startMic(){
     try{recog.start()}catch(e){stopMic(true)}},650)}
   else stopMic(true)};
  try{recog.start()}catch(e){
-  micOn=false;recog=null;
+  micOn=false;recog=null;setVoiceState("IDLE");
   if(typeof ambMicDuck==="function")ambMicDuck(false);
   micNote("귀가 잠깐 막혔어! 마이크를 한 번 더 눌러줘. 천천히 해도 돼!");return}
+ /* LISTENING: Rohee is speaking — the friend's mouth never moves */
+ setVoiceState("LISTENING");
  $("#micBtn").classList.add("live");
  micNote("듣고 있어! 천천히 생각하고 말해도 돼. 작게 말해도, 단어 하나만 말해도 알아들어!");
  clearTimeout(micDeadline);
