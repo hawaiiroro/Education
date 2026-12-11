@@ -2551,6 +2551,109 @@ function friendLife(){var seed=nameSeed(state.friend||"friend");
   song:pick(["baby songs","happy songs","songs about the sea"]),
   hobby:pick(["drawing","singing","dancing","making things with my hands","playing outside"]),
   sibling:pick(["a little brother","a big sister","no brother or sister, just me"])}}
+/* React to the CONTENT of what she said, never by parroting her last
+   word back ("Banana!" / "Cats!" / "Seven!"). A real friend answers
+   with what the thing is like, how it feels, or what it reminds her
+   of — so these give the trait/feeling, and replies use pronouns. */
+function colorFeeling(col){
+ return {red:"Bright, like a ripe apple.",blue:"Calm, like the sky and the sea.",
+  yellow:"Sunny and cheerful.",pink:"Soft, like a flower petal.",
+  purple:"Dreamy, like grapes at sunset.",green:"Fresh, like new leaves.",
+  orange:"Warm, like the evening sun.",white:"Clean and soft, like a cloud.",
+  black:"Quiet, like the night sky.",brown:"Warm, like chocolate.",
+  gray:"Soft, like a sleepy koala.",gold:"Sparkly, like treasure.",
+  silver:"Shiny, like the moon.",mint:"Cool and fresh."}[col]||"That is a pretty color."}
+function nounFeeling(noun){
+ var n=String(noun||"").toLowerCase().trim();
+ var map={
+ cat:"Soft fur, tiny paws, and a quiet meow.",dog:"A waggy tail and a happy face.",
+ bunny:"Long ears and a twitchy nose.",rabbit:"Long ears and a twitchy nose.",
+ bear:"Big, warm, and cuddly.","teddy bear":"Soft to hug all night.",
+ panda:"Black and white, munching bamboo.",koala:"Sleepy in a tree, holding on tight.",
+ monkey:"Swinging, chattering, and so funny.",horse:"Fast legs and a long mane.",
+ pig:"A round nose and a curly tail.",chicken:"Peck, peck, peck in the yard.",
+ duck:"Waddling to the water with a quack.",bird:"Little wings and a morning song.",
+ fish:"Swimming in circles, splash.",elephant:"Huge ears and a long trunk.",
+ lion:"A big mane and a loud roar.",tiger:"Orange stripes and quiet paws.",
+ giraffe:"So tall, with a long, long neck.",penguin:"Waddling in a black-and-white suit.",
+ whale:"Huge and gentle in the deep sea.",shark:"Sharp teeth, swimming fast.",
+ turtle:"Slow and steady, with a hard shell.",frog:"Jump, jump, ribbit by the pond.",
+ butterfly:"Colorful wings, flower to flower.",snake:"Long and wiggly, no legs at all.",
+ spider:"Eight legs, making a web.",bee:"Buzzing from flower to flower.",
+ ant:"Tiny, but so strong.",parrot:"Bright feathers and a loud squawk.",
+ "ice cream":"Cold, sweet, and melting fast.",apple:"Crunchy and sweet.",
+ banana:"Soft, sweet, and easy to peel.",mango:"Sunny, juicy, and sweet.",
+ pizza:"Warm cheese, stretchy and yummy.",cake:"Sweet, with soft cream.",
+ bread:"Warm and soft from the oven.",milk:"White and good with cookies.",
+ burger:"Warm, juicy, and big to hold.",sushi:"Soft rice with a yummy topping.",
+ curry:"Warm and a little spicy, with soft rice.",croissant:"Flaky, buttery, and warm.",
+ chocolate:"Sweet and melting on your tongue.",candy:"Tiny, sweet, and colorful.",
+ cookie:"Crunchy outside, soft inside.",strawberry:"Red, sweet, and a little sour.",
+ grape:"Round and juicy, pop in your mouth.",orange:"Juicy and sunny-sweet.",
+ lemon:"Sour! It makes my face scrunch.",watermelon:"Juicy and red, perfect on a hot day.",
+ peach:"Soft, fuzzy, and sweet.",pear:"Sweet and juicy.",cheese:"Salty and soft, stretchy when warm.",
+ egg:"Warm and soft, good for breakfast.",rice:"Warm, soft, and filling.",
+ noodles:"Long, slurpy, and fun to eat.",fries:"Crispy, salty, and hot.",
+ juice:"Sweet and cold, gulp gulp.",water:"Cool and fresh.",
+ pho:"Warm soup with soft noodles.", "dim sum":"Little steamy bites, soft and yummy.",
+ "halo-halo":"Purple, icy, and sweet.", "nasi goreng":"Warm, salty-sweet fried rice.",
+ souvlaki:"Warm and juicy, wrapped up tight.",acai:"Purple, cold, and sweet.",
+ pie:"Golden, warm, and crumbly.","maple syrup":"Sweet and sticky, like tree candy.",
+ sea:"Blue waves and salty air, splash.",beach:"Soft sand and splashing waves.",
+ mountain:"Tall and quiet, touching the sky.",flower:"Pretty petals and a sweet smell.",
+ tree:"Green leaves, with shade underneath.",rain:"Drip, drip, and puddles to jump in.",
+ snow:"Cold, white, and soft to catch.",sun:"Warm and bright on my face.",
+ moon:"Quiet and glowing at night.",star:"Tiny lights, twinkling far away.",
+ sky:"Big, blue, and full of clouds.",river:"Flowing water, always moving.",
+ waterfall:"White water falling, splash and roar.",sand:"Soft and warm between my toes.",
+ shell:"Smooth, with the sea's whisper inside.",lantern:"Glowing warm in the dark.",
+ "cherry blossom":"Pink petals falling like snow.","palm tree":"Tall, with big leaves in the wind.",
+ "rice field":"Green steps full of water and sky.",
+ book:"Pages full of pictures and stories.",song:"A tune that sticks in my head, la la.",
+ dance:"Music, spinning, and happy feet.",school:"Friends, teachers, and lots to learn.",
+ doll:"Soft to hug, fun to dress up.",toy:"Fun to play with together.",
+ ball:"Bouncy, round, and ready to roll.","soccer ball":"Bouncy, ready to kick.",
+ kite:"Flying high, dancing in the wind.",swing:"Up, down, up, down, whee.",
+ slide:"Whoosh, down fast!",car:"Vroom, vroom, rolling down the road.",
+ train:"Chug, chug, clickety-clack.",bus:"Big wheels, lots of seats.",
+ boat:"Rocking on the water, splash.",airplane:"Up in the clouds, zoom.",
+ jeepney:"Colorful, noisy, and full of people.","tuk-tuk":"Small, zippy, and bouncy.",
+ cyclo:"Slow pedals, sitting up front.",scooter:"Zip, zip, wind in my hair.",
+ taxi:"Yellow, honking in the city.",metro:"Rumbling under the streets.",
+ ferry:"Big and slow across the water.",canoe:"Quiet paddles, drip, drip.",
+ house:"Cozy, safe, and warm.","white house":"Bright walls in the sun.",
+ "pink house":"Soft pink, like candy.",park:"Green grass, room to run.",
+ market:"Busy and colorful, with yummy smells.",cafe:"Warm drinks and a cozy smell.",
+ swimming:"Splash, splash, cool water.",soccer:"Kick, run, goal!",
+ piano:"Black and white keys, pretty sounds.",drawing:"Colors, lines, and your fast hands.",
+ picture:"Colors and lines, made by your hands.","hot pack":"Warm, soft, and cute to hold.",
+ friend:"Someone to walk and laugh with.",family:"Warm hugs at home.",
+ mommy:"Warm hugs and a kind voice.",mom:"Warm hugs and a kind voice.",
+ daddy:"Strong arms and a big smile.",dad:"Strong arms and a big smile.",
+ sister:"Someone to play with at home.",brother:"Someone to play with at home.",
+ "baby sister":"Tiny hands and a cute baby smile.",roa:"Tiny hands and a cute baby smile.",
+ seoul:"Busy streets and tall buildings.",busan:"Sea air and your home streets.",
+ korea:"Your home, far from here but close in my heart.",
+ temple:"Quiet, with pretty roofs.",palace:"Grand, with shiny roofs.",
+ bridge:"Stretching over the water.",tower:"Tall, looking over everything.",
+ wall:"Long, long, going over the hills.",statue:"Standing still, watching everyone.",
+ clock:"Tick, tock, telling the time.",lights:"Twinkling and bright at night.",
+ people:"Smiling faces all around us.",
+ grandma:"Warm hands and yummy snacks.",grandpa:"Kind eyes and good stories.",
+ teacher:"Kind, and helps us learn.",painter:"Colors on paper, made with care.",
+ princess:"A sparkly dress and a kind heart.",baby:"Tiny hands and a cute smile.",
+ girl:"A friend to play with.",boy:"A friend to play with.",
+ heart:"Love, warm in my chest.",photo:"A memory we can keep forever.",
+ music:"Sounds that make my feet move.",building:"Tall walls and many windows.",
+ dinosaur:"Huge, from long, long ago.",zoo:"Lots of animals in one place.",
+ rainbow:"Colors in the sky after rain.",volcano:"A mountain with fire inside.",
+ mermaid:"A fish tail, swimming in the sea.",unicorn:"One horn, sparkly and magical.",
+ astronaut:"Flying in a rocket to the moon."};
+ if(map[n])return map[n];
+ if(/ies$/.test(n)&&map[n.slice(0,-3)+"y"])return map[n.slice(0,-3)+"y"];
+ if(/s$/.test(n)&&map[n.slice(0,-1)])return map[n.slice(0,-1)];
+ var col=colorFeeling(n);if(col!=="That is a pretty color.")return col;
+ return ""}
 var COUNTRY_FACTS={
  usa:{hello:"Hello",food:"burgers",fact:"The Statue of Liberty stands in New York, by the sea."},
  uk:{hello:"Hello",food:"fish and chips",fact:"Big Ben is a very tall clock tower in London."},
@@ -2603,7 +2706,7 @@ function answerQuestion(text,t){var c=state.country,s=stopData(),thing=s[2],life
  if(/what about you|and you\?|너는\?|넌 몇|너도/.test(t)){
   var herAge=ageIn(t),pq=state.pendingQ?state.pendingQ.q.toLowerCase():"";
   if(herAge!==null||/how old|몇 ?살/.test(pq))
-   return{en:(herAge!==null?cap(NUM_EN[herAge]||String(herAge))+"! ":"")+"I'm seven too, just like you. We are the same age!"};
+   return{en:herAge===7||herAge===null?"Me too — I'm seven, just like you. We are the same age!":"I'm seven. We are close in age, so we play well together."};
   if(/favorite|like|love|좋아/.test(pq)||noun)
    return{en:"I like "+life.animal+" and "+life.food+". And my favorite color is "+life.color+"."};
   if(/how are you/.test(pq))return{en:"I'm happy today, because I'm with you."};
@@ -2617,7 +2720,7 @@ function answerQuestion(text,t){var c=state.country,s=stopData(),thing=s[2],life
  if(/will you play with me|play with me\?|같이 놀아/.test(t))
   return{en:"Yes! Let's play together right here. What shall we play?"};
  if(/^can i |may i |먹어도 돼|가도 돼|해도 돼/.test(t)){
-  if(noun)return{en:"Yes, of course. Let's get "+noun+" together."};
+  if(noun)return{en:"Yes, of course. Let's get some together."};
   return{en:"Yes, of course. Let's do it together."}}
  if(/where is the (bathroom|toilet)|화장실 어디/.test(t))
   return{en:"Let's ask "+s[5]+" together. Come with me."};
@@ -2708,9 +2811,9 @@ function answerQuestion(text,t){var c=state.country,s=stopData(),thing=s[2],life
   var x=noun||likeM[1].trim().replace(/\s+(too|now)$/,"");
   if(x===thing||t.indexOf(thing)>=0)
    return{en:"Yes, I like the "+thing+" here. It makes this place special."};
-  var mood=nameSeed((state.friend||"")+x)%3;
+  var mood=(x===life.animal||plural(x)===life.animal||x===life.food||plural(x)===life.food)?0:nameSeed((state.friend||"")+x)%3,xFeel=nounFeeling(x);
   var isAnimal=/dog|cat|bunny|rabbit|bear|panda|koala|monkey|horse|pig|chicken|duck|bird|fish|elephant|lion|tiger|giraffe|penguin|whale|shark|turtle|frog/.test(x);
-  if(mood===0)return{en:"Yes! I really like "+x+"."+maybeAsk("Do you like "+x+" too?")};
+  if(mood===0)return{en:"Yes! "+(xFeel?xFeel+" ":"")+"I really like that too."+maybeAsk("Do you like it too?")};
   if(mood===1)return{en:"A little bit. I like "+(isAnimal?life.animal:life.food)+" more, I think."};
   return{en:"Not really. But I like "+life.animal+". What about you?"}}
  /* can you ... */
@@ -2749,7 +2852,7 @@ function answerQuestion(text,t){var c=state.country,s=stopData(),thing=s[2],life
   if(DEFS[w])return{en:DEFS[w]};
   if(w===thing||whatM[1].indexOf(thing)>=0)
    return{en:"A "+thing+" is right here at the "+s[1]+". Look at it with me."};
-  if(noun)return{en:"Hmm, "+noun+"? Tell me about it. I want to know too."};
+  if(noun)return{en:"I don't know that one yet. Tell me what it is like."};
   return{en:"I don't know that one. Tell me about it."}}
  if(/뭐야|뭐예요|뭔지/.test(t)&&noun&&DEFS[noun])return{en:DEFS[noun]};
  if(/^why|왜/.test(t)){
@@ -2789,13 +2892,12 @@ function isQuestion(text,t){
    "Red!" after a color question is the color, "Big!" is the size, and so on.
    Never answer an answer with a generic filler line. */
 function ageReply(n){state.asked["How old are you?"]=true;
- var word=cap(NUM_EN[n]||String(n));
  if(n===7)return{en:pickUnused("age7",[
-  "Seven! Me too. We are the same age!",
-  "You're seven, just like me! We are seven-year-old friends.",
-  "Seven! I am seven too. That is why we play so well together."])};
- if(n<7)return{en:word+"! You are a little younger than me. I am seven. I will take care of you."};
- return{en:word+"! You are a big girl. I am seven."}}
+  "Me too! We are the same age.",
+  "Just like me! We are seven-year-old friends.",
+  "I am seven too. That is why we play so well together."])};
+ if(n<7)return{en:"You are a little younger than me. I am seven, so I will take care of you."};
+ return{en:"You are a big girl. I am seven."}}
 function feelingReply(t){var life=friendLife();
  if(/happy|great|good|fine|행복|기분 좋아|좋아/.test(t))
   return{en:pickUnused("feelgood",["I'm happy too. Today is a good day with you.",
@@ -2837,9 +2939,9 @@ function pendingAnswer(text,t){var pq=state.pendingQ;if(!pq)return null;
   if(no||/where|어디/.test(t))
    return{en:"Look over there with me. "+pd.look+" See it now?"}}
  if(/what sound does/.test(q)){
-  if(/quack|꽥/.test(t))return{en:"Quack, quack! Yes, the duck says quack. You sound like a cute duck!"};
-  if(/ook|monkey|원숭이/.test(t))return{en:"Ook, ook! Yes, monkeys chatter like that. Hee hee!"};
-  if(/squawk|parrot|앵무새/.test(t))return{en:"Squawk! Yes, the parrot is loud and colorful!"};
+  if(/quack|꽥/.test(t))return{en:"Yes! You sound like a cute duck waddling to the water."};
+  if(/ook|monkey|원숭이/.test(t))return{en:"Yes! Chattering and swinging — hee hee, just like that."};
+  if(/squawk|parrot|앵무새/.test(t))return{en:"Yes! Loud and colorful, just like that."};
   if(yes||noun)return{en:"Yes, listen. "+pd.sense}}
  if(/can you feel/.test(q)){
   if(yes)return{en:"Me too. "+pd.sense+" I like being here with you."};
@@ -2875,43 +2977,45 @@ function pendingAnswer(text,t){var pq=state.pendingQ;if(!pq)return null;
    if(ow.length&&ow.every(function(w){return new RegExp("\\b"+w+"s?\\b").test(t)})){
     var pickName=opts[ci];
     if(/rain|sun/.test(q))return{en:/sun/.test(pickName)
-     ?"The sun! Me too. Sunny days are for playing outside."
-     :"Rain! Then we can jump in puddles together. Splash, splash!"};
+     ?"Me too. Sunny days are for playing outside."
+     :"Then we can jump in puddles together. Splash, splash!"};
     if(/zeus|athena|poseidon/.test(q)){var god=pickName.split(" ")[0];
-     if(DEFS[god])return{en:cap(god)+"! "+DEFS[god]}}
+     if(DEFS[god])return{en:"Good pick. "+DEFS[god]}}
     if(/^(hot|cold|warm|cool|sweet|salty|sour|spicy|loud|quiet|fast|slow|awake|sleeping|big|small|long|short)$/.test(pickName))
-     return{en:"Yes, it is "+pickName+" here. "+pd.sense};
+     return{en:"Yes, I feel that here too. "+pd.sense};
     var goIdx=stopIndexByName(t);
     if(goIdx>=0&&goIdx!==state.stop)return{en:"Okay, let's go to the "+state.country.stops[goIdx][1]+" together. Come on!",go:goIdx};
-    if(pd.choiceA.indexOf(pickName)>=0||pd.choiceB.indexOf(pickName)>=0)
+    if(pd.choiceA.indexOf(pickName)>=0||pd.choiceB.indexOf(pickName)>=0){
+     var pickFeel=nounFeeling(pickName);
      return{en:pickUnused("choice-"+state.country.id+state.stop,[
-      cap(pickName)+"! I like "+pickName+" too. "+pd.look,
-      cap(pickName)+" is a good pick. Look at it with me here at "+s[1]+".",
-      "Oh, "+pickName+"! Me too. "+pd.story])};
-    return{en:cap(pickName)+"! Good choice. I want "+aNoun(pickName)+" too."}}}}
+      (pickFeel?pickFeel+" ":"Good pick. ")+"I like that one too. "+pd.look,
+      "That is a good pick. Look at it with me here at "+s[1]+".",
+      "Me too. "+pd.story])}};
+    var pickFeel2=nounFeeling(pickName);
+    return{en:(pickFeel2?pickFeel2+" ":"")+"Good choice. I want that too."}}}}
  /* colors */
  var col=colorIn(t);
  if(col&&/color|색/.test(q)){
   if(/favorite|like|좋아/.test(q))
-   return{en:col===life.color?cap(col)+"! Me too! "+cap(col)+" is my favorite color too."
-    :cap(col)+"! That is a pretty color. My favorite color is "+life.color+"."};
-  return{en:cap(col)+"! Yes, the "+thing+" is "+col+". I see it too."}}
+   return{en:col===life.color?colorFeeling(col)+" Me too, that is my favorite color too."
+    :colorFeeling(col)+" My favorite color is "+life.color+"."};
+  return{en:colorFeeling(col)+" Yes, I see that color on the "+thing+" too."}}
  if(col&&/wonder what color/.test(q))
-  return{en:cap(col)+"! Up close it is "+col+". You have good eyes."};
+  return{en:"You have good eyes. "+colorFeeling(col)+" Up close it really shows."};
  /* size */
  if(/big or small|크|작/.test(q)||/^(it is |it's )?(big|small|커|작아)/.test(t)){
-  if(/\bbig\b|커|크/.test(t))return{en:"Big! Yes, the "+thing+" is big. I feel small next to it!"};
-  if(/\bsmall\b|작/.test(t))return{en:"Small! Yes, it is small and cute, like us."}}
+  if(/\bbig\b|커|크/.test(t))return{en:"Yes, it towers over us. I feel small next to the "+thing+"!"};
+  if(/\bsmall\b|작/.test(t))return{en:"Yes, tiny and cute, like us."}}
  /* animal sounds */
  if(/what sound does a (cat|dog)/.test(q)){
-  if(/meow|야옹/.test(t))return{en:/cat/.test(q)?"Meow, meow! Yes, a cat says meow. You sound like a cute cat!"
-   :"Meow? Hee hee, that is a cat! A dog says woof, woof."};
-  if(/woof|bark|멍멍/.test(t))return{en:/dog/.test(q)?"Woof, woof! Yes, a dog says woof. Good dog!"
-   :"Woof? Hee hee, that is a dog! A cat says meow, meow."}}
+  if(/meow|야옹/.test(t))return{en:/cat/.test(q)?"Yes! Soft and quiet, just like that. You sound like a cute cat."
+   :"Hee hee, that is a cat sound! A dog barks, woof, woof."};
+  if(/woof|bark|멍멍/.test(t))return{en:/dog/.test(q)?"Yes! Happy and waggy, just like that. Good dog!"
+   :"Hee hee, that is a dog sound! A cat meows, soft and quiet."}}
  /* counting */
  if(/count|세어/.test(q)){
   var nums=t.match(/\b(zero|one|two|three|four|five|six|seven|eight|nine|ten|\d+)\b/g);
-  if(nums&&nums.length>=2)return{en:"One, two, three... you count so well! Let's count the "+thing+" together."};
+  if(nums&&nums.length>=2)return{en:"You count so well! Let's count together here."};
   if(yes)return{en:"Okay! One, two, three, four, five! Your turn."}}
  /* favorites and likes, answered with a thing or a color */
  if(/favorite|what (food|animal|fruit|song) do you like|제일 좋아/.test(q)){
@@ -2919,45 +3023,46 @@ function pendingAnswer(text,t){var pq=state.pendingQ;if(!pq)return null;
   if(obj){state.lastTopic=obj;
    var mine=col?life.color:/animal/.test(q)?life.animal:/song/.test(q)||/song/.test(obj)?life.song
     :/fruit/.test(q)?life.fruit:life.food;
-   return{en:obj===mine?cap(obj)+"! Me too! We like the same thing."
-    :cap(obj)+"! I like "+mine+", but I like "+obj+" too."}}}
+   var objFeel=nounFeeling(obj);
+   return{en:obj===mine?(objFeel?objFeel+" ":"")+"Me too! We like the same thing."
+    :(objFeel?objFeel+" ":"That is a good favorite. ")+"I like "+mine+", but yours is good too."}}}
  /* what do you see / hear here */
  if(/what do you see|what (?:sound )?do you hear|뭐가 보여|무슨 소리/.test(q)){
   var hear=/hear|소리/.test(q);
   if(/people|사람/.test(t))return{en:hear?"I hear people too. This place is lively today."
    :"I see people too. Everyone is smiling here."};
   if(noun===thing&&!hear)return{en:"Yes, I see the "+thing+" too. Look, right over there!"};
-  if(noun)return{en:hear?"I hear "+plural(noun)+" too. Listen with me."
-   :"Yes, I see "+plural(noun)+" too. Look, right over there!"};
-  if(t.indexOf(thing)>=0)return{en:"Yes, the "+thing+"! I see it too. It is nice here."}}
+  if(noun)return{en:hear?"I hear them too. Listen with me, shh."
+   :"Yes, I see them too. Look, right over there!"};
+  if(t.indexOf(thing)>=0)return{en:"Yes, I see it too, right here. It is nice here."}}
  /* who do you love */
  if(/who do you love|누구를.*사랑/.test(q)){
-  if(/roa|로아/.test(t))return{en:"Roa! You love your baby sister so much. She loves you too."};
-  if(/mom|엄마/.test(t))return{en:"Mommy! Your mommy loves you so much too."};
-  if(/dad|아빠/.test(t))return{en:"Daddy! He must be so happy to hear that."};
-  if(noun)return{en:cap(noun)+"! That is sweet."}}
+  if(/roa|로아/.test(t))return{en:"You love your baby sister so much. She loves you too."};
+  if(/mom|엄마/.test(t))return{en:"Your mommy loves you so much too."};
+  if(/dad|아빠/.test(t))return{en:"He must be so happy to hear that."};
+  if(noun)return{en:"That is sweet. They must love you a lot too."}}
  /* what do you want to eat / flavor */
  if(/want to eat|먹고 싶|what flavor|무슨 맛/.test(q)){
   var flavor=t.match(/\b(strawberry|chocolate|vanilla|mango|banana|lemon)\b/);
-  if(flavor)return{en:cap(flavor[1])+"! Yummy choice. I want "+(/chocolate|vanilla/.test(flavor[1])?flavor[1]:aNoun(flavor[1]))+" too."};
-  if(noun)return{en:cap(noun)+"! Me too, I want "+noun+". Let's get some together."};
+  if(flavor)return{en:({strawberry:"Sweet and pink.",chocolate:"Rich and melty.",vanilla:"Soft and sweet.",mango:"Sunny and juicy.",banana:"Soft and sweet.",lemon:"Sour and fresh."}[flavor[1]]||"Yummy choice.")+" I want the same flavor."};
+  if(noun){var eatFeel=nounFeeling(noun);return{en:(eatFeel?eatFeel+" ":"")+"Me too, I'm getting hungry just thinking about it. Let's get some together."}};
   if(yes)return{en:"Okay, let's eat together. I want "+life.food+"."}}
  /* yesterday / tomorrow / drawing */
  if(/what did you do yesterday|어제 뭐/.test(q)){
   if(/draw|drew|그림/.test(t))return{en:"You drew a picture yesterday! I want to see it one day."};
   if(/play|놀/.test(t))return{en:"You played yesterday. Playing is the best. Who did you play with?"};
   if(/piano|피아노/.test(t))return{en:"You played piano yesterday. You practice so well."};
-  if(noun)return{en:"Oh, "+noun+" yesterday. That sounds like a fun day."};
+  if(noun){var yFeel=nounFeeling(noun);return{en:(yFeel?yFeel+" ":"")+"That sounds like a fun yesterday. What was the best part?"}};
   if(t.split(/\s+/).length<=5)return{en:"That sounds like a fun yesterday. I played outside yesterday."}}
  if(/what will you do tomorrow|내일 뭐/.test(q)){
   if(/draw|그림/.test(t))return{en:"You will draw tomorrow! Draw a picture of us, okay?"};
   if(/play|놀/.test(t))return{en:"You will play tomorrow. I want to play with you again."};
-  if(noun)return{en:cap(noun)+" tomorrow! That sounds fun."}}
+  if(noun){var tmFeel=nounFeeling(noun);return{en:(tmFeel?tmFeel+" ":"")+"That sounds fun for tomorrow. I hope it is a great day."}}}
  if(/what did you draw|뭘 그렸|무엇을 그렸/.test(q)){
   if(noun)return{en:"You drew "+(noun==="family"?"your family":aNoun(noun))+"! I bet it is so pretty. You draw so fast with your hands."};
   if(t.split(/\s+/).length<=4)return{en:"That sounds like a pretty drawing."}}
  if(/what did you see in seoul|서울에서 뭘/.test(q)){
-  if(noun)return{en:"You saw "+plural(noun)+" in Seoul! I want to go to Seoul with you one day."};
+  if(noun){var seFeel=nounFeeling(noun);return{en:(seFeel?seFeel+" ":"")+"That sounds exciting. I want to walk in Seoul with you one day."}};
   if(t.split(/\s+/).length<=5)return{en:"Seoul sounds fun. I want to walk in Seoul with you one day."}}
  /* rapport questions she already knows the answers to */
  if(/play piano|피아노/.test(q)&&yes)
@@ -2976,7 +3081,7 @@ function pendingAnswer(text,t){var pq=state.pendingQ;if(!pq)return null;
   return{en:"Everything! Okay, let's walk and see everything together."};
  if(/pretty|beautiful|예뻐/.test(t))
   return{en:"Yes, it is so pretty here. I like looking at it with you."};
- if(/yummy|delicious|맛있/.test(t))return{en:"Yummy! I want to eat it again too."};
+ if(/yummy|delicious|맛있/.test(t))return{en:"I want to eat it again too. My tummy is happy."};
  /* yes / no, read against the question that was asked */
  if(yes||no){
   if(/yours too|favorite spot/.test(q))return{en:yes?"This is our favorite spot, then. Yours and mine!"
@@ -3013,25 +3118,40 @@ function pendingAnswer(text,t){var pq=state.pendingQ;if(!pq)return null;
  /* a thing named as the answer */
  if(noun&&/favorite|what|which|who|where|뭐|무슨|누구|어디/.test(q)){
   state.lastTopic=noun;
-  if(/where|어디/.test(q))return{en:cap(noun)+"! Okay, let's walk that way together."};
-  if(/who|누구/.test(q))return{en:cap(noun)+"! You must love "+noun+" a lot."};
-  return{en:pickUnused("shortnoun",["Oh, "+plural(noun)+"! I like "+plural(noun)+" too.",
-   cap(plural(noun))+"! That is a good one.",
-   cap(noun)+"! I was just thinking about that too."])}}
+  if(/where|어디/.test(q))return{en:"Okay, let's walk that way together. Show me."};
+  if(/who|누구/.test(q))return{en:"You must love them a lot. That is sweet."};
+  var snFeel=nounFeeling(noun);
+  return{en:pickUnused("shortnoun",[(snFeel?snFeel+" ":"")+"I like that too.",
+   "That is a good one. "+(snFeel||"I can tell you like it."),
+   "I was just thinking about that too."+(snFeel?" "+snFeel:"")])}}
  /* a describing word as the answer: "Pretty!" "Yummy!" "Good!" */
  if(/pretty|beautiful|예뻐/.test(t))return{en:"Yes, it is so pretty here. I like looking at it with you."};
- if(/yummy|delicious|맛있/.test(t))return{en:"Yummy! I want to eat it again too."};
+ if(/yummy|delicious|맛있/.test(t))return{en:"I want to eat it again too. My tummy is happy."};
  if(/^(good|great|fun|좋아|재밌)/.test(t))return{en:"Good! I'm having fun with you too."};
  if(/cheese/.test(t))return{en:"Cheese! What a cute photo of us!"};
  if(/me too|same|나도/.test(t))return{en:"Me too! We are the same. Hee hee."};
  if(/maybe|글쎄/.test(t))return{en:"Maybe is okay. No hurry."};
- /* any other short answer: stay with her words, in this place */
+ /* any other short answer: react to what she meant, in this place —
+    never repeat her own words back at her */
  if(t.split(/\s+/).length<=4){
-  var clean=text.replace(/[.!?]+$/,"").trim();
-  if(clean)return{en:pickUnused("short",[cap(clean)+"! Okay. Let's look at the "+thing+" together.",
-   cap(clean)+". I like that.",
-   cap(clean)+"! Me too, I think. Let's keep walking.",
-   cap(clean)+"! Good. What do you see over there?"])}}
+  if(/like|love|favorite|좋아/.test(q))
+   return{en:"That sounds like something you really enjoy. I like hearing that from you."};
+  if(/see|hear|look|보여|소리/.test(q))
+   return{en:"Good eyes. I like looking around here with you."};
+  if(/eat|hungry|flavor|먹/.test(q))
+   return{en:"That makes me a little hungry too. Let's eat together soon."};
+  if(/draw|paint|그림/.test(q))
+   return{en:"I can picture it. Your hands make things so fast."};
+  if(/play|game|놀/.test(q))
+   return{en:"That sounds fun to play. Show me how one day."};
+  if(/where|go|walk|어디|가/.test(q))
+   return{en:"Okay, I'm with you. Let's walk that way together."};
+  if(/who|누구/.test(q))
+   return{en:"That is sweet. You must love them a lot."};
+  return{en:pickUnused("short",["Got it. I like hearing that from you.",
+   "That makes sense to me. Let's keep walking together.",
+   "Okay, I'm with you. What do you see over there?",
+   "I can tell that matters to you. Tell me a little more."])}}
  return null}
 
 /* statements: react to what she said, share a little, ask back sometimes */
@@ -3047,39 +3167,40 @@ function topicReply(text,t){var c=state.country,s=stopData(),thing=s[2],life=fri
  for(var r=0;r<recasts.length;r++)if(recasts[r][0].test(t))return{en:recasts[r][1]};
  /* reasons, opinions, things she has, today, comparisons */
  if(/^because|왜냐면/.test(t)){
-  if(/cute|귀여/.test(t))return{en:"Because it is cute! Yes, cute things make us smile."};
-  if(/yummy|sweet|delicious|맛있|달콤/.test(t))return{en:"Because it is yummy and sweet! I understand. Yummy is important."};
-  if(/pretty|예쁘/.test(t))return{en:"Because it is pretty. Yes! Pretty things are the best."};
-  if(/fun|재밌/.test(t))return{en:"Because it is fun! Fun is a very good reason."};
+  if(/cute|귀여/.test(t))return{en:"That makes us smile, doesn't it? I understand."};
+  if(/yummy|sweet|delicious|맛있|달콤/.test(t))return{en:"I understand. A sweet taste makes everyone happy."};
+  if(/pretty|예쁘/.test(t))return{en:"I agree, pretty things catch our eyes."};
+  if(/fun|재밌/.test(t))return{en:"I agree, fun is a very good reason."};
   return{en:"Oh, that is why! Now I understand."}}
  if(/i think|내 생각/.test(t)){
-  if(noun)return{en:"You think so? I think "+plural(noun)+" are good too. We think the same!"};
+  if(noun){var thFeel=nounFeeling(noun);return{en:(thFeel?thFeel+" ":"")+"I think so too. We think the same!"}};
   return{en:"I think so too. You have good ideas."}}
  var haveM=t.match(/i have (?:a |an |the )?([a-z][a-z\- ]*?)(?:[.!?]|$| at home| too)/);
  if(haveM&&!/baby sister|little sister|sister|brother/.test(t)){
   var haveObj=findNoun(t)||haveM[1].trim();
   state.lastTopic=haveObj;
-  return{en:pickUnused("have",["You have "+aNoun(haveObj)+"! What color is it?",
-   "Oh, you have "+aNoun(haveObj)+" at home. I want to see it one day.",
-   "You have "+aNoun(haveObj)+"! Do you play with it every day?"])}}
+  var haveFeel=nounFeeling(haveObj);
+  return{en:pickUnused("have",[(haveFeel?haveFeel+" ":"")+"You have one at home? What color is it?",
+   "I want to see yours one day. It must be special to you.",
+   "Do you play with it every day? It sounds fun."])}}
  if(/today|오늘/.test(t)&&!/how are you/.test(t)){
   if(/school|학교/.test(t))return{en:"You went to school today! What did you do at school?"};
-  if(noun)return{en:"Oh, "+noun+" today! Tell me about it. Was it fun?"};
+  if(noun){var tdFeel=nounFeeling(noun);return{en:(tdFeel?tdFeel+" ":"")+"That sounds like a full today. Was it fun?"}};
   return{en:"Today sounds like a good day. I'm happy we are traveling together today."}}
  if(/bigger|smaller|taller|prettier|더 커|더 작|더 예쁘/.test(t)){
   if(/bigger|taller|더 커/.test(t))return{en:"Yes, it is bigger! I feel small next to it."};
   if(/smaller|더 작/.test(t))return{en:"Yes, smaller and cuter, like us!"};
   return{en:"Yes, prettier! I like looking at it with you."}}
  if(/look at|봐봐|저기 봐/.test(t)){
-  if(noun)return{en:"Oh! I see "+plural(noun)+"! Good eyes, you found it first."};
-  return{en:"Oh, I see it! Wow, look at that!"}}
+  if(noun){var lkFeel=nounFeeling(noun);return{en:"I see it too! "+(lkFeel?lkFeel+" ":"")+"Good eyes, you found it first."}};
+  return{en:"I see it too! Good eyes, you found it first."}}
  if(/listen|들어봐|소리 들어/.test(t))
   return{en:"Shh... I hear it too. "+ambSoundName()};
  if(/with (mom|mommy|dad|daddy|roa)|엄마랑|아빠랑|로아랑/.test(t)){
   if(/roa|로아/.test(t))return{en:"With Roa! She must smile a lot with you. You are a good big sister."};
   return{en:"With your family! Family time is the best. Tell them about our trip later."}}
  if(/at home|집에|집에서/.test(t)){
-  if(noun)return{en:"At home! I want to visit your home one day and see "+plural(noun)+"."};
+  if(noun)return{en:"Your home sounds cozy. I want to visit one day and see it."};
   return{en:"Your home sounds cozy. I want to visit one day."}}
  /* who she is: age, name, home, family — answer the fact she just told me */
  var herAge=ageIn(t);if(herAge!==null)return ageReply(herAge);
@@ -3087,7 +3208,7 @@ function topicReply(text,t){var c=state.country,s=stopData(),thing=s[2],life=fri
  if(/roa|로아/.test(t)&&/\b(one|1)\b|한 ?살/.test(t))
   return{en:"Roa is one year old. She is a cute baby, and you are her big sister."};
  if(/my name is|i (?:am|'m) rohee|내 이름/.test(t))
-  return{en:"Rohee! I love your name. I'm "+state.friend+", your travel friend."};
+  return{en:"I love your name. I'm "+state.friend+", your travel friend."};
  if(/i live in|i am from|i'm from|살아/.test(t)){
   if(/busan|부산/.test(t))return{en:"You live in Busan, in Korea. I want to visit Busan with you one day."};
   if(/korea|한국/.test(t))return{en:"You live in Korea. I live in "+c.en+". We are far, but we are friends."};
@@ -3107,8 +3228,9 @@ function topicReply(text,t){var c=state.country,s=stopData(),thing=s[2],life=fri
  /* her favorite, stated by her */
  var favM=t.match(/my favorite (color|food|animal|song|fruit) is (?:the |a |an )?([a-z][a-z\- ]*?)(?:[.!?]|$)/);
  if(favM){var fobj=favM[2].trim(),fmine=/color/.test(favM[1])?life.color:/animal/.test(favM[1])?life.animal:/song/.test(favM[1])?life.song:/fruit/.test(favM[1])?life.fruit:life.food;
-  return{en:fobj===fmine?cap(fobj)+"! Me too! We like the same thing."
-   :cap(fobj)+" is your favorite! My favorite is "+fmine+"."}} 
+  var fFeel=nounFeeling(fobj);
+  return{en:fobj===fmine?(fFeel?fFeel+" ":"")+"Me too! We like the same thing."
+   :(fFeel?fFeel+" ":"That is a good favorite. ")+"My favorite is "+fmine+"."}} 
  /* how she feels, in her words */
  if(/i (?:am|'m) (happy|great|good|fine|tired|sleepy|sad|scared|sick|hurt|hungry|hot|cold)|행복해|피곤해|졸려|슬퍼|무서워|아파|배고파/.test(t)){
   var feel=feelingReply(t);if(feel)return feel}
@@ -3124,86 +3246,100 @@ function topicReply(text,t){var c=state.country,s=stopData(),thing=s[2],life=fri
  if(/(?:it is|it's) small|작아/.test(t))
   return{en:"Yes, it is small and cute, like us."};
  if(/yummy|delicious|맛있어/.test(t))
-  return{en:"Yummy! I want to eat it again too."};
+  return{en:"I want to eat it again too. My tummy is happy."};
  var saidColor=colorIn(t);
  if(saidColor&&(/\bis\b|i see/.test(t)||/^[a-z]+[.! ]*$/.test(t))&&!/like|love|favorite/.test(t))
-  return{en:cap(saidColor)+"! Yes, I see "+saidColor+" here too. It is pretty."};
+  return{en:colorFeeling(saidColor)+" I see that color here too."};
  if(/(?:it is|it's) (hot|cold)|덥다|춥다/.test(t))
   return{en:/hot|덥/.test(t)?"It is hot today. Let's find some shade together."
    :"It is cold today. Stay close to me."};
  if(/^(wow|look|봐|우와)/.test(t))
-  return{en:"Wow! Look at the "+thing+" with me. It is amazing here."};
+  return{en:"I see it too. It is amazing here, right?"};
  /* what she can do */
  var canM=t.match(/i can (swim|jump|run|sing|dance|draw|play piano|read|cook|ride)/);
- if(canM)return{en:"You can "+canM[1]+"! Show me one day, okay? I want to see."};
+ if(canM)return{en:({swim:"Splash, splash! Show me one day, okay?",
+   jump:"Boing, boing! Jump with me here.",run:"Fast feet! Race you to that spot, slowly.",
+   sing:"La la la! Sing a little for me one day.",dance:"Spin and twirl! Dance with me here.",
+   draw:"Your fast hands make pretty pictures. Show me one day.",
+   "play piano":"Pretty sounds from black and white keys. Play for me one day, okay?",
+   read:"Stories in your head, page by page. Read to me one day.",
+   cook:"Yummy smells from the kitchen. What do you make?",
+   ride:"Wind in your hair, zoom! Hold on tight."}[canM[1]]||"Show me one day, okay? I want to see.")};
  if(/i can'?t|못해/.test(t))return{en:"That's okay. We can try together, slowly."};
  /* what she did: played, ate, drew, saw... */
  if(/i (played|play yesterday)|놀았/.test(t))
   return{en:"You played! Playing is the best. Who did you play with?"};
- if(/i ate|먹었/.test(t))
-  return{en:noun?"You ate "+noun+"! Was it yummy? I want some too."
-   :"You ate! Was it yummy?"};
+ if(/i ate|먹었/.test(t)){var ateFeel=noun?nounFeeling(noun):"";
+  return{en:(ateFeel?ateFeel+" ":"")+"Was it yummy? I want some too."}};
  if(/i drew|i draw|그렸/.test(t))
   return{en:noun?"You drew "+(noun==="family"?"your family":aNoun(noun))+"! I bet it is so pretty. You draw so fast with your hands."
    :"You drew a picture! I want to see it one day."};
- if(/i saw|봤어|보았/.test(t))
-  return{en:noun?"You saw "+plural(noun)+"! I want to see "+plural(noun)+" too."
-   :"You saw it! I wish I was there with you."};
+ if(/i saw|봤어|보았/.test(t)){var sawFeel=noun?nounFeeling(noun):"";
+  return{en:(sawFeel?sawFeel+" ":"")+"I wish I had been there to see it with you."}};
  if(/i went|갔었|다녀왔/.test(t)){
-  if(/seoul|서울/.test(t))return{en:"You went to Seoul! What did you see in Seoul?"};
-  if(noun)return{en:"You went to the "+noun+"! Was it fun?"};
-  return{en:"You went there! Was it fun?"}}
+  if(/seoul|서울/.test(t))return{en:"Busy streets and tall buildings. What did you see there?"};
+  if(noun){var goFeel=nounFeeling(noun);return{en:(goFeel?goFeel+" ":"")+"Was it fun there?"}};
+  return{en:"Was it fun there? Tell me the best part."}}
  if(/i (sang|danced|swam|ran|jumped|made|bought|slept|read)/.test(t)){
   var verb=t.match(/i (sang|danced|swam|ran|jumped|made|bought|slept|read)/)[1];
-  var verbEn={sang:"sang a song",danced:"danced",swam:"swam",ran:"ran",jumped:"jumped",made:"made something",bought:"bought something",slept:"slept well",read:"read a book"}[verb];
-  return{en:"You "+verbEn+"! That sounds fun."}}
+  var verbFeel={sang:"That must have sounded happy. Sing a little for me one day.",
+   danced:"I bet you looked so happy moving to the music.",
+   swam:"Splash, splash! The water must have felt cool.",
+   ran:"Fast feet! Your heart must have gone boom, boom.",
+   jumped:"Boing, boing! I bet you jumped high.",
+   made:"Your hands make things so fast. I want to see it.",
+   bought:"Something new is exciting. Show me one day.",
+   slept:"Good sleep makes a happy morning.",
+   read:"Stories in your head, page by page. Was it a good story?"}[verb];
+  return{en:verbFeel}}
  /* likes and dislikes, with the thing she actually named */
  if(/i don'?t like|싫어/.test(t)){
   var dobj=likeObject(t.replace(/don'?t like/,"like"))||(noun?plural(noun):"");
-  return{en:dobj?"Oh, you don't like "+dobj+"? Okay. I still like you."
-   :"Oh, you don't like it? Okay, that's fine."}}
+  return{en:"Okay, that's fine. I still like you. What do you like instead?"}}
  if(/i (?:really )?(like|love)|좋아해/.test(t)&&!/do you/.test(t)){
   var obj=likeObject(t);
   if(obj){state.lastTopic=obj;
-   var same=nameSeed((state.friend||"")+obj)%3!==2;
-   return{en:same?pickUnused("like",["Me too! I love "+obj+". We are the same!",
-      "Oh, I like "+obj+" too."+follow("Why do you like it?"),
-      cap(obj)+"! I like it too. It makes me happy."])
-    :"I like "+life.animal+" more, but "+obj+" is good too. We can like different things."}}}
+   var same=obj===life.animal||obj===life.food||obj===life.color||obj===life.fruit||nameSeed((state.friend||"")+obj)%3!==2;
+   var likeFeel=nounFeeling(obj);
+   return{en:same?pickUnused("like",[(likeFeel?likeFeel+" ":"")+"Me too! We are the same!",
+      "I like that too."+follow("Why do you like it?"),
+      (likeFeel?likeFeel+" ":"")+"It makes me happy too."])
+    :"I like "+life.animal+" more, but yours is good too. We can like different things."}}}
  if(/i want|먹고 싶|가고 싶|갖고 싶/.test(t)){
   if(noun){state.lastTopic=noun;
-   return{en:"Me too, I want "+noun+". Let's get some together."}}
+   var wantFeel=nounFeeling(noun);
+   return{en:(wantFeel?wantFeel+" ":"")+"Me too. Let's get some together."}}
   var wantVerb=t.match(/i want to (eat|play|go|swim|jump|dance|sing|draw|sleep|rest)/);
   if(wantVerb)return{en:"Okay, let's "+wantVerb[1]+" together."};
   return{en:"Me too. Let's do it together."}}
  if(/hot ?pack|핫팩/.test(t)){state.lastTopic="hot pack";
-  return{en:pickUnused("hotpack",["Your animal hot pack! Is it warm and cute today?",
-   "I remember your hot pack. You love it the most, right?"])}} 
+  return{en:pickUnused("hotpack",["Warm and soft in your hands. Is yours cozy today?",
+   "You love yours the most, right? Keep it close."])}} 
  if(/\broa\b|로아/.test(t)){state.lastTopic="Roa";
-  return{en:pickUnused("roa",["Roa! Is she smiling a lot today?",
-   "Your baby sister Roa is so cute. You are a good big sister."])}} 
+  return{en:pickUnused("roa",["Is she smiling a lot today? Tiny hands, cute baby smile.",
+   "Your baby sister is so cute. You are a good big sister."])}} 
  if(/piano|피아노/.test(t)){state.lastTopic="piano";
   return{en:pickUnused("piano",["You play piano so well. What song do you play at home?",
    "I want to hear your piano one day. Play a happy song for me, okay?"])}} 
  if(/draw|drawing|picture|art|그림|미술/.test(t)){state.lastTopic="drawing";
   return{en:pickUnused("art",["You draw with your hands so fast. What did you draw last time?",
    "Your drawing won a big prize. I want to see it one day."])}} 
- if(/seoul|서울/.test(t))return{en:"Seoul! You went there before. What did you see in Seoul?"};
+ if(/seoul|서울/.test(t))return{en:"You went there before, busy streets and tall buildings. What did you see there?"};
  if(/zeus|athena|poseidon|제우스|아테나|포세이돈/.test(t)){
   var god=/zeus|제우스/.test(t)?"zeus":/athena|아테나/.test(t)?"athena":"poseidon";
-  return{en:DEFS[god]+follow("Who is your favorite god?")}}
+  return{en:"I love that story. "+DEFS[god]+follow("Who is your favorite god?")}}
  if(/\bdog|강아지/.test(t)){state.lastTopic="dog";
-  return{en:pickUnused("dog",["A dog! I love dogs. Is it big or small?",
-   "Woof woof! Dogs are so friendly. Do you have a dog at home?"])}} 
+  return{en:pickUnused("dog",["A waggy tail and a happy face. Is the one you mean big or small?",
+   "So friendly, with happy barks. Do you want one at home?"])}} 
  if(/\bcat|고양이/.test(t)){state.lastTopic="cat";
-  return{en:pickUnused("cat",["A cat! Meow, meow. Cats are soft and cute.",
-   "I love cats too. Do you want a cat at home?"])}} 
+  return{en:pickUnused("cat",["Soft fur and tiny paws. So cute, right?",
+   "I love them too, quiet and cuddly. Do you want one at home?"])}} 
  if(/ice ?cream|아이스크림/.test(t))
-  return{en:pickUnused("ice",["Ice cream! Yummy. What flavor do you want?",
-   "I want ice cream too. Strawberry for me!"])};
+  return{en:pickUnused("ice",["Cold, sweet, and melting fast. What flavor do you want?",
+   "Now I want some too. Strawberry for me!"])};
  if(/mommy|mom|엄마/.test(t))return{en:"Your mommy loves you so much. Let's tell her about our trip later."};
- if(/school|학교/.test(t))return{en:"School! What did you do at school today?"};
- if(/rain|비 와|비가/.test(t))return{en:"Rain goes drip, drip. I like jumping in puddles. Do you?"};
+ if(/school|학교/.test(t))return{en:"Friends, teachers, and lots to learn. What did you do there today?"};
+ if(/rain|비 와|비가/.test(t))return{en:"Drip, drip, and puddles to jump in. I like that. Do you?"};
  if(/yesterday|어제/.test(t))return{en:pickUnused("yest",
   ["Yesterday sounds fun. I played outside yesterday.",
    "Oh, yesterday. I thought about traveling with you yesterday."])};
@@ -3211,16 +3347,16 @@ function topicReply(text,t){var c=state.country,s=stopData(),thing=s[2],life=fri
  if(t.indexOf(thing)>=0){state.lastTopic=thing;
   var pd2=placeDetail(c,state.stop);
   return{en:pickUnused("thing-"+c.id+state.stop,[
-   "Yes, the "+thing+"! "+pd2.look,
-   "The "+thing+"! "+pd2.story+" "+choiceQ(pd2),
-   "Oh, the "+thing+". "+pd2.sense+" "+pd2.senseQ,
-   "Let's go a little closer to the "+thing+". "+pd2.find])}} 
+   "Yes, look with me. "+pd2.look,
+   pd2.story+" "+choiceQ(pd2),
+   pd2.sense+" "+pd2.senseQ,
+   "Let's go a little closer together. "+pd2.find])}} 
  if(/hello|hi\b|안녕/.test(t))return{en:pickUnused("hi",
   ["Hi! I'm happy you're here.","Hello! Come walk with me."])};
  if(/thank|고마워/.test(t))return{en:"You're welcome. That's what friends do."};
  if(/bye|잘 ?가|안녕히/.test(t))return{en:"Bye for now. Let's travel again soon, okay?"};
- if(/meow|야옹/.test(t))return{en:"Meow, meow! You sound like a cute cat."};
- if(/woof|멍멍/.test(t))return{en:"Woof, woof! You sound like a happy dog."};
+ if(/meow|야옹/.test(t))return{en:"Soft and quiet, just like that. You sound like a cute cat."};
+ if(/woof|멍멍/.test(t))return{en:"Happy and waggy, just like that. You sound like a happy dog."};
  if(/la la|랄라/.test(t))return{en:"La la la! Sing with me."};
  if(/cheese/.test(t))return{en:"Cheese! What a cute photo of us!"};
  if(/^(yes|yeah|ok|okay|응|네|좋아|그래)[.! ]*$/.test(t))
@@ -3231,24 +3367,35 @@ function topicReply(text,t){var c=state.country,s=stopData(),thing=s[2],life=fri
  if(noun){state.lastTopic=noun;
   var isAnimal2=/dog|cat|bunny|rabbit|bear|panda|koala|monkey|horse|pig|chicken|duck|bird|fish|elephant|lion|tiger|giraffe|penguin|whale|shark|turtle|frog|butterfly/.test(noun);
   var isFood=/ice cream|apple|banana|mango|pizza|cake|bread|milk|burger|sushi|curry|pho|chocolate|candy|cookie|strawberry|grape|orange|lemon|watermelon|peach|pear|cheese|egg|rice|noodles|croissant|acai|dim sum|halo-halo|nasi goreng|souvlaki|fries|juice|water/.test(noun);
-  if(isAnimal2)return{en:pickUnused("noun-animal",[cap(plural(noun))+"! I love "+plural(noun)+". Are they soft?",
-   "Oh, "+plural(noun)+"! What sound do they make?",
-   cap(noun)+"! Cute! Do you want "+aNoun(noun)+" at home?"])};
-  if(isFood)return{en:pickUnused("noun-food",[cap(noun)+"! Yummy! Do you want some now?",
-   "Oh, "+noun+". Is it sweet or salty?",
-   cap(noun)+"! I want to eat it with you."])};
-  return{en:pickUnused("noun",[cap(plural(noun))+"! I like "+plural(noun)+" too.",
-   cap(noun)+"! I was just thinking about that too.",
-   "Oh, "+noun+". I like hearing about it from you."])}} 
- /* anything else: stay with her words — echo the word she used, share this
-    place with her, and only sometimes open a new topic with a question */
+  var nFeel=nounFeeling(noun);
+  if(isAnimal2)return{en:pickUnused("noun-animal",[(nFeel?nFeel+" ":"")+"I love them. Are they soft?",
+   (nFeel?nFeel+" ":"")+"What sound do they make?",
+   "So cute. Do you want one at home?"])};
+  if(isFood)return{en:pickUnused("noun-food",[(nFeel?nFeel+" ":"")+"Do you want some now?",
+   "Is it sweet or salty?"+(nFeel?" "+nFeel:""),
+   (nFeel?nFeel+" ":"")+"I want to eat it with you."])};
+  return{en:pickUnused("noun",[(nFeel?nFeel+" ":"")+"I like that too.",
+   "I was just thinking about that too."+(nFeel?" "+nFeel:""),
+   "I like hearing about it from you. "+(nFeel||"What is it like?")])}} 
+ /* anything else: react to the shape of what she said — a thing she is
+    doing, something that already happened, something she enjoys —
+    without ever repeating her last word back at her */
  var words=t.replace(/[^a-z ]/g," ").split(/\s+/).filter(function(w){
   return w.length>=4&&!/^(this|that|with|have|like|love|want|really|very|just|then|when|what|where|there|here|today|yesterday|tomorrow|because|about|would|could|should|going|gonna)$/.test(w)});
- if(words.length){var echo=words.sort(function(a,b){return b.length-a.length})[0];
-  state.lastTopic=echo;
-  return{en:pickUnused("echo",[cap(echo)+"! Tell me about it. Is it fun?",
-   cap(echo)+"! I have not tried that. What is it like?",
-   "Oh, "+echo+". Do you like it a lot?"])}}
+ if(words.length){
+  if(words.some(function(w){return /ing$/.test(w)}))
+   return{en:pickUnused("doing",["That sounds fun to do. Show me how one day.",
+    "I want to try that with you. Is it easy or hard?"])};
+  if(words.some(function(w){return /ed$/.test(w)}))
+   return{en:pickUnused("did",["That sounds like a good memory. What happened next?",
+    "I wish I had been there with you. Was it fun?"])};
+  if(/fun|happy|love|best|favorite|good|재밌|행복|좋아/.test(t))
+   return{en:"You sound happy about that. I like hearing you happy."};
+  if(/sad|scared|hurt|sick|bad|슬|무서|아파/.test(t))
+   return{en:"Oh no. Come here, I'm right next to you. Tell me slowly."};
+  return{en:pickUnused("more",["That sounds important to you. What happened?",
+   "I want to hear more about that. What was the best part?",
+   "Tell me a little more. I am listening."])}}
  if(state.talkCount%3===0){var q=nextQuestion();
   return{en:"I like listening to you. "+q[0],note:[q[0],q[1]]}}
  return{en:pickUnused("gen",["I hear you. I like walking and talking with you here.",
@@ -3475,9 +3622,9 @@ function roheeSays(text){text=(text||"").trim();if(!text||traveling)return;
   var topic=state.lastTopic;
   if(topic&&lowText.indexOf(topic.split(" ")[0])<0)topic="";
   followUp=" "+(topic&&Math.random()<0.35?pickUnused("followup-topic",[
-    "What do you like about "+topic+"?",
-    "Is "+topic+" fun?",
-    "Do you see "+topic+" here too?"])
+    "What do you like about it?",
+    "Is it fun?",
+    "Do you see it here too?"])
    :placeFollowUp())}
  var said=friendSay(praise+reply.en+followUp,reply.ko||"");
  if(reply.note)addNote(reply.note[0],reply.note[1]);
