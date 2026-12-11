@@ -975,7 +975,7 @@ var state={country:null,friend:null,friendImg:"",friendGender:"girl",level:4,loc
  countryMemory:{},todayStory:"",rapportOrder:[],suggestToken:0,
  placeVisits:{},prevPlace:"",arrivalHow:"walk",
  countryVisit:{},lastFriendIdx:{},featuredIdx:0,friendIdx:0,
- cardPhotos:null,friendTapCount:0,lastFriendTap:0};
+ cardPhotos:null,friendTapCount:0,lastFriendTap:0,afterArrival:null,lastAction:null};
 COUNTRIES.forEach(function(c){if(c.visited)state.done[c.id]=true});
 function esc(s){return String(s).replace(/[&<>"']/g,function(m){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]})}
 function show(id){
@@ -1493,7 +1493,8 @@ function startTrip(){state.stop=0;state.visitedStops={};if(!state.startedAt)stat
  state.pendingQ=null;state.lastTopic="";state.praiseBag=[];
  state.sincePraise=0;state.quietStreak=0;state.goodStreak=0;state.askedName=0;
  state.notes=[];state.noteRepeat={};state.likes=[];
- pendingPlace=null;pendingRide=null;pendingFinish=false;pendingMeet=false;
+ pendingPlace=null;pendingRide=null;pendingFinish=false;pendingMeet=false;pendingOffer=null;
+ state.afterArrival=null;state.lastAction=null;
  state.prevPlace="";
  state.transitions=0;state.suggestSkip=0;state.suggestToken++;
  state.route=[0].concat(shuffleArr([1,2,3,4])); /* transport first, then a new order */
@@ -1565,6 +1566,17 @@ function friendSay(en,ko,who){en=shortTurn(en);
  state.pendingQ=qs?{q:qs[qs.length-1].trim(),topic:state.lastTopic}:null;
  /* voice only on the travel screen: the words are never shown as text */
  logLine(state.who,en);speak(en,state.lastVoice);
+ /* every offer in this turn is remembered: if Rohee says yes to it —
+    ride, walk, play, photo, hello, eat, stamp, anything — the next
+    thing that happens in the scene IS that action, in every country */
+ if(typeof registerOffer==="function")registerOffer(en,who);
+ if(pendingOffer&&pendingOffer.type==="act"&&!traveling&&
+    $("#scr-travel").classList.contains("on")){
+  var demoKind=pendingOffer.kind;
+  setTimeout(function(){if(!traveling&&!walking&&
+   $("#scr-travel").classList.contains("on")&&
+   pendingOffer&&pendingOffer.type==="act")
+   friendAct(demoKind,3000)},1100)}
  var fs=$("#friendStage");
  if(!fs.classList.contains("walking")){var jump=/jump|hooray|yay/i.test(en);
   fs.classList.remove("jump","nod");void fs.offsetWidth;fs.classList.add(jump?"jump":"nod")}
@@ -1572,7 +1584,7 @@ function friendSay(en,ko,who){en=shortTurn(en);
 function cap(w){w=String(w).trim();return w.charAt(0).toUpperCase()+w.slice(1)}
 /* friend walks: bobbing steps while the stage slides; background pans the other way */
 var walking=false,walkToken=0,traveling=false,stepTimer=null;
-var pendingRide=null,pendingFinish=false,rideToken=0;
+var pendingRide=null,pendingFinish=false,rideToken=0,pendingOffer=null;
 function walkTo(left,dur,cb,depth){var fs=$("#friendStage"),body=$("#friendBody"),token=++walkToken;walking=true;
  if(depth)state.depth=depth;
  fs.style.transition="left "+dur+"ms ease-in-out, transform "+dur+"ms ease-in-out";
@@ -1767,6 +1779,18 @@ function enterStop(first,deferIntro,how){var c=state.country,s=stopData();state.
  var sayIntro=function(){friendSay(intro,ko)};
  if(deferIntro)state.pendingIntro=sayIntro;else sayIntro();
  var pd=placeDetail(c,state.stop);
+ /* she asked to swim / eat / buy / play THERE: arriving is not the end,
+    the friend does that thing with her as soon as they get there */
+ if(state.afterArrival&&state.afterArrival.dest===state.stop&&!first){
+  var after=state.afterArrival;state.afterArrival=null;
+  setTimeout(function(){
+   if(traveling||state.stop!==after.dest)return;
+   if(!$("#scr-travel").classList.contains("on"))return;
+   if(after.kind==="photo")photoPose();
+   else{if(after.walk)walkTo(after.walk,1100,null,1.03);
+    friendAct(after.kind||"bounce",3800)}
+   friendSay(after.line,after.ko||"");
+   state.talksAtStop++;maybeSuggest(5200)},4400)}
  addNote(pickFresh("note-"+c.id+"-"+state.stop,[
    "This is a "+thing+".","Look! "+pd.look,pd.find.replace(/\?$/,".")]),
   "이건 "+s[3]+"이야.");
@@ -1780,7 +1804,7 @@ function travelToPlace(idx,mode){
  /* ride, walk, ride, walk — like a real trip, not the same move every time.
     The first move of the day is always the country's transport. */
  if(!mode)mode=state.transitions%2===0?"ride":"walk";
- state.transitions++;pendingRide=null;pendingPlace=null;pendingMeet=false;state.suggestToken++;
+ state.transitions++;pendingRide=null;pendingPlace=null;pendingMeet=false;pendingOffer=null;state.suggestToken++;
  if(mode==="ride"){rideToPlace(idx);return}
  traveling=true;
  $("#talkBar").classList.remove("open");
@@ -1833,8 +1857,9 @@ function hotspot(i){if(traveling)return;pendingMeet=false;var s=stopData(),thing
   roheeLink(c,s,d),
   "This is my favorite spot at "+s[1]+". Is it yours too?",
   d.story+" "+choiceQ(d)]);
- friendSay(pickFresh("hot-"+c.id+"-"+state.stop+"-"+i+"-"+Math.min(tap,3),pool),
-  "봐! 이건 "+s[3]+"이야.");
+ var hotLine=pickFresh("hot-"+c.id+"-"+state.stop+"-"+i+"-"+Math.min(tap,3),pool);
+ if(/^Photo time/.test(hotLine))photoPose();
+ friendSay(hotLine,"봐! 이건 "+s[3]+"이야.");
  addNote(pickFresh("hotnote-"+c.id+"-"+state.stop,[d.look,d.find.replace(/\?$/,"."),"Look! This is a "+thing+"."]),
   "봐! 이건 "+s[3]+"이야.");
  state.talksAtStop++;maybeSuggest(3400)}
@@ -2250,7 +2275,8 @@ function hideVehicleDriveOff(){
  stage.classList.remove("here","idling");stage.classList.add("leave","moving");
  setTimeout(function(){stage.classList.remove("show","leave","moving")},1350)}
 function cleanupRide(){
- rideToken++;traveling=false;pendingRide=null;pendingFinish=false;
+ rideToken++;traveling=false;pendingRide=null;pendingFinish=false;pendingOffer=null;
+ if(typeof state!=="undefined")state.afterArrival=null;
  var box=$("#travelBox");box.classList.remove("traveling","riding","vehicle-here");
  state.depth=1;
  var stage=$("#vehicleStage");
@@ -2449,11 +2475,11 @@ function rideToPlace(idx){
 /* after talking a while at one place, the friend naturally suggests
    moving on — riding or walking, like a real trip with a real friend */
 function maybeSuggest(delay){
- if(traveling||pendingRide||pendingPlace||pendingFinish)return;
+ if(traveling||pendingRide||pendingPlace||pendingFinish||pendingOffer)return;
  if(state.talksAtStop<state.suggestAfter)return;
  var token=++state.suggestToken,stopAt=state.stop;
  setTimeout(function(){
-  if(token!==state.suggestToken||traveling||pendingRide||pendingPlace||pendingFinish)return;
+  if(token!==state.suggestToken||traveling||pendingRide||pendingPlace||pendingFinish||pendingOffer)return;
   if(state.stop!==stopAt||micOn)return;
   if(!$("#scr-travel").classList.contains("on"))return;
   suggestNext()},delay||3000)}
@@ -3647,15 +3673,17 @@ function nextPraise(){if(!state.praiseBag.length){
  var p=state.praiseBag.pop();state.lastPraise=p;return p}
 var pendingPlace=null;
 /* ---------- she says it, the friend DOES it ----------
-   "페리 타자" changes the scene to riding the ferry. "타지마할 가자"
-   walks/rides there. "춤추자" dances, "사진 찍자" poses with a flash,
-   "인사하자" walks over to the local person, "파이 먹자" goes to the
-   pie shop. Every offer the friend makes (ride? walk? play? hello?
-   photo?) is kept as a pending action, and a yes — in English or
-   Korean, however a 7-year-old says it — carries it out in the scene,
-   in all 13 countries. */
-var YES_RE=/(^|[\s,!.])(yes|yeah|yep|ok|okay|sure|응|네|넵|좋아|그래|맞아|오케이|가자|타자|하자|놀자|먹자|보자|let'?s go|go go)([\s,!.]|$)|좋아!|응!|네!/;
-var NO_RE=/(^|[\s,!.])(no|nope|아니|싫어|안 ?돼|안 ?탈래?|안 ?갈래?|later|not now)([\s,!.]|$)|don'?t want|타기 싫|가기 싫|하기 싫/;
+   Not just "타자": EVERYTHING she suggests, in EVERY country, becomes
+   the next thing that happens in the scene. "페리 타자" boards the
+   ferry. "타지마할 가자" travels there. "춤추자·사진 찍자·인사하자·
+   먹자·사자·수영하자·안아줘·배고파·일본 가자" all move the friend,
+   change the place, or act it out with her whole body. And every
+   offer the FRIEND makes — ride? walk? play? photo? hello? eat?
+   stamp? count? water? — is remembered as a pending action, so a
+   plain "응 / yes" carries it out instead of getting a talking-only
+   answer. A "아니, 걸어가자" does the alternative she named. */
+var YES_RE=/(^|[\s,!.])(yes|yeah|yep|ok|okay|sure|응|웅|엉|네|넵|좋아|좋지|그래|맞아|오케이|당연하지|콜|가자|타자|하자|놀자|먹자|보자|let'?s go|go go)([\s,!.]|$)|좋아!|응!|네!|그래 좋아/;
+var NO_RE=/(^|[\s,!.])(no|nope|아니|아니야|싫어|안 ?돼|안 ?해|안 ?탈래?|안 ?갈래?|later|not now)([\s,!.]|$)|don'?t want|타기 싫|가기 싫|하기 싫/;
 function isYes(t){return YES_RE.test(t)&&!/좋아해|like/.test(t)}
 function isNo(t){return NO_RE.test(t)}
 var actTimer=null;
@@ -3682,7 +3710,8 @@ function friendAct(kind,dur){
  else if(kind==="photo")fxBurst(["★","✦","★"]);
  else if(kind==="bounce")fxBurst(["♥","★","♥"]);
  else if(kind==="swim")fxBurst(["~","○","~"]);
- else if(kind==="wave")fxBurst(["♥","✦"])}
+ else if(kind==="wave")fxBurst(["♥","✦"]);
+ else if(kind==="eat")fxBurst(["♥","★","♥"])}
 function playKindFor(play){
  var p=String(play||"").toLowerCase();
  if(/rock|sway|paddle|surf|lean|boat|wave.*hand|hold.*strap/.test(p))return"rock";
@@ -3725,112 +3754,558 @@ function stopIndexByAnyName(t){
    if(new RegExp("\\b"+words[j]+"\\b").test(t))return i;
   if(new RegExp("\\b"+thing.replace(/-/g,"\\-")+"\\b").test(t))return i;
   if(s[3]&&t.indexOf(s[3])>=0)return i;
+  var koThing=s[3]?s[3].replace(/\(.*\)/,"").trim():"";
+  if(koThing&&new RegExp("(^| )"+koThing+"( |$)").test(t))return i;
   var core=koPlaceCore(s[0]);
   if(core.length>=2&&t.indexOf(core)>=0)return i;
   for(var k=0;k<syn.length;k++)
    if(syn[k][0].test(t)&&syn[k][1].test(nm+" "+thing))return i}
  return -1}
 var VEH_WORDS=/ferry|jeepney|tuk-?tuk|taxi|bus|train|metro|cyclo|scooter|boat|canoe|car|페리|지프니|툭툭|택시|버스|기차|전철|지하철|씨클로|스쿠터|배|카누|자동차/;
+/* the stop in THIS country that fits what she wants to do: the food
+   place when she is hungry, the market when she wants to buy, the
+   beach when she wants to swim, the animals when she wants to see
+   them — so the scene travels to the right place in all 13 countries */
+function stopByKind(kind){
+ var c=state.country;if(!c)return -1;
+ var pats={food:/먹기|맛보기/,shop:/사기|시장|market/,
+  shop2:/shop|가게|상점|bakery|cafe|카페|빵/,beach:/바다|해변|beach/,
+  animal:/koala|panda|monkey|parrot|duck|dog/,soccer:/soccer|축구/,
+  park:/공원|park/};
+ var pat=pats[kind];if(!pat)return -1;
+ var found=-1;
+ for(var i=0;i<c.stops.length;i++){var s=c.stops[i];
+  if(pat.test((s[0]+" "+s[1]+" "+s[2]).toLowerCase())){
+   if(i===state.stop)return i;
+   if(found<0||(!state.visitedStops[i]&&state.visitedStops[found]))found=i}}
+ if(found<0&&kind==="shop")return stopByKind("shop2");
+ if(found<0&&kind==="food")return 1;
+ return found}
+function actOf(kind,line,ko,walk){
+ return{type:"act",kind:kind,line:line,ko:ko||"",walk:walk||null}}
+/* go there AND do the thing on arrival, not just arrive and talk */
+function goDoAction(idx,kind,line,ko,walk){
+ if(idx>=0&&idx!==state.stop)
+  return{type:"go",dest:idx,after:{kind:kind,line:line,ko:ko||"",walk:walk||null}};
+ return actOf(kind,line,ko,walk)}
+function eatAction(){
+ return goDoAction(stopByKind("food"),"eat",
+  "Yummy! Let's eat together. One bite for you, one bite for me!",
+  "맛있겠다! 같이 먹자!","30%")}
+function buyAction(){
+ return goDoAction(stopByKind("shop"),"bounce",
+  "Okay! Let's buy it together. How much is it?",
+  "좋아! 같이 사자! 얼마예요?","30%")}
+function swimAction(){
+ return goDoAction(stopByKind("beach"),"swim",
+  "Splash, splash! Swim with me! The water feels nice.",
+  "첨벙첨벙! 같이 수영하자!")}
+function animalAction(){
+ return goDoAction(stopByKind("animal"),"bounce",
+  "Look, look! So cute! Wave hello with me.",
+  "봐봐! 너무 귀여워! 같이 인사하자!","30%")}
+function soccerAction(){
+ return goDoAction(stopByKind("soccer"),"bounce",
+  "Kick, kick! Goal! Your turn, kick it to me!",
+  "차봐, 차봐! 골! 이제 네 차례야!")}
+/* what to do on arrival at a place she named, by what that place is */
+function afterForDest(idx){
+ var c=state.country;if(idx<0||idx===state.stop)return null;
+ if(idx===stopByKind("food"))return{kind:"eat",walk:"30%",
+  line:"Yummy! Let's eat together. One bite for you, one bite for me!",
+  ko:"맛있겠다! 같이 먹자!"};
+ if(idx===stopByKind("beach"))return{kind:"swim",
+  line:"Splash, splash! Swim with me!",ko:"첨벙첨벙! 같이 수영하자!"};
+ if(idx===stopByKind("shop"))return{kind:"bounce",walk:"30%",
+  line:"Okay! Let's buy something together. How much is it?",
+  ko:"좋아! 같이 사자! 얼마예요?"};
+ if(idx===stopByKind("soccer"))return{kind:"bounce",
+  line:"Kick, kick! Goal! Your turn!",ko:"차봐! 골! 네 차례야!"};
+ if(idx===stopByKind("animal"))return{kind:"bounce",walk:"30%",
+  line:"Look, look! So cute! Wave hello with me.",
+  ko:"봐봐! 너무 귀여워! 같이 인사하자!"};
+ return null}
+/* ---------- every offer the friend makes is a pending action ----------
+   friendSay runs this on every turn, in every country, whoever is
+   speaking (friend or local person). The LAST actionable offer in the
+   turn wins. A plain yes then DOES it; a no declines it kindly; any
+   other answer replaces it with whatever the friend says next. */
+function registerOffer(en,who){
+ pendingOffer=null;
+ if(!state.country||!state.friend)return null;
+ var c=state.country,s=stopData(),d=placeDetail(c,state.stop);
+ var text=String(en),low=text.toLowerCase();
+ var hasQ=text.indexOf("?")>=0;
+ var fromLocal=!!(who&&who!==state.friend);
+ /* a turn that is already DOING the thing ("Okay! Dance with me!",
+    "Yay! Let's play! One, two, three!") is not a new offer */
+ var executing=!fromLocal&&!hasQ&&
+  /^(okay|yay|yes|yummy|la la|jump|splash|spin|clap|wave,|run,|hide and seek|cheese|bye|hee hee, still)/.test(low);
+ var parts=text.match(/[^.!?]+[.!?]?/g)||[text];
+ var offer=null;
+ for(var i=0;i<parts.length;i++){
+  var q=parts[i].trim().toLowerCase();if(!q)continue;
+  var o=null,dest;
+  if(/get (our|the|your) stamp|ready for (your|the) stamp/.test(q)){
+   o={type:"stamp"}}
+  else if(/shall we ride|want to ride|let'?s ride|hop on|ride the|ride to/.test(q)){
+   dest=stopIndexByAnyName(q);
+   if(dest<0||dest===state.stop)
+    dest=pendingRide?pendingRide.dest:nextDest();
+   o={type:"ride",dest:dest}}
+  else if(/(shall we|want to|let'?s) (walk|go)( to| there| next)?\b|walk there with me|want to see the|shall we see/.test(q)
+      &&!/let'?s go together|let'?s go home/.test(q)){
+   dest=stopIndexByAnyName(q);
+   if(dest<0||dest===state.stop){
+    var dest2=stopIndexByAnyName(low);
+    if(dest2>=0&&dest2!==state.stop)
+     o=pendingRide&&pendingRide.dest===dest2&&!/walk/.test(q)
+      ?{type:"ride",dest:dest2,after:afterForDest(dest2)}
+      :{type:"go",dest:dest2,mode:/walk/.test(q)?"walk":null,
+       after:afterForDest(dest2)};
+    else if(pendingRide)o={type:"ride",dest:pendingRide.dest};
+    else if(pendingPlace&&pendingPlace.length===1)
+     o={type:"go",dest:pendingPlace[0],
+      mode:/walk/.test(q)?"walk":null};
+    else o={type:"go",dest:nextDest(),
+     mode:/walk/.test(q)?"walk":null}}
+   else o={type:"go",dest:dest,mode:/walk/.test(q)?"walk":null,
+    after:afterForDest(dest)}}
+  else if(/shall we say hello|say hello to|let'?s say hello|say hi to|let'?s ask .* together/.test(q)){
+   o={type:"meet"}}
+  else if(/take a photo|photo for mommy|want a photo|photo time|shall we .*photo/.test(q)){
+   o=actOf("photo","Okay! Stand next to me. One, two, three, cheese!",
+    "좋아! 내 옆에 서봐. 하나, 둘, 셋, 치즈!")}
+  else if(/can you find/.test(q)){o={type:"look"}}
+  else if(/count with me|shall we count/.test(q)){
+   o=actOf("bounce","One, two, three, four, five! Your turn!",
+    "하나, 둘, 셋, 넷, 다섯! 네 차례야!")}
+  else if(/jump like a bunny|shall we jump|want to jump/.test(q)){
+   o=actOf("jump","Jump, jump! Boing, boing! Your turn!",
+    "점프, 점프! 같이 뛰자!")}
+  else if(/want water|shall we drink|want to drink/.test(q)){
+   o=actOf("eat","Here, drink with me. Gulp, gulp! Feel better?",
+    "자, 같이 마시자. 꿀꺽꿀꺽!","30%")}
+  else if(/are you hungry|want to eat|shall we eat|eat together soon|get some together|want some now|try one|try it|do you want a .* or/.test(q)){
+   o=eatAction()}
+  else if(/smell it/.test(q)){
+   o=actOf("look",d.sense+" Mmm, smell with me.","같이 냄새 맡아보자!")}
+  else if(/sit here and rest|rest here, sweetie|shall we rest|want to rest|find some shade/.test(q)){
+   o=actOf("rest","Okay, let's sit and rest here together. No hurry.",
+    "좋아, 여기서 같이 쉬자.")}
+  else if(/kick the ball/.test(q)){
+   o=actOf("bounce","Kick, kick! Goal! Your turn!",
+    "차봐, 차봐! 골! 네 차례야!")}
+  else if(/splash like waves|shall we swim|want to swim|let us swim|let'?s swim/.test(q)){
+   o=swimAction()}
+  else if(/play piano/.test(q)){
+   o=actOf("sing","La la la! Play the piano with me. Ding, ding, ding!",
+    "피아노 치자! 딩딩딩!")}
+  else if(/are you scared/.test(q)){
+   o=actOf("wave","I'm right here. Hold my hand. We are safe together.",
+    "내가 여기 있어. 손 잡아.","34%")}
+  else if(/can you feel/.test(q)){
+   o=actOf(playKindFor(d.play),
+    "Let's "+d.play+"! One, two, three!","좋아! 같이 하자!")}
+  else if(/like singing|shall we sing|want to sing|can you sing/.test(q)){
+   o=actOf("sing","La la la! Sing with me!","랄랄라! 같이 노래하자!")}
+  else if(/shall we dance|want to dance|can you dance/.test(q)){
+   o=actOf("dance","Okay! Dance with me! Wiggle, wiggle!",
+    "좋아! 같이 춤추자!")}
+  else if(/can you draw|shall we draw|draw .* at home|paint here|colors would you paint|be a painter/.test(q)){
+   o=actOf("look","Let's draw this place together. I will draw you!",
+    "여기를 같이 그려보자!")}
+  else if(/shall we look around|look around together|look at .* up close|go a little closer|find yours/.test(q)){
+   o={type:"look"}}
+  else if(/shall we .* together|can you do it|ready to try|shall we try|play with me|want to play/.test(q)){
+   o=actOf(playKindFor(d.play),
+    "Let's "+d.play+"! One, two, three!","좋아! 같이 하자!")}
+  else if(/shall we ([a-z][a-z ]+?)\??$/.test(q)){
+   var phrase0=q.match(/shall we ([a-z][a-z ]+?)\??$/)[1].trim();
+   if(phrase0&&phrase0.split(" ").length<=8)
+    o=actOf(playKindFor(phrase0),
+     "Let's "+phrase0+"! One, two, three!","좋아! 같이 하자!")}
+  else if(!executing&&/let'?s ([a-z][a-z ]+?)( together)?$/.test(q)
+      &&!/let'?s (go|see|think|talk|keep|do it|count together|draw this place)/.test(q)
+      &&low.indexOf("one, two, three")<0){
+   var phrase=q.match(/let'?s ([a-z][a-z ]+?)( together)?$/)[1].trim();
+   if(phrase&&phrase.split(" ").length<=8)
+    o=actOf(playKindFor(phrase),
+     "Let's "+phrase+"! One, two, three!","좋아! 같이 하자!")}
+  else if(fromLocal&&/let us ([a-z][a-z ]+?)$/.test(q)){
+   var phrase2=q.match(/let us ([a-z][a-z ]+?)$/)[1].trim();
+   if(phrase2&&phrase2.split(" ").length<=8)
+    o=actOf(playKindFor(phrase2),
+     "Let's "+phrase2+"! One, two, three!","좋아! 같이 하자!")}
+  if(o)offer=o}
+ pendingOffer=offer;
+ return offer}
 function detectAction(text,t){
  var c=state.country;if(!c)return null;
- var v=vehicleFor(c);
- var neg=isNo(t);
- /* ride the country's transport — the ferry example, everywhere */
- var rideIntent=!neg&&(
+ var v=vehicleFor(c),pd=placeDetail(c,state.stop);
+ var qmark=text.indexOf("?")>=0;
+ /* "아니, 걸어가자" / "타기 싫어, 사진 찍자": the alternative she
+    named after the no is what she wants — do THAT */
+ var negated=/안 ?(탈|갈|할|먹을|놀|찍을)|타기 싫|가기 싫|하기 싫|먹기 싫|놀기 싫|찍기 싫|don'?t want|do not want/.test(t);
+ var tAct=t.replace(/^(아니|아니야|no|nope)[,!. ]+/,"");
+ if(negated){
+  var alt=t.split(/싫어|안 ?[가-힣]+래|don'?t want to [a-z]+|do not want to [a-z]+/);
+  tAct=alt.length>1?alt.slice(1).join(" ").replace(/^[,!. ]+/,""):""}
+ t=tAct;
+ if(!t.trim()){
+  if(pendingOffer||pendingRide||pendingPlace||pendingMeet||pendingFinish)
+   return{type:"decline",offer:pendingOffer};
+  return null}
+ /* another country, by name, in Korean or English: really go there */
+ var countryIntent=/가자|가고 ?싶|갈래|여행|let'?s go|go to|visit|fly to/.test(t);
+ if(countryIntent){
+  for(var ci=0;ci<COUNTRIES.length;ci++){var c2=COUNTRIES[ci];
+   var koCore=c2.ko.replace(/\(.*\)/,"");
+   var aliases={usa:/미국|아메리카|\bamerica\b/,uk:/영국|잉글랜드|\bengland\b|\buk\b/,
+    canada:/캐나다|\bcanada\b/,australia:/호주|\baustralia\b/,
+    india:/인도|\bindia\b/,japan:/일본|\bjapan\b/,vietnam:/베트남|\bvietnam\b/,
+    philippines:/필리핀|\bphilippines\b/,bali:/발리|인도네시아|\bbali\b|\bindonesia\b/,
+    greece:/그리스|\bgreece\b/,france:/프랑스|\bfrance\b/,
+    brazil:/브라질|\bbrazil\b/,china:/중국|\bchina\b/}[c2.id];
+   if((koCore&&t.indexOf(koCore)>=0)||(aliases&&aliases.test(t))){
+    if(c2.id===c.id&&stopIndexByAnyName(t)>=0&&
+       stopIndexByAnyName(t)!==state.stop)break;
+    if(c2.id===c.id)return actOf("look",
+     "We are already here in "+c.en.split(",")[0]+"! Let's look around together.",
+     "우리 이미 여기 있어! 같이 둘러보자!");
+    return{type:"country",country:c2}}}}
+ if(/다른 나라|지구본|another country|\bglobe\b/.test(t))
+  return{type:"globe"};
+ if(/다른 친구|친구 바꾸|친구 고르|change friend|other friend|new friend/.test(t))
+  return{type:"friendpick"};
+ if(/도장|여권|passport|stamp/.test(t)&&/받|찍|보자|보여|get|show|도장[.! ]*$/.test(t))
+  return{type:"stamp"};
+ if(/정리노트|노트 보자|노트 보여|notebook/.test(t))
+  return{type:"notebook"};
+ if(/화장실|bathroom|toilet|need to pee/.test(t))
+  return{type:"meet",line:"Let's ask "+stopData()[5]+" together. Come with me.",
+   ko:"같이 물어보자. 이리 와!"};
+ /* things she rides that are NOT this country's transport */
+ if(/그네|swing/.test(t)&&/타|let'?s|want|그네[.! ]*$/.test(t))
+  return actOf("rock","Swing, swing! Higher, higher! Whee!",
+   "그네 타자! 더 높이, 더 높이!");
+ if(/미끄럼틀|slide/.test(t)&&/타|let'?s|want|미끄럼틀[.! ]*$/.test(t))
+  return actOf("bounce","Slide down! Whee! One more time?",
+   "미끄럼틀 타자! 슝!");
+ if(/자전거|bike|bicycle/.test(t)&&/타|ride|let'?s|want/.test(t))
+  return actOf("rock","Pedal, pedal! Ding ding! Wait for me!",
+   "자전거 타자! 따르릉!");
+ if(/말 ?타|ride a horse|horse ride/.test(t))
+  return actOf("bounce","Clip clop, clip clop! Hold on tight!",
+   "말 타자! 꼭 잡아!");
+ if(/비행기|airplane|plane/.test(t)&&/타|ride|let'?s|want|fly/.test(t))
+  return actOf("wave","Zoom! We are flying like birds! Whee!",
+   "비행기 타자! 새처럼 날아보자!");
+ if(/놀이기구|roller ?coaster|회전목마|merry-go-round/.test(t))
+  return actOf("rock","Round and round! Whee! Hold on tight!",
+   "놀이기구 타자! 빙글빙글!");
+ /* ride this country's transport — the ferry example, everywhere */
+ var rideIntent=
   /\b(ride|hop on|get on|take)\b[^.!?]*\b(ferry|jeepney|tuk-?tuk|taxi|bus|train|metro|cyclo|scooter|boat|canoe|it|that)\b/.test(t)||
   /let'?s ride|want to ride|can we ride|shall we ride|ride with me/.test(t)||
-  /타자|타고 ?싶|탈래|타볼|타요|탑시다|타러 ?가|타고 ?가자/.test(t));
- if(rideIntent)return{type:"ride",dest:pendingRide?pendingRide.dest:nextDest()};
- if(neg&&(pendingRide||pendingPlace||pendingMeet||pendingFinish))
-  return{type:"decline"};
+  /타자|타고 ?싶|탈래|타볼|타요|탑시다|타러 ?가|타고 ?가자/.test(t);
+ if(rideIntent){
+  var rDest=stopIndexByAnyName(t);
+  if(rDest<0||rDest===state.stop)
+   rDest=pendingRide?pendingRide.dest:nextDest();
+  return{type:"ride",dest:rDest,after:afterForDest(rDest)}}
+ /* walk there, on our feet */
+ if(/걸어가자|걸어서|walk there|let'?s walk|walk to|walk with me/.test(t)){
+  var wDest=stopIndexByAnyName(t);
+  if(wDest<0||wDest===state.stop)
+   wDest=pendingRide?pendingRide.dest:
+    (pendingPlace&&pendingPlace.length===1?pendingPlace[0]:nextDest());
+  return{type:"go",dest:wDest,mode:"walk",after:afterForDest(wDest)}}
  /* meet the local person standing here */
- if(/say hello|인사하자|인사할래|인사해|저 사람|that person|meet (him|her|them)/.test(t))
+ if(/say hello|인사하자|인사할래|인사해|인사하고|저 사람|that person|meet (him|her|them)|talk to (him|her|them)/.test(t))
   return{type:"meet"};
  /* photo together */
- if(/take a photo|photo|사진 ?찍|사진 ?찍자/.test(t)&&!/do you like|what/.test(t))
-  return{type:"act",kind:"photo",
-   line:"Okay! Stand next to me. One, two, three, cheese!",
-   ko:"좋아! 내 옆에 서봐. 하나, 둘, 셋, 치즈!"};
- /* play together, with her whole body */
+ if(/take a photo|photo|사진 ?찍|사진 ?찍자|찍어줘|selfie|셀카/.test(t)
+    &&!/do you like|what/.test(t))
+  return actOf("photo",
+   "Okay! Stand next to me. One, two, three, cheese!",
+   "좋아! 내 옆에 서봐. 하나, 둘, 셋, 치즈!");
+ /* how she feels right now: the friend takes care of it in the scene */
+ var statement=!qmark&&!/are you|was |were /.test(t);
+ if(statement&&/배고파|배 고파|\bhungry\b/.test(t))return eatAction();
+ if(statement&&/목말라|목 마르|\bthirsty\b/.test(t))
+  return actOf("eat","Here, drink with me. Gulp, gulp! Feel better?",
+   "자, 같이 마시자. 꿀꺽꿀꺽!","30%");
+ if(statement&&/피곤해|졸려|자고 싶|\btired\b|\bsleepy\b|want to sleep/.test(t))
+  return actOf("rest","Okay, let's sit and rest here together. No hurry.",
+   "좋아, 여기서 같이 쉬자.");
+ if(statement&&/아파|힘들어|\bsick\b|\bhurt\b/.test(t))
+  return actOf("rest","Oh no. Come sit with me. Rest here, slowly.",
+   "괜찮아? 여기 앉아서 쉬자.","34%");
+ if(statement&&/더워|\bhot\b/.test(t)&&!/hot pack|핫팩/.test(t))
+  return actOf("rest","Let's sit in the shade and drink water together.",
+   "그늘에서 쉬면서 물 마시자.","30%");
+ if(statement&&/추워|\bcold\b/.test(t))
+  return actOf("bounce","Come close to me. I will warm you up. Hug!",
+   "이리 와. 내가 따뜻하게 안아줄게.","34%");
+ if(statement&&/무서워|\bscared\b/.test(t))
+  return actOf("wave","I'm right here. Hold my hand. We are safe together.",
+   "내가 여기 있어. 손 잡아.","34%");
+ if(statement&&/슬퍼|\bsad\b/.test(t))
+  return actOf("bounce","Come here. Hug! I am with you.",
+   "이리 와. 안아줄게.","34%");
+ /* drink together */
+ if(/마시자|마시고 ?싶|마실래|\bdrink\b|물 주세요|주스 주세요/.test(t)
+    &&!/do you want/.test(t))
+  return actOf("eat","Gulp, gulp! Let's drink together. Yummy!",
+   "꿀꺽꿀꺽! 같이 마시자.","30%");
+ /* buy something: go to the market or shop, then buy it there */
+ if(/사고 ?싶|사줘|사주세요|사러 ?가|같이 사자|\bbuy\b|shopping|쇼핑|(?:이거|저거|그거|망고|아이스크림|꽃|장난감|기념품) ?사자/.test(t)
+    &&!/do you like|what/.test(t))
+  return buyAction();
+ /* eat: go to that food place, or eat right here */
+ var noun=findNoun(t);
+ var foodNoun=noun&&/ice cream|apple|banana|mango|pizza|cake|bread|milk|burger|sushi|curry|pho|chocolate|candy|cookie|strawberry|grape|orange|lemon|watermelon|peach|pear|cheese|egg|rice|noodles|croissant|acai|dim sum|halo-halo|nasi goreng|souvlaki|fries|juice/.test(noun);
+ if((/\beat\b|먹자|먹고 ?싶|먹을래/.test(t)||
+     (foodNoun&&/i want|주세요|먹어|줘/.test(t)))
+    &&!/do you like|what/.test(t)){
+  if(noun==="ice cream")
+   return actOf("eat","Cold and sweet! One bite for you, one bite for me!",
+    "차갑고 달콤해! 같이 먹자.","30%");
+  var foodIdx=stopIndexByAnyName(t);
+  if(foodIdx>=0&&foodIdx!==state.stop)
+   return{type:"go",dest:foodIdx,after:afterForDest(foodIdx)||
+    {kind:"eat",walk:"30%",
+     line:"Yummy! Let's eat together. One bite for you, one bite for me!",
+     ko:"맛있겠다! 같이 먹자!"}};
+  return eatAction()}
+ /* swim: at the beach if this country has one, splash here if not */
+ if(/swim|수영/.test(t)&&!/can you|할 수 있어|do you like/.test(t))
+  return swimAction();
+ /* play together, with her whole body — every verb a 7-year-old uses */
  var playActs=[
   [/dance|춤추|춤 ?추자|춤춰/, "dance","Okay! Dance with me! Wiggle, wiggle!","좋아! 같이 춤추자!"],
-  [/sing|노래하자|노래 ?불러|노래해/, "sing","La la la! Sing with me!","랄랄라! 같이 노래하자!"],
+  [/sing|노래하자|노래하고|노래 ?불러|노래해/, "sing","La la la! Sing with me!","랄랄라! 같이 노래하자!"],
   [/jump|점프/, "jump","Jump, jump! Boing, boing! Your turn!","점프, 점프! 같이 뛰자!"],
-  [/swim|수영하자|수영하고 ?싶|수영해/, "swim","Splash, splash! Swim with me!","첨벙첨벙! 같이 수영하자!"],
   [/spin|twirl|빙글|돌아보자/, "spin","Spin, spin! Whee! I am dizzy, hee hee!","빙글빙글 돌아보자!"],
   [/clap|박수/, "bounce","Clap, clap, clap! Good job!","짝짝짝! 박수 치자!"],
-  [/wave|손 ?흔들/, "wave","Wave, wave! Hello, hello!","손을 흔들어보자!"],
-  [/run|뛰자|달리자/, "bounce","Run, run! Fast feet! Wait for me!","뛰자! 빨리 달려보자!"],
-  [/hide and seek|숨바꼭질/, "bounce","Hide and seek! I will count. One, two, three!","숨바꼭질하자! 내가 셀게!"],
-  [/draw|그림 ?그리자|그림 ?그려/, "look","Let's draw this place together. I will draw you!","여기를 같이 그려보자!"]];
- for(var i=0;i<playActs.length;i++)
-  if(playActs[i][0].test(t)&&!/do you like|can you|what|어때/.test(t))
-   return{type:"act",kind:playActs[i][1],line:playActs[i][2],ko:playActs[i][3]};
- if(/let'?s play|play with me|같이 놀자|놀자|놀아줘|놀래/.test(t)){
-  var pd=placeDetail(c,state.stop);
-  return{type:"act",kind:playKindFor(pd.play),
-   line:"Yay! Let's "+pd.play+"! One, two, three!",
-   ko:"좋아! 같이 놀자!"}}
- /* eat: go to that food place, or eat right here */
- if(/\beat\b|먹자|먹고 ?싶|먹을래/.test(t)&&!/do you like|what/.test(t)){
-  var foodIdx=stopIndexByAnyName(t);
-  if(foodIdx>=0&&foodIdx!==state.stop)return{type:"go",dest:foodIdx};
-  var foodStop=/먹기|맛보기/.test(stopData()[0]);
-  if(!foodStop){var fi=-1;
-   c.stops.forEach(function(s,i){if(fi<0&&/먹기|맛보기/.test(s[0])&&!state.visitedStops[i])fi=i});
-   if(fi>=0&&!/ice cream|아이스크림/.test(t))return{type:"go",dest:fi}}
-  return{type:"act",kind:"eat",walk:"30%",
-   line:"Yummy! Let's eat together. One bite for you, one bite for me!",
-   ko:"맛있겠다! 같이 먹자!"}}
+  [/wave hello|wave at|손 ?흔들/, "wave","Wave, wave! Hello, hello!","손을 흔들어보자!"],
+  [/let'?s run|run with me|뛰자|달리자/, "bounce","Run, run! Fast feet! Wait for me!","뛰자! 빨리 달려보자!"],
+  [/hide and seek|숨바꼭질|술래잡기/, "bounce","Hide and seek! I will count. One, two, three!","숨바꼭질하자! 내가 셀게!"],
+  [/축구|soccer|공 ?차자|kick the ball/, "soccer","",""],
+  [/피아노|play piano|piano/, "sing","La la la! Play the piano with me. Ding, ding, ding!","피아노 치자! 딩딩딩!"],
+  [/세어보자|숫자 ?세|let'?s count|count with me/, "bounce","One, two, three, four, five! Your turn!","하나, 둘, 셋, 넷, 다섯! 네 차례야!"],
+  [/이야기 ?해줘|얘기 ?해줘|책 ?읽|tell me a story|read a book|let'?s read/, "look","",""],
+  [/들어보자|소리 ?듣자|let'?s listen|listen to/, "look","",""],
+  [/냄새 ?맡|let'?s smell|smell it/, "look","",""],
+  [/만져보자|만져 ?봐|let'?s touch|touch it/, "look","Gently, gently. Soft, soft. Like this.","살살 만져보자. 부드럽게."],
+  [/찾아보자|찾기 ?놀이|find it game|let'?s find/, "look","",""],
+  [/찾았어|찾았다|i found it|found it|여기 있다/, "bounce","You found it! Good eyes! Yay!","찾았어! 눈이 정말 좋아!"],
+  [/모래성|만들자|let'?s build|let'?s make|build a/, "bounce","Okay! Let's make it together. Pat, pat, pat!","좋아! 같이 만들자!"],
+  [/안아줘|안아|hug me|let'?s hug/, "bounce","Hug! I love you, my friend.","안아줄게! 사랑해, 친구야."],
+  [/손 ?잡자|손 ?잡아|hold my hand|hold hands/, "wave","Okay, hold my hand. Let's walk together.","좋아, 손 잡자. 같이 걷자."],
+  [/이리 ?와|come here|따라와|follow me/, "wave","I'm coming! Wait for me! Here I am!","가고 있어! 기다려줘!"],
+  [/기다려|wait for me/, "rest","Okay, I will wait right here. No hurry.","좋아, 여기서 기다릴게."],
+  [/여기 ?봐|look at me/, "wave","I'm looking at you! Hi hi!","보고 있어! 안녕!"],
+  [/draw|그림 ?그리자|그림 ?그려|그려줘/, "look","Let's draw this place together. I will draw you!","여기를 같이 그려보자!"]];
+ for(var i=0;i<playActs.length;i++){
+  if(!playActs[i][0].test(t))continue;
+  if(/do you like|can you|what|어때|할 수 있어/.test(t))continue;
+  if(playActs[i][1]==="soccer")return soccerAction();
+  if(/이야기|얘기|책|story|read/.test(t)&&playActs[i][1]==="look"&&!playActs[i][2])
+   return actOf("look",pd.story+" Did you like it?","이야기 해줄게!","30%");
+  if(/들어|listen/.test(t)&&!playActs[i][2])
+   return actOf("look","Shh... listen with me. "+ambSoundName(),
+    "쉿, 같이 들어보자.");
+  if(/냄새|smell/.test(t)&&!playActs[i][2])
+   return actOf("look",pd.sense+" Mmm, smell with me.","같이 냄새 맡아보자!");
+  if(/찾아|찾기|find/.test(t)&&!playActs[i][2])
+   return actOf("look",pd.find,"같이 찾아보자!");
+  var walkTo2=/안아|hug|손 ?잡|hold|이리 ?와|come here|따라와|follow/.test(t)
+   ?"34%":null;
+  return actOf(playActs[i][1],playActs[i][2],playActs[i][3],walkTo2)}
+ if(/let'?s play|play with me|같이 놀자|놀자|놀아줘|놀래|놀고 ?싶/.test(t)){
+  return actOf(playKindFor(pd.play),
+   "Yay! Let's "+pd.play+"! One, two, three!","좋아! 같이 놀자!")}
+ /* see the animals, feed them, pet them */
+ if(/동물 ?보자|동물원|see animals|feed|먹이|쓰다듬|pet the/.test(t))
+  return animalAction();
  /* go to a named place, in English or Korean */
  var goIdx=stopIndexByAnyName(t);
- var goIntent=/\b(go|visit|see|want|let'?s)\b|가자|가고 ?싶|갈래|보러|보고 ?싶|구경|데려가/.test(t);
+ var goIntent=/\b(go|visit|see|want|let'?s)\b|가자|가고 ?싶|갈래|보러|보고 ?싶|구경|데려가|들어가|올라가/.test(t);
  if(goIdx>=0&&goIntent&&!/do you like|what is|where is/.test(t)){
   if(goIdx===state.stop)return{type:"look"};
   return{type:"go",dest:goIdx,
-   mode:/walk|걸어/.test(t)?"walk":/ride|타고/.test(t)?"ride":null}}
- /* next place / let's go / walk there */
- if(/next place|다음 ?장소|다른 ?곳|다음으로|걸어가자|walk there|let'?s go|^(가자|go|go go)[.! ]*$/.test(t)){
+   mode:/walk|걸어/.test(t)?"walk":/ride|타고/.test(t)?"ride":null,
+   after:afterForDest(goIdx)}}
+ /* climb up, go inside, go down — right here */
+ if(/올라가자|climb|go up|내려가자|go down/.test(t))
+  return actOf("bounce","Up, up, up! Step, step, step! We are so high!",
+   "올라가자! 한 걸음, 한 걸음!");
+ if(/들어가자|go inside|let'?s enter/.test(t))
+  return{type:"look"};
+ /* next place / let's go / walk there / hurry */
+ if(/next place|다음 ?장소|다른 ?곳|다음으로|걸어가자|walk there|let'?s go|출발|빨리 ?가자|hurry|저기 ?가자|that way|^(가자|go|go go)[.! ]*$/.test(t)){
   if(pendingRide)return{type:"ride",dest:pendingRide.dest};
   if(pendingPlace&&pendingPlace.length===1)
-   return{type:"go",dest:pendingPlace[0],mode:/걸어|walk/.test(t)?"walk":null};
-  return{type:"go",dest:nextDest(),mode:/걸어|walk/.test(t)?"walk":null}}
+   return{type:"go",dest:pendingPlace[0],
+    mode:/걸어|walk|천천히/.test(t)?"walk":null};
+  return{type:"go",dest:nextDest(),
+   mode:/걸어|walk|천천히/.test(t)?"walk":null}}
+ /* stay right here and play */
+ if(/여기 ?있자|여기서 ?놀자|stay here|don'?t go|가지 ?마/.test(t))
+  return actOf(playKindFor(pd.play),
+   "Okay! Let's stay here and play. Let's "+pd.play+"!",
+   "좋아! 여기서 같이 놀자!");
+ /* get off, stop here */
+ if(/내리자|get off|stop here|세워줘/.test(t))
+  return{type:"getoff"};
  /* look closer at what is here */
- if(/closer|가까이|look at|봐봐|저기 봐/.test(t))return{type:"look"};
+ if(/closer|가까이|look at|봐봐|저기 봐|구경하자/.test(t))
+  return{type:"look"};
  /* rest together */
- if(/쉬자|앉자|rest|sit down/.test(t)&&!/tired|피곤/.test(t))
-  return{type:"act",kind:"rest",
-   line:"Okay, let's sit and rest here together. No hurry.",
-   ko:"좋아, 여기서 같이 쉬자."};
+ if(/쉬자|앉자|쉬고 ?싶|\brest\b|sit down/.test(t))
+  return actOf("rest","Okay, let's sit and rest here together. No hurry.",
+   "좋아, 여기서 같이 쉬자.");
  /* go home */
- if(/집에 ?가자|go home|여행 ?끝/.test(t))return{type:"home"};
+ if(/집에 ?가자|집에 ?가고 ?싶|go home|go back home|여행 ?끝/.test(t))
+  return{type:"home"};
+ /* one more time: do the last thing again */
+ if(/또 ?하자|또 ?놀자|한 ?번 ?더 ?하자|다시 ?해줘|do it again|one more time/.test(t)
+    &&!/say|말해/.test(t))
+  return{type:"again"};
+ /* one word is enough: she names a thing, the friend goes to it or
+    does it — unless she is answering a favorites/likes question */
+ var words=t.replace(/[.!?]/g,"").trim().split(/\s+/).filter(Boolean);
+ var pq=state.pendingQ?state.pendingQ.q.toLowerCase():"";
+ var answering=/favorite|like|love|color|how old|how are|what did|what will|who do you love| or /.test(pq);
+ if(words.length<=3&&!qmark&&!answering
+    &&!/like|love|favorite|pretty|좋아|예뻐/.test(t)){
+  if(VEH_WORDS.test(t))
+   return{type:"ride",dest:pendingRide?pendingRide.dest:nextDest()};
+  if(goIdx>=0){
+   if(goIdx===state.stop)return{type:"look"};
+   return{type:"go",dest:goIdx,after:afterForDest(goIdx)}}
+  if(foodNoun)return noun==="ice cream"
+   ?actOf("eat","Cold and sweet! One bite for you, one bite for me!",
+     "차갑고 달콤해! 같이 먹자.","30%")
+   :eatAction();
+  if(noun&&/dog|cat|bunny|rabbit|bear|panda|koala|monkey|horse|pig|chicken|duck|bird|fish|elephant|lion|tiger|giraffe|penguin|whale|shark|turtle|frog|butterfly/.test(noun))
+   return animalAction();
+  if(/바다|해변|\bsea\b|\bbeach\b/.test(t))return swimAction();
+  if(/축구|\bsoccer\b|\bball\b/.test(t))return soccerAction();
+  if(noun==="photo")return actOf("photo",
+   "Okay! Stand next to me. One, two, three, cheese!",
+   "좋아! 내 옆에 서봐. 하나, 둘, 셋, 치즈!");
+  if(noun==="song"||noun==="music")
+   return actOf("sing","La la la! Sing with me!","랄랄라! 같이 노래하자!");
+  if(noun==="dance")
+   return actOf("dance","Okay! Dance with me! Wiggle, wiggle!",
+    "좋아! 같이 춤추자!");
+  if(noun==="book")
+   return actOf("look",pd.story+" Did you like it?","이야기 해줄게!","30%");
+  if(noun==="drawing"||noun==="picture")
+   return actOf("look","Let's draw this place together. I will draw you!",
+    "여기를 같이 그려보자!");
+  if(noun==="friend")
+   return actOf("wave","I'm right here, my friend! Hi hi!",
+    "나 여기 있어, 친구야! 안녕!","30%");
+  if(/^(집|home|house)[.! ]*$/.test(t))return{type:"home"}}
+ /* ANY other "하자 / 하고 싶어 / 해줘 / let's X / shall we X":
+    she proposed it, so the friend does it with her, right now */
+ if(/[가-힣]{2,} ?하자|하고 ?싶어|하고 ?싶다|해볼래|해줘|해봐/.test(t)
+    &&!/뭐 ?하자|뭐 ?해줘/.test(t))
+  return actOf("bounce","Okay! Let's do it together! One, two, three!",
+   "좋아! 같이 하자!");
+ var letsM=t.match(/(?:let'?s|shall we|can we|want to) ([a-z]+)/);
+ if(letsM&&!/^(go|see|think|talk|say|ask|know)$/.test(letsM[1]))
+  return actOf(playKindFor(letsM[1]),
+   "Okay! Let's "+letsM[1]+" together! One, two, three!",
+   "좋아! 같이 하자!");
+ /* a plain no declines whatever was offered */
+ if(isNo(t)&&(pendingOffer||pendingRide||pendingPlace||pendingMeet||pendingFinish))
+  return{type:"decline",offer:pendingOffer};
  return null}
 function doAction(a){
  if(!a||traveling)return true;
  state.talkCount++;addStars(1);
  var dest=a.dest;
  pendingRide=null;pendingPlace=null;pendingMeet=false;pendingFinish=false;
- if(a.type==="decline"){declineMove();return true}
+ pendingOffer=null;
+ if(a.type==="act"||a.type==="look"||a.type==="meet")
+  state.lastAction=a;
+ if(a.type==="decline"){
+  if(a.offer&&(a.offer.type==="act"||a.offer.type==="look"||a.offer.type==="meet")){
+   var cd=placeDetail(state.country,state.stop);
+   friendAct("wave",2600);
+   friendSay(pickFresh("decline-act-"+state.country.id+"-"+state.stop,[
+    "Okay! No hurry. "+choiceQ(cd),
+    "That's fine! "+cd.senseQ,
+    "Okay, okay. What do you want to do instead?"]),
+    "좋아! 천천히 해도 돼.");
+   state.talksAtStop++;maybeSuggest(5200);return true}
+  declineMove();return true}
  if(a.type==="ride"){
   if(dest==null||dest<0||dest===state.stop)dest=nextDest();
+  state.afterArrival=a.after?
+   {dest:dest,kind:a.after.kind,line:a.after.line,ko:a.after.ko,
+    walk:a.after.walk}:null;
   setTimeout(function(){travelToPlace(dest,"ride")},300);return true}
  if(a.type==="go"){
   if(dest==null||dest<0){suggestNext();return true}
   if(dest===state.stop){lookCloser();
    friendSay(placeDetail(state.country,state.stop).look,"가까이서 같이 보자!");
    return true}
+  state.afterArrival=a.after?
+   {dest:dest,kind:a.after.kind,line:a.after.line,ko:a.after.ko,
+    walk:a.after.walk}:null;
   setTimeout(function(){travelToPlace(dest,a.mode||undefined)},300);return true}
- if(a.type==="meet"){setTimeout(function(){meetPerson()},300);return true}
+ if(a.type==="meet"){
+  if(a.line){friendSay(a.line,a.ko||"");
+   setTimeout(function(){meetPerson()},1700)}
+  else setTimeout(function(){meetPerson()},300);
+  return true}
  if(a.type==="look"){lookCloser();
   var pd=placeDetail(state.country,state.stop);
   friendSay(pickFresh("look-close-"+state.country.id+"-"+state.stop,
    [pd.look+" "+choiceQ(pd),pd.look+" What do you see?",
     "Come closer with me. "+pd.find]),"가까이 와서 같이 보자!");
   state.talksAtStop++;maybeSuggest(4200);return true}
- if(a.type==="home"){friendAct("wave",3000);
+ if(a.type==="home"){friendAct("wave",3000);state.afterArrival=null;
   friendSay("Bye for now! Let's travel again soon, okay?",
    "안녕! 다음에 또 여행 가자!");
   setTimeout(function(){show("globe")},2400);return true}
+ if(a.type==="country"){friendAct("wave",3000);state.afterArrival=null;
+  friendSay("Okay! Let's go to "+a.country.en.split(",")[0]+"! Hold my hand!",
+   "좋아! "+a.country.ko+"로 가자!");
+  var target=a.country;
+  setTimeout(function(){selectCountry(target)},1700);return true}
+ if(a.type==="globe"){friendAct("wave",3000);state.afterArrival=null;
+  friendSay("Okay! Where shall we fly next? Pick a country!",
+   "좋아! 다음엔 어느 나라로 갈까?");
+  setTimeout(function(){show("globe")},1700);return true}
+ if(a.type==="friendpick"){friendAct("wave",2600);state.afterArrival=null;
+  friendSay("Okay! Pick a friend to travel with!",
+   "좋아! 같이 여행할 친구를 골라봐!");
+  var cur=state.country;
+  setTimeout(function(){selectCountry(cur)},1400);return true}
+ if(a.type==="stamp"){friendAct("jump",3000);
+  setTimeout(function(){finishTrip()},500);return true}
+ if(a.type==="notebook"){friendAct("look",2600);
+  friendSay("Let's look at our notebook together!",
+   "우리 정리노트를 같이 보자!");
+  setTimeout(function(){show("notebook")},1300);return true}
+ if(a.type==="getoff"){
+  if(typeof hideVehicleDriveOff==="function")hideVehicleDriveOff();
+  walkTo("20%",1100,null,1.02);friendAct("wave",3000);
+  friendSay("Okay, we are here! Let's walk now.",
+   "좋아, 도착했어! 이제 걸어가자.");
+  state.talksAtStop++;maybeSuggest(5200);return true}
+ if(a.type==="again"){
+  if(state.lastAction)return doAction(state.lastAction);
+  var pd2=placeDetail(state.country,state.stop);
+  return doAction(actOf(playKindFor(pd2.play),
+   "Yay! Let's "+pd2.play+"! One, two, three!","좋아! 같이 놀자!"))}
  if(a.type==="act"){
   if(a.kind==="photo")photoPose();
   else{if(a.walk)walkTo(a.walk,1100,null,1.03);friendAct(a.kind,3800)}
@@ -3845,6 +4320,10 @@ function roheeSays(text){text=(text||"").trim();if(!text||traveling)return;
     ferry instead of getting a talking-only answer. */
  var action=detectAction(text,lowText);
  if(action){doAction(action);checkRest();return}
+ /* a plain yes carries out WHATEVER the friend just offered — ride,
+    walk, play, photo, hello, eat, drink, count, stamp, anything */
+ if(pendingOffer&&state.country&&isYes(lowText)){
+  var offer=pendingOffer;doAction(offer);checkRest();return}
  /* a plain yes to the friend's offer carries the offer out */
  if(pendingRide&&state.country){
   if(isYes(lowText)||VEH_WORDS.test(lowText)||/타|가자/.test(lowText)){
@@ -3860,6 +4339,7 @@ function roheeSays(text){text=(text||"").trim();if(!text||traveling)return;
  if(pendingPlace&&state.country){
   var pick=-1;
   if(pendingPlace.length===1&&isYes(lowText))pick=pendingPlace[0];
+  if(/둘 다|both/.test(lowText))pick=pendingPlace[0];
   var named=stopIndexByAnyName(lowText);
   if(pendingPlace.indexOf(named)>=0)pick=named;
   if(pick>=0&&pick!==state.stop){
