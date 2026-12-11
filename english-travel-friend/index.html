@@ -588,6 +588,68 @@ body.travel-mode .wrap{max-width:none;padding:0}
 @media(prefers-reduced-motion:reduce){
  .friend-stage[class*="act-"] .friend-figure{animation:none!important}
  .act-fx{display:none}}
+
+/* ===== end-of-trip notebook: listen, record yourself, hear your own voice ===== */
+.note-tools{display:flex;align-items:center;gap:10px;flex:none;margin:0 2px 8px;flex-wrap:wrap}
+.note-tools .listen{padding:9px 16px;font-size:14.5px}
+#noteProgress{font-family:"Jua";font-size:16px;color:#174a7c}
+.note-privacy{margin-left:auto;font-size:11.5px;font-weight:700;color:#8aa3c2}
+.note-grid{overflow-y:auto;padding-bottom:2px}
+.note-grid .empty{grid-column:1/-1}
+.notecard{position:relative;display:flex;flex-direction:column}
+.notecard.mine{background:linear-gradient(180deg,#fff5f8,#ffe3ee);border-color:#ffb3c9}
+.notecard.recording{outline:3px solid #f43f5e;outline-offset:-3px}
+.note-top{display:flex;align-items:center;gap:6px;margin-bottom:6px;min-height:22px}
+.note-chip{background:#e3f0ff;color:#2b5d94;font-size:11px;font-weight:900;
+ padding:3px 9px;border-radius:999px;max-width:72%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.notecard.mine .note-chip{background:#ffd9e6;color:#c2436f}
+.note-star{font-size:20px;color:#e8a200;line-height:1}
+.notecard .row{gap:7px}
+.notecard .main-row{margin-top:auto;padding-top:8px}
+.notecard .sub-row{margin-top:7px}
+.listen svg,.recordbtn svg,.myvoice svg{width:16px;height:16px;flex:none}
+.recordbtn{flex:1;background:linear-gradient(180deg,var(--pink2),var(--pink));color:#fff;font-weight:900;
+ border-radius:999px;padding:10px 12px;display:inline-flex;gap:6px;align-items:center;justify-content:center;
+ box-shadow:0 4px 0 #d94f7e;font-size:14.5px;white-space:nowrap}
+.recordbtn:active{transform:translateY(3px);box-shadow:0 1px 0 #d94f7e}
+.recordbtn.rec{background:linear-gradient(180deg,#ff8a8a,#f43f5e);animation:pulse 1s infinite}
+.myvoice{background:linear-gradient(180deg,#5fe3bb,#25b98a);color:#fff;font-weight:900;border-radius:999px;
+ padding:9px 13px;display:inline-flex;gap:5px;align-items:center;font-size:13.5px;white-space:nowrap}
+.comparebtn,.slowbtn{background:#fff;color:#6a55d8;font-weight:900;border-radius:999px;padding:9px 11px;
+ box-shadow:0 3px 0 #ddd3ff;font-size:13px;white-space:nowrap}
+.myvoice:disabled,.comparebtn:disabled{background:#e6edf6;color:#a9bcd4;box-shadow:none;cursor:default}
+.note-dots{margin-left:auto;font-size:12px;letter-spacing:2px;color:#e8a200;white-space:nowrap}
+.note-dots .off{color:#e3d9b8}
+.note-hint{font-size:11.5px;font-weight:700;color:#8a7a45;line-height:1.4;margin-top:8px;min-height:16px;
+ display:flex;align-items:center;gap:8px}
+.note-hint.empty-hint{min-height:0;margin-top:0}
+.levelbars{display:inline-flex;align-items:flex-end;gap:3px;height:22px;flex:none}
+.levelbars i{display:block;width:5px;height:5px;border-radius:3px;background:#f43f5e;transition:height .07s linear}
+.manualbtn{margin-top:7px;background:#fff;color:#c2436f;font-weight:900;border-radius:999px;
+ padding:9px 13px;box-shadow:0 3px 0 #ffc9da;font-size:13.5px;align-self:flex-start}
+.celebrate .btnrow{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:6px}
+.celebrate .btnrow .bigcta{margin:10px 0 4px}
+.celebrate .passportbtn{background:#fff;color:#174a7c;font-family:"Jua";font-size:19px;
+ padding:13px 24px;border-radius:999px;box-shadow:0 5px 0 #d7e6f7;margin:10px 0 4px}
+@media(max-width:640px){
+ .notecard{padding:9px 10px}
+ .note-top{margin-bottom:4px;min-height:20px}
+ .notecard .en{font-size:15.5px;line-height:1.3}
+ .notecard .ko{font-size:12px;margin:2px 0 0}
+ .notecard .main-row{padding-top:6px;flex-wrap:nowrap}
+ .notecard .sub-row{margin-top:6px;flex-wrap:nowrap}
+ .notecard button{min-height:40px}
+ .listen{padding:8px 10px;font-size:13px}
+ .listen svg{display:none}
+ .recordbtn{padding:8px 6px;font-size:12.5px}
+ .recordbtn svg{width:14px;height:14px}
+ .myvoice{padding:8px 9px;font-size:12px}
+ .myvoice svg{display:none}
+ .comparebtn{padding:8px 9px;font-size:12px}
+ .slowbtn{display:none}
+ .note-hint{margin-top:6px;font-size:11px}
+ .note-privacy{display:none}
+}
 </style>
 </head>
 <body>
@@ -708,7 +770,8 @@ body.travel-mode .wrap{max-width:none;padding:0}
  <section class="screen" id="scr-notebook">
   <button class="backbtn" data-nav="globe">← 지구본으로</button>
   <h2 class="section-title">영어 정리노트</h2>
-  <p class="section-sub">오늘 여행에서 쓴 표현 5개야. 듣고 따라 말해봐. 3번 따라 하면 별이 붙어!</p>
+  <p class="section-sub">여행에서 만난 오늘의 주요 표현이야. 듣고, 녹음해서 따라 말하고, 내 목소리로 발음을 확인해봐!</p>
+  <div class="note-tools"><button class="listen" id="notePlayAll"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>전부 듣기</button><span id="noteProgress"></span><span class="note-privacy">녹음은 저장되지 않고 여기서만 들을 수 있어</span></div>
   <div class="panel"><div class="note-grid" id="noteGrid"></div></div>
  </section>
 
@@ -754,7 +817,7 @@ body.travel-mode .wrap{max-width:none;padding:0}
   <h2 id="celebrateTitle"></h2>
   <p id="celebrateEn" style="font-size:18px;color:#1d5fa8"></p>
   <p id="celebrateKo"></p>
-  <button class="bigcta" id="celebrateOk">좋아!</button>
+  <div class="btnrow"><button class="bigcta" id="celebrateNotes">오늘 표현 듣고 말하기</button><button class="passportbtn" id="celebrateOk">여권 보기</button></div>
  </div>
 </div>
 <div class="confetti" id="confetti"></div>
@@ -967,7 +1030,7 @@ function placeDetail(c,idx){var d=(PLACE_CHAT[c.id]||[])[idx];
 <script>
 "use strict";
 var $=function(s){return document.querySelector(s)};
-var state={country:null,friend:null,friendImg:"",friendGender:"girl",level:4,locked:false,stop:0,done:{},stamps:{},godStickers:{},stickers:0,pendingSticker:false,stars:0,talkCount:0,notes:[],noteRepeat:{},log:[],rapportIdx:0,goodStreak:0,quietStreak:0,startedAt:null,rested:false,lastSay:"",lastKo:"",who:"",visitedStops:{},
+var state={country:null,friend:null,friendImg:"",friendGender:"girl",level:4,locked:false,stop:0,done:{},stamps:{},godStickers:{},stickers:0,pendingSticker:false,stars:0,talkCount:0,notes:[],noteRepeat:{},notePool:[],noteSeq:0,log:[],rapportIdx:0,goodStreak:0,quietStreak:0,startedAt:null,rested:false,lastSay:"",lastKo:"",who:"",visitedStops:{},
  asked:{},metPeople:{},hotTaps:{},praiseBag:[],lastPraise:"",lastQuestion:"",
  usedLines:{},pendingQ:null,lastTopic:"",sincePraise:0,depth:1,askedName:0,
  tripNo:0,freshMemory:{},rapportLeft:0,likes:[],lastUser:"",
@@ -982,6 +1045,9 @@ function show(id){
  /* leaving the trip stops the talking; moving between the globe,
     friend and level screens does not cut a greeting off mid-sentence */
  var wasTravel=$("#scr-travel").classList.contains("on");
+ var wasNotebook=$("#scr-notebook").classList.contains("on");
+ if(wasNotebook&&id!=="notebook"){if(typeof finishNoteRecording==="function")finishNoteRecording(false);
+  if(typeof stopNotePlayback==="function")stopNotePlayback();stopSpeech()}
  if(id!=="travel"){if(typeof stopMic==="function")stopMic(false);if(typeof ambStop==="function")ambStop();
   if(typeof cleanupRide==="function")cleanupRide();
   if(wasTravel&&typeof stopSpeech==="function")stopSpeech()}
@@ -1261,7 +1327,7 @@ function speak(text,opts){
   name:opts.name||state.friend,
   idx:opts.idx!=null?opts.idx:state.friendIdx,
   adult:!!opts.adult,key:opts.key||"",friend:!!opts.friend,
-  voiceKey:opts.voiceKey||""};
+  voiceKey:opts.voiceKey||"",rateMul:opts.rateMul||1};
  var sentences=splitForSpeech(text);
  if(!sentences.length)return;
  if(opts.interrupt){
@@ -1302,7 +1368,7 @@ function pumpSpeech(){
  var prof=voiceProfile(who,v);
  var emo=emotionAdjust(item.text);
  prof={pitch:Math.max(0.4,Math.min(1.9,prof.pitch+emo.pitch)),
-       rate:Math.max(0.62,Math.min(1.12,prof.rate*emo.rate))};
+       rate:Math.max(0.45,Math.min(1.12,prof.rate*emo.rate*(who.rateMul||1)))};
  var u=new SpeechSynthesisUtterance(item.text);u.lang="en-US";
  window.__currentUtterance=u;
  if(v)u.voice=v;
@@ -1388,7 +1454,51 @@ function pumpSpeech(){
  catch(e){finish()}}
 function addStars(n){state.stars+=n;$("#starCount").textContent=state.stars}
 function logLine(who,text){state.log.push({who:who,text:text});if(state.log.length>60)state.log.shift()}
-function addNote(en,ko){if(state.notes.some(function(n){return n.en===en}))return;if(state.notes.length>=5)return;state.notes.push({en:en,ko:ko})}
+/* Key expressions are gathered all trip long into a pool — what Rohee
+   herself said in English, the friend's and local people's lines at
+   every place, the transport phrase — and only at the end curated down
+   to the five that matter most, spread across the places she visited.
+   (The old notebook kept the first five it met, so the first stop
+   filled it and the Taj Mahal never made the list.) */
+function notePlaceLabel(){return state.country&&state.country.stops[state.stop]?
+ state.country.stops[state.stop][0]:"여행"}
+function addNote(en,ko,kind,label){
+ en=String(en||"").replace(/\s+/g," ").trim();
+ var words=en.split(/\s+/).filter(Boolean);
+ if(words.length<2||words.length>10||!/[A-Za-z]/.test(en))return;
+ var key=en.toLowerCase().replace(/[^a-z0-9 ]/g,"");
+ if(state.notePool.some(function(n){return n.key===key}))return;
+ var base={mine:52,reply:44,vehicle:38,meet:34,place:26,hot:18}[kind]||24;
+ var score=base+Math.min(6,state.noteSeq*0.15)-(words.length>8?(words.length-8)*2:0);
+ state.notePool.push({en:en,ko:ko||"",kind:kind||"place",
+  label:label||notePlaceLabel(),key:key,score:score,seq:state.noteSeq++});
+ if(state.notePool.length>48)state.notePool.splice(0,state.notePool.length-48)}
+function curateNotes(){
+ if(!state.notePool.length)return;
+ var sorted=state.notePool.slice().sort(function(a,b){
+  return b.score-a.score||a.seq-b.seq});
+ var picked=[],perLabel={},mine=0;
+ for(var i=0;i<sorted.length&&picked.length<5;i++){var n=sorted[i];
+  if(n.kind==="mine"&&mine>=2)continue;
+  if(n.kind!=="mine"&&(perLabel[n.label]||0)>=1)continue;
+  picked.push(n);perLabel[n.label]=(perLabel[n.label]||0)+1;
+  if(n.kind==="mine")mine++}
+ for(var j=0;j<sorted.length&&picked.length<5;j++)
+  if(picked.indexOf(sorted[j])<0)picked.push(sorted[j]);
+ picked.sort(function(a,b){return a.seq-b.seq}); /* trip order, like a story */
+ state.notes=picked}
+/* Rohee's own English is the most precious expression of the trip:
+   whole little sentences she said herself go into the pool too. */
+function captureMyExpression(text){
+ var t=String(text||"").trim();
+ var latin=(t.match(/[A-Za-z']+/g)||[]).length;
+ var hangul=(t.match(/[가-힣]/g)||[]).length;
+ if(latin<3||hangul>latin)return;
+ t=t.replace(/\s+/g," ");
+ t=t.charAt(0).toUpperCase()+t.slice(1);
+ if(!/[.!?]$/.test(t))
+  t+=(/^(what|where|when|who|why|how|can|do|does|is|are)\b/i.test(t)?"?":".");
+ addNote(t,"내가 직접 말한 표현이야!","mine","내가 한 말")}
 /* ---------- globe ---------- */
 var stage=$("#globeStage"),canvas=$("#globe"),ctx=canvas.getContext("2d");
 var rotLon=105,rotLat=22,vel=0.06,dragging=false,lastX=0,lastY=0,moved=0;
@@ -1569,7 +1679,8 @@ function startTrip(){state.stop=0;state.visitedStops={};if(!state.startedAt)stat
  state.tripNo++;
  state.pendingQ=null;state.lastTopic="";state.praiseBag=[];
  state.sincePraise=0;state.quietStreak=0;state.goodStreak=0;state.askedName=0;
- state.notes=[];state.noteRepeat={};state.likes=[];
+ state.notes=[];state.noteRepeat={};state.notePool=[];state.noteSeq=0;state.likes=[];
+ if(typeof clearNoteRecordings==="function")clearNoteRecordings();
  pendingPlace=null;pendingRide=null;pendingFinish=false;pendingMeet=false;pendingOffer=null;
  state.afterArrival=null;state.lastAction=null;
  state.prevPlace="";
@@ -1879,9 +1990,11 @@ function enterStop(first,deferIntro,how){var c=state.country,s=stopData();state.
     friendAct(after.kind||"bounce",3800)}
    friendSay(after.line,after.ko||"");
    state.talksAtStop++;maybeSuggest(5200)},4400)}
- addNote(pickFresh("note-"+c.id+"-"+state.stop,[
-   "This is a "+thing+".","Look! "+pd.look,pd.find.replace(/\?$/,".")]),
-  "이건 "+s[3]+"이야.");
+ var noteOpts=["This is a "+thing+".","Look! "+pd.look,
+   pd.find.replace(/\?$/,".")].filter(function(t){
+   return t.split(/\s+/).length<=10});
+ if(noteOpts.length)addNote(pickFresh("note-"+c.id+"-"+state.stop,noteOpts),
+  "이건 "+s[3]+"이야.","place",s[0]);
 }
 /* Walking to the next landmark, in every country: the friend says
    "Let's go see the Taj Mahal!" and walks INTO the picture — toward
@@ -2017,8 +2130,11 @@ function hotspot(i){if(traveling)return;pendingMeet=false;var s=stopData(),thing
  var hotLine=pickFresh("hot-"+c.id+"-"+state.stop+"-"+i+"-"+Math.min(tap,3),pool);
  if(/^Photo time/.test(hotLine))photoPose();
  friendSay(hotLine,"봐! 이건 "+s[3]+"이야.");
- addNote(pickFresh("hotnote-"+c.id+"-"+state.stop,[d.look,d.find.replace(/\?$/,"."),"Look! This is a "+thing+"."]),
-  "봐! 이건 "+s[3]+"이야.");
+ var hotOpts=[d.look,d.find.replace(/\?$/,"."),
+  "Look! This is a "+thing+"."].filter(function(t){
+  return t.split(/\s+/).length<=10});
+ if(hotOpts.length)addNote(pickFresh("hotnote-"+c.id+"-"+state.stop,hotOpts),
+  "봐! 이건 "+s[3]+"이야.","hot",s[0]);
  state.talksAtStop++;maybeSuggest(3400)}
 /* who stands here: this stop's own person, in this country's clothing
    for this job — never the same face at every landmark */
@@ -2065,7 +2181,7 @@ function meetPerson(){if(traveling)return;pendingMeet=false;var s=stopData();
    :pickFresh("person-"+key,personLines(s));
   ls.classList.add("speaking");
   line=friendSay(line,s[7],s[5]);
-  addNote(line,s[7]);
+  addNote(s[6],s[7],"meet",s[0]);
   state.talksAtStop++;maybeSuggest(5000);
   setTimeout(function(){ls.classList.remove("speaking")},
    Math.min(6000,1000+line.split(/\s+/).length*420))},wait)}
@@ -2512,7 +2628,7 @@ function rideToPlace(idx){
  rideAfter(token,t,function(){
   if(v.type==="boat")$("#gangplank").classList.add("show");
   else if(!v.open){$("#vehicleDoor").classList.add("open");sfxDoor(true)}
-  addNote("Hop on the "+v.name+"!",v.ko+"에 타자!")});
+  addNote("Hop on the "+v.name+"!",v.ko+"에 타자!","vehicle",v.ko+" 타기")});
  t+=550;
  rideAfter(token,t,function(){
   var vr=stage.getBoundingClientRect(),d=v.door||{};
@@ -4499,6 +4615,7 @@ function doAction(a){
  return false}
 function roheeSays(text){text=(text||"").trim();if(!text||traveling)return;
  logLine("로희",text);state.lastUser=text;state.suggestToken++;
+ captureMyExpression(text);
  var lowText=text.toLowerCase();
  if(pendingLeave){
   var leave=pendingLeave;pendingLeave=null;
@@ -4581,7 +4698,7 @@ function roheeSays(text){text=(text||"").trim();if(!text||traveling)return;
     "Do you want to see it here?"])
    :placeFollowUp())}
  var said=friendSay(praise+reply.en+followUp,reply.ko||"");
- if(reply.note)addNote(reply.note[0],reply.note[1]);
+ if(reply.note)addNote(reply.note[0],reply.note[1],"reply");
  /* remember what she likes, so next visit's greeting can bring it up */
  var liked=likeObject(lowText);
  if(liked&&state.country){var mem=state.countryMemory[state.country.id]||
@@ -4701,18 +4818,23 @@ function finishTrip(){if(traveling)return;if(typeof stopMic==="function")stopMic
   friendSay("Let us see one more place! Come on!","한 곳만 더 보자! 이리 와!");
   var nxt=nextInRoute();
   if(nxt>=0)setTimeout(function(){travelToPlace(nxt)},1200);return}
+ curateNotes(); /* the trip is over: pick today's five key expressions */
  var isNew=!state.stamps[c.id];state.stamps[c.id]=true;state.done[c.id]=true;addStars(5);
  var count=Object.keys(state.stamps).length;
  $("#celebrateImg").src="assets/"+c.id+".jpg";
  $("#celebrateTitle").textContent=c.ko+" 도장 쾅!";
- var en="You did it! "+count+(count===1?" stamp":" stamps")+"!";
- var ko="해냈어! "+c.ko+" 여행 끝! 여권에 도장이 찍혔어.";
+ var en="That was so fun! You did it! "+count+(count===1?" stamp":" stamps")+"!";
+ var ko="정말 재미있었어! 해냈어! "+c.ko+" 여행 끝! 여권에 도장이 찍혔어. 이제 오늘 표현을 듣고 따라 말해보자!";
  if(count%2===0&&isNew){en+=" Show Mommy for a sticker!";
   ko+=" 도장 "+count+"개! 엄마한테 보여줘! 엄마가 스티커를 줘!";state.pendingSticker=true}
  $("#celebrateEn").textContent=en;$("#celebrateKo").textContent=ko;
  $("#overlay").classList.add("on");speak(en,{interrupt:true});confetti();
  logLine("여행 완료",c.ko+" · 도장 "+count+"개 · 배운 표현 "+state.notes.length+"개")}
 $("#celebrateOk").addEventListener("click",function(){$("#overlay").classList.remove("on");show("passport")});
+$("#celebrateNotes").addEventListener("click",function(){
+ $("#overlay").classList.remove("on");show("notebook");
+ var opts=voiceFor(state.friend);opts.interrupt=true;
+ speak("That was so fun! Let's say our words together!",opts)});
 function confetti(){var box=$("#confetti");box.innerHTML="";var cols=["#ff6b9d","#ffc93c","#4db8ff","#3fd0a7","#8b7cf6"];
  for(var i=0;i<60;i++){var d=document.createElement("i");d.style.left=Math.random()*100+"%";
   d.style.background=cols[i%5];d.style.animationDuration=(1.6+Math.random()*1.6)+"s";d.style.animationDelay=(Math.random()*0.5)+"s";box.appendChild(d)}
@@ -4730,20 +4852,219 @@ function renderPassport(){$("#passportGrid").innerHTML=COUNTRIES.map(function(c)
  var gods=Object.keys(state.godStickers);
  $("#godRow").innerHTML=gods.length?gods.map(function(g){return '<span class="sticker">'+esc(g)+" 스티커</span>"}).join(""):
   '<span style="color:#93a9c6">그리스에 가면 신 스티커를 모을 수 있어!</span>'}
-function renderNotes(){var g=$("#noteGrid");
- if(!state.notes.length){g.innerHTML='<div class="empty">아직 표현이 없어. 여행을 가면 오늘 쓴 표현 5개가 여기에 모여!</div>';return}
- g.innerHTML=state.notes.map(function(n,i){var r=state.noteRepeat[i]||0;
-  return '<div class="notecard"><div class="en">'+esc(n.en)+'</div><div class="ko">'+esc(n.ko)+"</div>"+
-  '<div class="row"><button class="listen" data-listen="'+i+'"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>듣기</button>'+
-  '<button class="repeat" data-repeat="'+i+'">따라 말했어요 ('+r+"/3)</button>"+
-  (r>=3?'<span style="font-size:22px;color:#e8a200">★</span>':"")+"</div></div>"}).join("");
- g.querySelectorAll("[data-listen]").forEach(function(b){b.addEventListener("click",function(){speak(state.notes[+b.getAttribute("data-listen")].en,{interrupt:true})})});
- g.querySelectorAll("[data-repeat]").forEach(function(b){b.addEventListener("click",function(){
-  var i=+b.getAttribute("data-repeat");state.noteRepeat[i]=(state.noteRepeat[i]||0)+1;
-  if(state.noteRepeat[i]===3){addStars(1);speak("Star for you!",{interrupt:true})}
-  else speak(state.notes[i].en,{interrupt:true});
-  renderNotes()})})}
-function renderParent(){renderVoicePicker();var mins=state.startedAt?Math.max(0,Math.round((Date.now()-state.startedAt)/60000)):0;
+/* ---------- notebook practice: listen -> record -> hear yourself ----------
+   Each expression: hear the friend say it, tap 따라 말하기 and say it
+   while it records (the bars dance with her voice, and it stops by
+   itself a moment after she finishes), then her own voice plays back
+   so she can check her pronunciation. 번갈아 듣기 plays the friend and
+   then Rohee back to back for comparison. Recordings live only in
+   memory for this sitting — nothing is saved or sent anywhere. */
+var noteRecordings={},noteAudio=null,notePraise="",notePraiseTimer=null;
+var noteRecDenied=false,compareTimer=null;
+var noteRec={en:null,idx:-1,recorder:null,stream:null,chunks:[],timer:null,
+ raf:0,ctx:null,analyser:null,startedAt:0,heard:false,lastVoiceAt:0,autoplay:true};
+function canRecordNote(){return !!(navigator.mediaDevices&&
+ navigator.mediaDevices.getUserMedia&&window.MediaRecorder)}
+function getNoteAudio(){if(!noteAudio){noteAudio=new Audio();noteAudio.preload="auto";
+  noteAudio.addEventListener("ended",function(){
+   if(notePraise){var praise=notePraise;notePraise="";
+    clearTimeout(notePraiseTimer);
+    var opts=voiceFor(state.friend);opts.interrupt=true;speak(praise,opts)}})}
+ return noteAudio}
+function noteHint(i,msg){var el=document.querySelector('[data-notehint="'+i+'"]');
+ if(el)el.textContent=msg}
+function stopNotePlayback(){clearTimeout(compareTimer);compareTimer=null;
+ if(noteAudio){try{noteAudio.pause();noteAudio.currentTime=0}catch(e){}}}
+function clearNoteRecordings(){
+ if(noteRec.recorder)finishNoteRecording(false);
+ stopNotePlayback();notePraise="";
+ for(var en in noteRecordings)
+  try{URL.revokeObjectURL(noteRecordings[en].url)}catch(e){}
+ noteRecordings={}}
+function listenNote(i,slow){var n=state.notes[i];if(!n||noteRec.en)return;
+ stopNotePlayback();
+ var opts=voiceFor(state.friend);opts.interrupt=true;opts.rateMul=slow?0.66:1;
+ speak(n.en,opts)}
+function playMyVoice(i){var n=state.notes[i];
+ if(!n||!noteRecordings[n.en]||noteRec.en)return;
+ stopSpeech();var a=getNoteAudio();a.src=noteRecordings[n.en].url;
+ var played=a.play();
+ if(played&&played.catch)played.catch(function(){
+  noteHint(i,"내 목소리 버튼을 한 번 더 눌러봐!")})}
+function compareNote(i){var n=state.notes[i];
+ if(!n||!noteRecordings[n.en]||noteRec.en)return;
+ listenNote(i,false);
+ var tries=0;
+ var wait=function(){tries++;
+  if(!speechBusy&&!speechQueue.length&&tries>3){playMyVoice(i);return}
+  if(tries>44)return;
+  compareTimer=setTimeout(wait,250)};
+ compareTimer=setTimeout(wait,250)}
+function toggleNoteRecord(i){var n=state.notes[i];if(!n)return;
+ if(noteRec.en===n.en){finishNoteRecording(true);return}
+ if(noteRec.en){finishNoteRecording(false);
+  setTimeout(function(){toggleNoteRecord(i)},500);return}
+ if(!canRecordNote()){noteRecDenied=true;renderNotes();
+  noteHint(i,"이 기기에서는 녹음이 안 돼. 듣고 크게 따라 말해봐!");return}
+ stopSpeech();stopNotePlayback();notePraise="";
+ noteHint(i,"마이크를 켜고 있어…");
+ navigator.mediaDevices.getUserMedia(
+  {audio:{echoCancellation:true,noiseSuppression:true}})
+ .then(function(stream){
+  if(!$("#scr-notebook").classList.contains("on")){
+   stream.getTracks().forEach(function(t){try{t.stop()}catch(e){}});return}
+  noteRec.en=n.en;noteRec.idx=i;noteRec.stream=stream;noteRec.chunks=[];
+  noteRec.heard=false;noteRec.startedAt=Date.now();
+  noteRec.lastVoiceAt=Date.now();noteRec.autoplay=true;
+  var mime="";
+  try{if(MediaRecorder.isTypeSupported("audio/webm;codecs=opus"))
+    mime="audio/webm;codecs=opus";
+   else if(MediaRecorder.isTypeSupported("audio/mp4"))mime="audio/mp4"}catch(e){}
+  var rec;
+  try{rec=mime?new MediaRecorder(stream,{mimeType:mime})
+              :new MediaRecorder(stream)}
+  catch(e){rec=new MediaRecorder(stream)}
+  noteRec.recorder=rec;
+  rec.ondataavailable=function(e){
+   if(e.data&&e.data.size)noteRec.chunks.push(e.data)};
+  rec.onstop=function(){onNoteRecorded(i,n.en)};
+  rec.start(200);
+  renderNotes(); /* the card turns into "말해봐!" with dancing bars */
+  startNoteLevel(i,stream);
+  clearTimeout(noteRec.timer);
+  noteRec.timer=setTimeout(function(){finishNoteRecording(true)},12000)})
+ .catch(function(){noteRecDenied=true;renderNotes();
+  noteHint(i,"마이크 사용을 허락해줘야 녹음할 수 있어. 그래도 듣고 따라 말해봐!")})}
+function startNoteLevel(i,stream){
+ try{var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
+  var ctx=new AC();noteRec.ctx=ctx;
+  if(ctx.state==="suspended")ctx.resume();
+  var src=ctx.createMediaStreamSource(stream),an=ctx.createAnalyser();
+  an.fftSize=256;src.connect(an);noteRec.analyser=an;
+  var data=new Uint8Array(an.frequencyBinCount);
+  var step=function(){
+   if(!noteRec.en||noteRec.analyser!==an)return;
+   an.getByteTimeDomainData(data);
+   var sum=0;
+   for(var k=0;k<data.length;k++){var v=(data[k]-128)/128;sum+=v*v}
+   var rms=Math.sqrt(sum/data.length),now=Date.now();
+   if(rms>0.032){noteRec.heard=true;noteRec.lastVoiceAt=now}
+   var bars=document.querySelectorAll('[data-levelbar="'+i+'"] i');
+   bars.forEach(function(b,j){
+    b.style.height=(4+Math.min(18,rms*240*(0.55+0.18*j)))+"px"});
+   /* she finished speaking: stop by itself and play her voice back */
+   if(noteRec.heard&&now-noteRec.startedAt>1600&&
+      now-noteRec.lastVoiceAt>2800){finishNoteRecording(true);return}
+   noteRec.raf=requestAnimationFrame(step)};
+  step()}catch(e){}}
+function finishNoteRecording(autoplay){
+ if(!noteRec.recorder)return;
+ noteRec.autoplay=autoplay;
+ clearTimeout(noteRec.timer);cancelAnimationFrame(noteRec.raf);
+ try{if(noteRec.recorder.state!=="inactive")noteRec.recorder.stop();
+  else onNoteRecorded(noteRec.idx,noteRec.en)}
+ catch(e){onNoteRecorded(noteRec.idx,noteRec.en)}}
+function onNoteRecorded(i,en){
+ var chunks=noteRec.chunks,stream=noteRec.stream;
+ var elapsed=Date.now()-noteRec.startedAt,autoplay=noteRec.autoplay;
+ noteRec.en=null;noteRec.recorder=null;noteRec.stream=null;noteRec.chunks=[];
+ if(noteRec.ctx){try{noteRec.ctx.close()}catch(e){}
+  noteRec.ctx=null;noteRec.analyser=null}
+ if(stream)stream.getTracks().forEach(function(t){try{t.stop()}catch(e){}});
+ var blob=chunks.length?
+  new Blob(chunks,{type:chunks[0].type||"audio/webm"}):null;
+ if(!blob||blob.size<700||elapsed<450){renderNotes();
+  noteHint(i,"목소리가 너무 작았어. 마이크 가까이서 다시 말해봐!");return}
+ if(noteRecordings[en])
+  try{URL.revokeObjectURL(noteRecordings[en].url)}catch(e){}
+ noteRecordings[en]={url:URL.createObjectURL(blob)};
+ var count=(state.noteRepeat[en]||0)+1;state.noteRepeat[en]=count;
+ if(count===3){addStars(1);notePraise="Star for you! Great job!"}
+ else if(count===1)notePraise=["Wow! Listen to you!",
+  "That sounds great!","You did it! Listen!"][Math.floor(Math.random()*3)];
+ else notePraise="";
+ clearTimeout(notePraiseTimer);
+ notePraiseTimer=setTimeout(function(){notePraise=""},9000);
+ renderNotes();
+ noteHint(i,count>=3?"별 완성! 내 목소리를 들어봐!":
+  "녹음됐어! 내 목소리를 들어봐. ("+count+"/3)");
+ if(autoplay)playMyVoice(i);else notePraise=""}
+function manualNoteRepeat(i){var n=state.notes[i];if(!n)return;
+ var count=(state.noteRepeat[n.en]||0)+1;state.noteRepeat[n.en]=count;
+ if(count===3){addStars(1);
+  var opts=voiceFor(state.friend);opts.interrupt=true;
+  speak("Star for you! Great job!",opts)}
+ renderNotes();
+ noteHint(i,count>=3?"별 완성! 정말 잘했어!":"잘했어! ("+count+"/3) 한 번 더 해볼까?")}
+$("#notePlayAll").addEventListener("click",function(){
+ curateNotes();if(!state.notes.length||noteRec.en)return;
+ stopNotePlayback();
+ state.notes.forEach(function(n,i){
+  var opts=voiceFor(state.friend);opts.interrupt=(i===0);
+  speak(n.en,opts)})});
+function renderNotes(){curateNotes();var g=$("#noteGrid");
+ var doneCount=state.notes.filter(function(n){
+  return (state.noteRepeat[n.en]||0)>=3}).length;
+ $("#noteProgress").textContent=state.notes.length?
+  "오늘 표현 "+state.notes.length+"개 · 별 "+doneCount+"/"+state.notes.length:"";
+ if(!state.notes.length){
+  g.innerHTML='<div class="empty">아직 표현이 없어. 여행을 가면 오늘 만난 주요 표현이 여기에 모여!</div>';
+  return}
+ var spk='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4z"/></svg>';
+ var mic='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2z"/></svg>';
+ var play='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+ g.innerHTML=state.notes.map(function(n,i){
+  var r=Math.min(3,state.noteRepeat[n.en]||0);
+  var hasRec=!!noteRecordings[n.en];
+  var recording=noteRec.en===n.en;
+  var dots="";
+  for(var d=0;d<3;d++)dots+='<span class="'+(d<r?"":"off")+'">●</span>';
+  var hint=recording?"말해봐! 다 말하면 저절로 멈추고 내 목소리가 나와.":
+   hasRec?"친구 목소리랑 내 목소리를 번갈아 들어봐!":"";
+  return '<div class="notecard'+(n.kind==="mine"?" mine":"")+
+   (recording?" recording":"")+'">'+
+   '<div class="note-top"><span class="note-chip">'+esc(n.label||"오늘 표현")+"</span>"+
+   '<span class="note-dots" aria-label="'+r+'/3">'+dots+"</span>"+
+   (r>=3?'<span class="note-star">★</span>':"")+"</div>"+
+   '<div class="en">'+esc(n.en)+'</div><div class="ko">'+esc(n.ko)+"</div>"+
+   '<div class="row main-row">'+
+   '<button class="listen" data-listen="'+i+'">'+spk+"듣기</button>"+
+   '<button class="recordbtn'+(recording?" rec":"")+'" data-record="'+i+'">'+
+    mic+(recording?"말해봐! ■ 끝내기":hasRec?"다시 녹음하기":"따라 말하기")+"</button>"+
+   "</div>"+
+   '<div class="row sub-row">'+
+   '<button class="myvoice" data-playmine="'+i+'"'+(hasRec?"":" disabled")+">"+
+    play+"내 목소리</button>"+
+   '<button class="comparebtn" data-compare="'+i+'"'+(hasRec?"":" disabled")+
+    ">번갈아 듣기</button>"+
+   '<button class="slowbtn" data-slow="'+i+'">느리게</button>'+
+   "</div>"+
+   (noteRecDenied&&!recording?
+    '<button class="manualbtn" data-manual="'+i+'">말했어요 ('+r+"/3)</button>":"")+
+   '<div class="note-hint'+(hint?"":" empty-hint")+'">'+
+    (recording?'<span class="levelbars" data-levelbar="'+i+
+     '"><i></i><i></i><i></i><i></i><i></i></span>':"")+
+    '<span data-notehint="'+i+'">'+hint+"</span></div>"+
+   "</div>"}).join("");
+ g.querySelectorAll("[data-listen]").forEach(function(b){
+  b.addEventListener("click",function(){
+   listenNote(+b.getAttribute("data-listen"),false)})});
+ g.querySelectorAll("[data-slow]").forEach(function(b){
+  b.addEventListener("click",function(){
+   listenNote(+b.getAttribute("data-slow"),true)})});
+ g.querySelectorAll("[data-record]").forEach(function(b){
+  b.addEventListener("click",function(){
+   toggleNoteRecord(+b.getAttribute("data-record"))})});
+ g.querySelectorAll("[data-playmine]").forEach(function(b){
+  b.addEventListener("click",function(){
+   playMyVoice(+b.getAttribute("data-playmine"))})});
+ g.querySelectorAll("[data-compare]").forEach(function(b){
+  b.addEventListener("click",function(){
+   compareNote(+b.getAttribute("data-compare"))})});
+ g.querySelectorAll("[data-manual]").forEach(function(b){
+  b.addEventListener("click",function(){
+   manualNoteRepeat(+b.getAttribute("data-manual"))})})}
+function renderParent(){curateNotes();renderVoicePicker();var mins=state.startedAt?Math.max(0,Math.round((Date.now()-state.startedAt)/60000)):0;
  $("#kvTime").textContent=mins+"분";$("#kvTalk").textContent=state.talkCount+"번";
  $("#kvStamp").textContent=Object.keys(state.stamps).length+"개";$("#kvLevel").textContent=state.level+"단계";
  $("#parentAlert").innerHTML=state.pendingSticker?
