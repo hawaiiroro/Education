@@ -880,7 +880,7 @@ body.travel-mode .wrap{max-width:none;padding:0}
   </div>
  </section>
 
- <p class="footer-note">발음은 어느 나라 친구든 미국식 발음으로 또박또박 말해줘요 · 틀려도 지적하지 않고 예쁜 문장으로 다시 말해줘요 · v22</p>
+ <p class="footer-note">발음은 어느 나라 친구든 미국식 발음으로 또박또박 말해줘요 · 틀려도 지적하지 않고 예쁜 문장으로 다시 말해줘요 · v23</p>
 </div>
 
 <div class="overlay" id="overlay">
@@ -1103,7 +1103,7 @@ function placeDetail(c,idx){var d=(PLACE_CHAT[c.id]||[])[idx];
 "use strict";
 var $=function(s){return document.querySelector(s)};
 var state={country:null,friend:null,friendImg:"",friendGender:"girl",level:4,locked:false,stop:0,done:{},stamps:{},godStickers:{},stickers:0,pendingSticker:false,stars:0,talkCount:0,notes:[],noteRepeat:{},notePool:[],noteSeq:0,log:[],rapportIdx:0,goodStreak:0,quietStreak:0,startedAt:null,rested:false,lastSay:"",lastKo:"",who:"",visitedStops:{},
- asked:{},metPeople:{},hotTaps:{},praiseBag:[],lastPraise:"",lastQuestion:"",
+ asked:{},qTrip:{},qFamilyTrip:{},qLastIntent:"",metPeople:{},hotTaps:{},praiseBag:[],lastPraise:"",lastQuestion:"",
  usedLines:{},pendingQ:null,lastTopic:"",sincePraise:0,depth:1,askedName:0,
  tripNo:0,freshMemory:{},rapportLeft:0,likes:[],lastUser:"",
  route:[],talksAtStop:0,suggestAfter:4,suggestSkip:0,transitions:0,
@@ -1113,6 +1113,163 @@ var state={country:null,friend:null,friendImg:"",friendGender:"girl",level:4,loc
  cardPhotos:null,friendTapCount:0,lastFriendTap:0,afterArrival:null,lastAction:null};
 COUNTRIES.forEach(function(c){if(c.visited)state.done[c.id]=true});
 function esc(s){return String(s).replace(/[&<>"']/g,function(m){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]})}
+/* ---------- v23: questions never repeat ----------
+   The friend used to fall back to "What do you see?" / "What else do
+   you see?" again and again. Now every question she (or a local
+   person) actually asks is remembered by INTENT — "What do you see
+   here?", "What do you see first?" and "What else do you see?" are
+   one intent, asked at most once in a trip. Recent intents are also
+   kept in localStorage, so the next trip starts with different
+   questions too. Every new question is chosen by pickQuestion from
+   candidates that fit the place, the situation, and Rohee's last
+   words: senses (hear / smell / feel), likes and choices, actions
+   (closer / photo / count), memories, find-it games, feelings and
+   comparisons — rotating families so the conversation stays a real
+   back-and-forth, never the same question on loop. */
+var Q_KEY="rohee-questions-v1";
+var qEver=(function(){try{var raw=localStorage.getItem(Q_KEY);
+ var arr=raw?JSON.parse(raw):null;
+ if(arr&&Array.isArray(arr))return arr.filter(function(x){
+  return typeof x==="string"}).slice(-120)}catch(e){}
+ return[]})();
+function qIntent(q){var s=String(q||"").toLowerCase().replace(/\s+/g," ").trim()
+ .replace(/[.!?]+$/,"").replace(/^(tell me|hmm|and|oh|wow|so|then),?\s+/,"");
+ if(/what (else )?do you see|what can you see/.test(s))return"see-what";
+ if(/what (else )?(sound )?do you hear/.test(s))return"hear-what";
+ if(/can you hear/.test(s))return"hear:"+s;
+ if(/what (else )?do you smell|what does it smell like|how does it smell/.test(s))return"smell-what";
+ if(/how do you feel|make you feel/.test(s))return"feel-you";
+ if(/how does .* feel|can you feel/.test(s))return"feel-how";
+ if(/what colors?\b.*\bdo you like\b|which color/.test(s))return"color-like";
+ if(/what colors?\b/.test(s)&&/paint/.test(s))return"paint-colors";
+ if(/what colors?\b/.test(s))return"color-what";
+ if(/big or small/.test(s))return"size";
+ if(/do you like that (smell|sound)/.test(s))return"like-sense";
+ if(/which (one|place) do you like more/.test(s))return"like-more";
+ if(/do you like (it|that|this|them|here)\b/.test(s))return"like-it";
+ if(/do you like .* or /.test(s))return"choice:"+s.replace(/^do you like /,"");
+ if(/can you find/.test(s))return"find:"+s.replace(/^can you find /,"");
+ if(/take a photo|photo for mommy|want a photo/.test(s))return"photo";
+ if(/go (a little )?closer|come closer/.test(s))return"closer";
+ if(/shall we count|count with me|count them/.test(s))return"count";
+ if(/say (hello|hi) to/.test(s))return"hello:"+s.replace(/.*say (hello|hi) to /,"");
+ if(/have you (seen|been|heard)/.test(s))return"seen-before";
+ if(/different from home/.test(s))return"different-home";
+ if(/what do you want to look at/.test(s))return"look-first";
+ if(/what do you want to (try|eat)/.test(s))return"want-try";
+ if(/want to try/.test(s))return"try-it";
+ if(/what do (they|it) look like|what does it look like/.test(s))return"looks-like";
+ if(/tell me about it|tell me more/.test(s))return"tell-me";
+ if(/what do you think/.test(s))return"think";
+ if(/shall we look around|look around together/.test(s))return"look-around";
+ if(/walk in and look|go inside|walk inside/.test(s))return"enter";
+ if(/shall we ride|want to ride|ride it/.test(s))return"ride";
+ if(/can you draw|draw .* at home/.test(s))return"draw";
+ if(/cutest thing/.test(s))return"cute-thing";
+ if(/roa were here/.test(s))return"roa-here";
+ if(/song fits/.test(s))return"song-fits";
+ if(/hot pack/.test(s))return"hotpack-link";
+ if(/what shall we do|what do you want to do/.test(s))return"want-do";
+ if(/want to open|shall we open/.test(s))return"open-it";
+ if(/what sound does/.test(s))return"sound-of:"+s.replace(/^what sound does (the |a |an )?/,"");
+ var cf=s.match(/\b(loud or quiet|fast or slow|hot or cold|cold or hot|sweet or salty|sweet or sour|spicy or sweet|awake or sleeping|long or short)\b/);
+ if(cf)return"choice-feel:"+cf[1];
+ if(/can you do it|shall we try|ready to try/.test(s))return"try-together";
+ if(/shall we /.test(s))return"shall:"+s.replace(/^shall we /,"");
+ return s}
+function recordQuestion(q){var k=qIntent(q);if(!k)return;
+ state.qTrip[k]=(state.qTrip[k]||0)+1;
+ var fam=k.split(":")[0];
+ state.qFamilyTrip[fam]=(state.qFamilyTrip[fam]||0)+1;
+ state.qLastIntent=k;
+ qEver.push(k);if(qEver.length>120)qEver=qEver.slice(-120);
+ try{localStorage.setItem(Q_KEY,JSON.stringify(qEver))}catch(e){}}
+/* choose one question from fitting candidates: never an intent
+   already asked this trip, preferably not asked on recent trips,
+   preferably a family not used yet this trip, never the same family
+   twice in a row when there is a choice. Duplicate entries weigh
+   a candidate up (the place's own question counts double). */
+function pickQuestion(cands){
+ var seen={},list=[];
+ (cands||[]).forEach(function(q){if(!q)return;
+  if(seen[q]){seen[q].w++;return}
+  var k=qIntent(q),fam=k.split(":")[0],last=qEver.lastIndexOf(k);
+  var item={q:q,k:k,fam:fam,w:1,trip:state.qTrip[k]||0,
+   famTrip:state.qFamilyTrip[fam]||0,
+   recent:last<0?999:qEver.length-1-last};
+  seen[q]=item;list.push(item)});
+ if(!list.length)return"How do you feel here?";
+ var pool=list.filter(function(x){return x.trip===0});
+ if(pool.length){
+  var fresh=pool.filter(function(x){return x.recent>40});
+  if(fresh.length)pool=fresh;
+  var minFam=Math.min.apply(null,pool.map(function(x){return x.famTrip}));
+  pool=pool.filter(function(x){return x.famTrip===minFam});
+  var lastFam=(state.qLastIntent||"").split(":")[0];
+  var notLast=pool.filter(function(x){return x.fam!==lastFam});
+  if(notLast.length)pool=notLast;
+ }else{
+  var minTrip=Math.min.apply(null,list.map(function(x){return x.trip}));
+  pool=list.filter(function(x){
+   return x.trip===minTrip&&x.k!==state.qLastIntent});
+  if(!pool.length)pool=list.filter(function(x){return x.trip===minTrip});
+ }
+ var total=pool.reduce(function(a,x){return a+x.w},0),r=Math.random()*total;
+ for(var i=0;i<pool.length;i++){r-=pool[i].w;if(r<0)return pool[i].q}
+ return pool[pool.length-1].q}
+/* questions that fit THIS place's senses: its own sense question
+   first (weighted), then other ways into the same sense */
+function senseQuestions(d,s){
+ var q=d.senseQ,out=[q,q];
+ var tryQ=s?"Do you want to try the "+s[2]+"?":"Do you want to try it?";
+ if(/sound|hear/.test(q))out.push("What do you hear here?",
+  "Is it loud or quiet here?","Can you make that sound too?");
+ else if(/smell/.test(q))out.push("What does it smell like here?",
+  "Do you like that smell?");
+ else if(/feel/.test(q))out.push("How does it feel?",
+  "Do you like how it feels?");
+ else if(/color/.test(q))out.push("What color do you like here?",
+  "Which color is your favorite here?");
+ else if(/hot or cold|cold or hot/.test(q))out.push(tryQ,
+  "What does it smell like?");
+ else if(/sweet|salty|sour|spicy/.test(q))out.push(tryQ,
+  "Is it yummy?");
+ else if(/big or small|long or short/.test(q))out.push(
+  "Shall we go a little closer?","How do you feel here?");
+ else if(/fast or slow/.test(q))out.push("Shall we ride it?",
+  "What sound does it make?");
+ else if(/awake or sleeping/.test(q))out.push("Is it cute?",
+  "Do you like it?");
+ else out.push("How do you feel here?","Do you like it here?");
+ return out}
+function playQ(d){
+ return"Shall we "+d.play+(/together$/.test(d.play)?"?":" together?")}
+/* link this place to Rohee's own life */
+function roheeQuestions(c,s,d){
+ return["Can you draw the "+s[2]+" at home?",
+  "If Roa were here, what would she see?",
+  "Would your hot pack like it here?",
+  "What song fits this place?",
+  "What is the cutest thing here?",
+  "Shall we take a photo for Mommy?",
+  "What colors would you paint here?"]}
+/* every kind of question that fits standing in this place */
+function placeQuestions(c,s,d){
+ return[choiceQ(d),d.find].concat(senseQuestions(d,s),[
+  "Shall we walk in and look around?",
+  playQ(d),
+  "Shall we say hello to "+s[5]+"?",
+  "How do you feel here?",
+  "Do you like it here?",
+  "Is it different from home?",
+  "Shall we go a little closer?",
+  "Do you want to take a photo here?",
+  "What do you want to try here?",
+  "Can you find something pretty here?",
+  "Shall we count together here?",
+  "Have you seen a place like this before?",
+  "What do you want to look at first?"],
+  roheeQuestions(c,s,d))}
 /* ---------- stay alive: the screen must not go dark mid-chat ----------
    Talking needs no touches for a while — Rohee listens, thinks, speaks
    — so the phone's auto-lock used to dim and switch the screen off in
@@ -1173,8 +1330,10 @@ function recoverTrip(){
   fs.classList.remove("seated","walking","guiding");
   fs.style.opacity=1;fs.style.bottom="";fs.style.left="6%";
   state.depth=1;if(typeof applyPan==="function")applyPan();
-  friendSay("Oops, I tripped! I'm okay. What do you see here?",
-   "어이쿠, 넘어질 뻔했어! 괜찮아. 여기 뭐가 보여?");
+  friendSay("Oops, I tripped! I'm okay. "+pickQuestion([
+   "How do you feel here?","Do you like it here?",
+   "Shall we look around together?"]),
+   "어이쿠, 넘어질 뻔했어! 괜찮아. 같이 둘러보자.");
  }catch(e){
   try{micNote("괜찮아! 마이크를 눌러서 다시 말해줘.")}catch(e2){}}
  setTimeout(function(){recovering=false},600)}
@@ -2175,6 +2334,7 @@ function startTrip(){state.stop=0;state.visitedStops={};if(!state.startedAt)stat
     come out different every single visit */
  state.tripNo++;
  state.pendingQ=null;state.lastTopic="";state.praiseBag=[];
+ state.qTrip={};state.qFamilyTrip={};state.qLastIntent="";
  state.sincePraise=0;state.quietStreak=0;state.goodStreak=0;state.askedName=0;
  state.notes=[];state.noteRepeat={};state.notePool=[];state.noteSeq=0;state.likes=[];
  if(typeof clearNoteRecordings==="function")clearNoteRecordings();
@@ -2268,8 +2428,13 @@ function friendSay(en,ko,who){en=shortTurn(en);
  state.lastVoice=voiceFor(who);
  /* remember the question we just asked, so a short answer ("Yes!", "Red!")
     is understood as an answer to THAT question, like a real conversation */
- var qs=String(en).match(/[^.!?]*\?/g);
+ /* keep Mr. / Ms. inside their sentence, so "Shall we say hello
+    to Ms. Priya?" is remembered as that whole question */
+ var qs=String(en).replace(/\b(Mr|Ms|Mrs|Dr)\./g,"$1").match(/[^.!?]*\?/g);
  state.pendingQ=qs?{q:qs[qs.length-1].trim(),topic:state.lastTopic}:null;
+ /* every question actually asked is remembered by intent, whoever
+    asked it, so it is never asked again this trip (or soon after) */
+ if(qs)qs.forEach(function(q){recordQuestion(q)});
  /* voice only on the travel screen: the words are never shown as text */
  logLine(state.who,en);speak(en,state.lastVoice);
  /* every offer in this turn is remembered: if Rohee says yes to it —
@@ -2297,7 +2462,7 @@ function friendSay(en,ko,who){en=shortTurn(en);
   var lowSay=en.toLowerCase();
   if(/i can see|i see it too|did you see|see it too|right over there/.test(lowSay))
    guideLookAround(true);
-  else if(/look around|what do you see|what else do you see|what do you hear|what do you smell|can you find|look over there|come closer|go a little closer|look at .* with me|come with me|walk with me|follow me/.test(lowSay))
+  else if(/look around|what do you see|what else do you see|what do you hear|what do you smell|what does it smell|can you find|look over there|come closer|go a little closer|look at .* with me|come with me|walk with me|follow me|shall we count|what color|can you hear|listen again|smell it again/.test(lowSay))
    guideLookAround(false)}
  return en}
 function cap(w){w=String(w).trim();return w.charAt(0).toUpperCase()+w.slice(1)}
@@ -2417,22 +2582,15 @@ function greetingLine(c,s){
  var invite=pickFresh("greet-ride-"+c.id,[
   "Want to ride the "+veh.name+" with me?",
   "Shall we ride the "+veh.name+" first?",
-  "Let's ride the "+veh.name+"! Want to?",
+  "Let's ride the "+veh.name+" together?",
   "Hop on the "+veh.name+" with me?"]);
  return opener+(extra?" "+extra:"")+" "+invite}
 var pendingMeet=false;
 function placeKey(c,idx){return c.id+"-"+idx}
 function choiceQ(d){return "Do you like "+d.choiceA+" or "+d.choiceB+"?"}
 function roheeLink(c,s,d){
- /* link this place to Rohee's own life, a different link each time */
- return pickFresh("rohee-link-"+c.id+"-"+state.stop,[
-  "Can you draw the "+s[2]+" at home?",
-  "If Roa were here, what would she see?",
-  "Would your hot pack like it here?",
-  "What song fits this place?",
-  "What is the cutest thing here?",
-  "Shall we take a photo for Mommy?",
-  "What colors would you paint here?"])}
+ /* link this place to Rohee's own life, never the same link twice */
+ return pickQuestion(roheeQuestions(c,s,d))}
 function arrivalLine(c,s,how){
  /* Arriving at ANY landmark in ANY of the 13 countries sounds different
     every time — look closely / senses / a little story / pretend /
@@ -2455,7 +2613,10 @@ function arrivalLine(c,s,how){
  if(c.id==="greece"&&GODS[state.stop]){
   /* the god story in two short lines, then her turn */
   var pair=pickFresh("god-short-"+GODS[state.stop][0],GODS[state.stop][3]);
-  body=pair[0];ask=pair[1];
+  body=pair[0];
+  ask=pickQuestion([pair[1],pair[1],
+   "Do you like "+GODS[state.stop][0]+"?",
+   "What do you think about "+GODS[state.stop][0]+"?"]);
   return opener+" "+body+" "+ask}
  var angles=["look","sense","story","play","find","memory","rohee","person"];
  if(state.prevPlace&&state.prevPlace!==place)angles.push("compare");
@@ -2467,22 +2628,26 @@ function arrivalLine(c,s,how){
    "Look around with me!","Come on, look around with me!",
    "Look around with me at "+place+"!"]);
   body=d.look;
-  ask=pickFresh("arrive-lookq-"+c.id+"-"+state.stop,[
-   choiceQ(d),"What do you see first?","What do you see here?"]);
+  ask=pickQuestion([choiceQ(d),d.find,"Do you like it here?",
+   "How do you feel here?","Shall we go a little closer?",
+   "Do you want to take a photo here?",
+   "What do you want to look at first?"]);
  }else if(angle==="sense"){
-  body=d.sense;ask=d.senseQ;
+  body=d.sense;ask=pickQuestion(senseQuestions(d,s));
  }else if(angle==="story"){
   body=d.story;
-  ask=pickFresh("arrive-storyq",[
-   "What do you think?","Did you know that?","Isn't that interesting?"]);
+  ask=pickQuestion(["What do you think?","Did you know that?",
+   "Isn't that interesting?","Have you heard that story before?",
+   "What part do you like?","Can you tell me about it?"]);
  }else if(angle==="play"){
   body="Let's "+d.play+".";
-  ask=pickFresh("arrive-playq",[
-   "Can you do it with me?","Shall we try together?","Ready to try with me?"]);
+  ask=pickQuestion(["Can you do it with me?","Shall we try together?",
+   "Ready to try with me?",playQ(d)]);
  }else if(angle==="find"){
   body=pickFresh("arrive-find-"+c.id+"-"+state.stop,[
    "Find-it game time!","Let's play find-it here.","Eyes ready?"]);
-  ask=d.find;
+  ask=pickQuestion([d.find,d.find,"Can you find something pretty here?",
+   "Shall we count together here?"]);
  }else if(angle==="memory"){
   body=pickFresh("arrive-mem-"+c.id+"-"+state.stop,[
    "I came here with my grandma once.",
@@ -2490,8 +2655,9 @@ function arrivalLine(c,s,how){
    "My friend and I played here before.",
    visits>1?"Last time, you smiled so big here.":
     "I dreamed of coming here with you!"]);
-  ask=pickFresh("arrive-memq-"+c.id+"-"+state.stop,[
-   choiceQ(d),"What shall we do first?","Shall we look around?"]);
+  ask=pickQuestion([choiceQ(d),"What shall we do first?",
+   "Shall we look around?","Do you want to take a photo first?",
+   "Shall we go a little closer first?"]);
  }else if(angle==="rohee"){
   body=pickFresh("arrive-rohee-"+c.id+"-"+state.stop,[d.look,d.sense]);
   ask=roheeLink(c,s,d);
@@ -2500,12 +2666,13 @@ function arrivalLine(c,s,how){
    "Look, "+s[5]+" is here!",
    "See "+s[5]+" over there?",
    s[5]+" is waving at us!"]);
-  ask="Shall we say hello?";
+  ask="Shall we say hello to "+s[5]+"?";
   pendingMeet=true;
  }else{ /* compare with the place we just came from */
   body="This is different from "+state.prevPlace+".";
-  ask=pickFresh("arrive-compareq",[
-   "Which place do you like more?","What is different here?","Do you like it here too?"]);
+  ask=pickQuestion(["Which place do you like more?",
+   "What is different here?","Do you like it here too?",
+   "How does it feel here?","Is it different from home?"]);
  }
  return opener+" "+body+" "+ask}
 function enterStop(first,deferIntro,how){var c=state.country,s=stopData();state.visitedStops[state.stop]=true;
@@ -2662,10 +2829,11 @@ function enterHere(){
   setTimeout(function(){
    fs.classList.remove("walking");
    traveling=false;bgZoomLock=false;box.classList.remove("traveling");
-   friendSay(pickFresh("inside-"+c.id+"-"+state.stop,[
-     "Wow, we are inside "+s[1]+"! "+choiceQ(d),
-     "Look around! "+d.look+" What do you see?",
-     "Inside at last! "+d.senseQ]),
+   var inBody=pickFresh("inside-body-"+c.id+"-"+state.stop,[
+     "Wow, we are inside "+s[1]+"!","Inside at last!",d.look,d.sense]);
+   friendSay(inBody+" "+pickQuestion([choiceQ(d),d.find,
+     "Do you like it here?","How do you feel here?",
+     "Shall we go a little closer?"].concat(senseQuestions(d,s))),
     "우와, 안에 들어왔어! 같이 구경하자!");
    state.talksAtStop++;maybeSuggest(6000);
   },1950);
@@ -2697,23 +2865,36 @@ function hotspot(i){if(traveling)return;pendingMeet=false;var s=stopData(),thing
  var tap=state.hotTaps[key]=(state.hotTaps[key]||0)+1;
  /* each sparkle is a different way into THIS place, and tapping again
     goes deeper instead of repeating: look, sense, play, story, find */
- var lines=[
-  ["Look around with me! "+d.look+" What do you see?",
-   d.look+" What do you see?",
-   d.story+" What do you think?"],
-  [d.sense+" "+d.senseQ,
-   "Shh, listen. "+d.senseQ,
-   d.sense+" Do you like it here?"],
-  ["Let's "+d.play+"! Can you do it with me?",
-   d.find,
-   "Photo time! One, two, three, cheese!"]];
- var pool=lines[i%3].concat([
-  roheeLink(c,s,d),
-  "This is my favorite spot at "+s[1]+". Is it yours too?",
-  d.story+" "+choiceQ(d)]);
- var hotLine=pickFresh("hot-"+c.id+"-"+state.stop+"-"+i+"-"+Math.min(tap,3),pool);
- if(/^Photo time/.test(hotLine))photoPose();
- friendSay(hotLine,"봐! 이건 "+s[3]+"이야.");
+ /* each sparkle is a different way into THIS place — look, senses,
+    play — and the question is always one she has not been asked
+    yet this trip, never "What do you see?" on loop */
+ var hotBody,hotQ;
+ if(i%3===0){
+  hotBody=pickFresh("hot-body-"+c.id+"-"+state.stop+"-0",
+   [d.look,d.story,"This is my favorite spot at "+s[1]+"."]);
+  hotQ=pickQuestion([choiceQ(d),d.find,"Do you like it here?",
+   "Shall we go a little closer?","What color do you like here?",
+   "How do you feel here?"].concat(roheeQuestions(c,s,d)));
+ }else if(i%3===1){
+  hotBody=pickFresh("hot-body-"+c.id+"-"+state.stop+"-1",
+   [d.sense,"Shh, listen.","Mmm, feel this place with me."]);
+  hotQ=pickQuestion(senseQuestions(d,s).concat(
+   ["Do you like it here?","How do you feel here?"]));
+ }else{
+  var hotKind=pickFresh("hot-kind-"+c.id+"-"+state.stop,
+   ["play","find","photo"]);
+  if(hotKind==="photo"){hotBody="Photo time! One, two, three, cheese!";
+   hotQ="";photoPose()}
+  else if(hotKind==="find"){
+   hotBody=pickFresh("hot-findbody-"+c.id+"-"+state.stop,
+    ["Find-it game time!","Eyes ready?"]);
+   hotQ=pickQuestion([d.find,d.find,"Can you find something pretty here?",
+    "Shall we count together here?"])}
+  else{hotBody="Let's "+d.play+"!";
+   hotQ=pickQuestion(["Can you do it with me?","Shall we try together?",
+    "Ready to try with me?"])}
+ }
+ friendSay(hotBody+(hotQ?" "+hotQ:""),"봐! 이건 "+s[3]+"이야.");
  var hotOpts=[d.look,d.find.replace(/\?$/,"."),
   "Look! This is a "+thing+"."].filter(function(t){
   return t.split(/\s+/).length<=10});
@@ -2727,18 +2908,22 @@ function localImageFor(stop,idx){
  var at=idx!=null?idx:(stop?c.stops.indexOf(stop):state.stop);
  if(at<0)at=state.stop;
  return localPhoto(c,at)}
-function personLines(s){
+function personLine(s,again){
  /* the local person says one short thing and asks Rohee one easy
-    question — nobody talks at her for long */
+    question she has not been asked yet — nobody talks at her for
+    long, and nobody repeats the friend's questions */
  var c=state.country,d=placeDetail(c,state.stop);
  var facts=COUNTRY_FACTS[c.id]||{},helloWord=facts.hello||"Hello";
- return [s[6]+" "+choiceQ(d),
-  helloWord+"! I am "+s[5]+". "+choiceQ(d),
-  "Welcome to "+s[1]+"! "+d.senseQ,
-  d.look+" What do you think?",
-  "Hi! I am "+s[5]+". "+d.find,
-  helloWord+"! Shall we "+d.play+" together?",
-  "Welcome! I work here. "+choiceQ(d)]}
+ var body=again?pickFresh("person-againbody-"+c.id+"-"+state.stop,[
+   "Hello again!","You came back!","Hello, hello!"])
+  :pickFresh("person-body-"+c.id+"-"+state.stop,[
+   s[6],helloWord+"! I am "+s[5]+".","Welcome to "+s[1]+"!",
+   "Hi! I am "+s[5]+".","Welcome! I work here.",d.look]);
+ var q=pickQuestion([choiceQ(d),d.find,playQ(d),
+   "Do you like it here?","How do you feel here?",
+   "What do you want to try here?"].concat(senseQuestions(d,s),
+   again?["How is your trip today?"]:[]));
+ return body+" "+q}
 function meetPerson(){if(traveling)return;pendingMeet=false;var s=stopData();
  walkTo("13%",1400);
  var ls=$("#localStage");ls.classList.add("on","met");
@@ -2758,11 +2943,7 @@ function meetPerson(){if(traveling)return;pendingMeet=false;var s=stopData();
  var wait=Math.min(3800,900+intro.split(/\s+/).length*360);
  setTimeout(function(){
   if(!$("#scr-travel").classList.contains("on")||traveling)return;
-  var line=again?pickFresh("person-again-"+key,personLines(s).concat([
-    "Hello again! How is your trip today?",
-    "You came back! "+choiceQ(placeDetail(state.country,state.stop)),
-    "Hello, hello! Did you see something fun here?"]))
-   :pickFresh("person-"+key,personLines(s));
+  var line=personLine(s,again);
   ls.classList.add("speaking");
   line=friendSay(line,s[7],s[5]);
   addNote(s[6],s[7],"meet",s[0]);
@@ -2781,14 +2962,14 @@ function tapFriend(){
  state.friendTapCount++;
  if(typeof micOn!=="undefined"&&micOn&&typeof stopMic==="function")stopMic(false);
  var c=state.country,s=stopData(),d=placeDetail(c,state.stop);
- friendSay(pickFresh("tap-friend-"+c.id+"-"+state.stop,[
-  "Hee hee, you tapped me! "+choiceQ(d),
-  "Hi hi! I am right here. "+d.senseQ,
-  "You found me! Shall we "+d.play+" together?",
-  "Hold my hand. "+d.find,
-  d.story+" What do you think?",
-  "Yay, a tap! "+roheeLink(c,s,d),
-  "That tickles! "+d.look+" What do you see?"]),
+ var tapBody=pickFresh("tap-body-"+c.id+"-"+state.stop,[
+  "Hee hee, you tapped me!","Hi hi! I am right here.","You found me!",
+  "Hold my hand.","Yay, a tap!","That tickles!",d.story]);
+ friendSay(tapBody+" "+pickQuestion([choiceQ(d),d.find,
+   playQ(d),"Do you like it here?",
+   "Shall we go a little closer?","How do you feel here?",
+   "What do you think?"].concat(senseQuestions(d,s),
+   roheeQuestions(c,s,d))),
   "히히, 나를 눌렀네! 여기 같이 보자!");
  var fs=$("#friendStage");
  fs.classList.remove("jump","nod");void fs.offsetWidth;fs.classList.add("jump");
@@ -3380,11 +3561,10 @@ function declineMove(){
  state.talksAtStop=0;state.suggestAfter=5+Math.floor(Math.random()*3);
  state.suggestSkip++;
  var cd=placeDetail(state.country,state.stop);
- friendSay(pickFresh("decline-move-"+state.country.id+"-"+state.stop,[
-  "Okay! Let's stay here. "+choiceQ(cd),
-  "No hurry. Shall we "+cd.play+"?",
-  "Okay, okay. "+cd.find,
-  "That's fine! "+cd.senseQ]),
+ friendSay(pickFresh("decline-move-body-"+state.country.id+"-"+state.stop,[
+   "Okay! Let's stay here.","No hurry.","Okay, okay.","That's fine!"])
+  +" "+pickQuestion([choiceQ(cd),cd.find,playQ(cd),
+   "How do you feel here?"].concat(senseQuestions(cd,stopData()))),
   "좋아! 여기서 조금 더 놀자.");
  hideVehicleDriveOff()}
 /* look around the place: drag with a little inertia, or tilt the phone.
@@ -3733,37 +3913,89 @@ function thingSheNamed(t){
   var bare=cleanThing(words.join(" ").replace(/^(the|a|an) /,""));
   if(bare)return bare}
  return null}
+/* follow-ups that fit the exact thing Rohee named: a window can be
+   opened, food can be tried, an animal makes a sound, many things
+   can be counted. Chosen by pickQuestion, so the same follow-up
+   never comes back twice in a trip — and never "What else do you
+   see?" on loop. */
+function thingFollowUps(thing,sense){
+ var name=thing.name,pron=thing.pronoun,pl=thing.plural;
+ if(sense==="hear")return["Is it loud or quiet?",
+  "Do you like that sound?","Can you make that sound too?",
+  "Shall we listen again?","How do you feel?"];
+ if(sense==="smell")return["Do you like that smell?","Is it sweet?",
+  "Shall we smell it again?","What does it smell like?"];
+ var qs=[pl?"What color are they?":"What color is it?",
+  "Do you like "+pron+"?",
+  pl?"Are they big or small?":"Is it big or small?",
+  "Shall we go a little closer?",
+  "Do you want to take a photo?",
+  pl?"Have you seen them before?":"Have you seen one before?",
+  pl?"What do they look like?":"What does it look like?",
+  "Can you tell me about "+pron+"?",
+  "Can you find another one?"];
+ if(pl)qs.push("Shall we count them?","Which one do you like more?");
+ if(/door|window|gate|bag|box|book|umbrella/.test(name))
+  qs.push("Do you want to open it?");
+ if(/door|gate/.test(name))qs.push("Shall we knock first?");
+ if(/bag|box|book/.test(name))qs.push("What is inside?");
+ if(/ice cream|apple|banana|mango|pizza|cake|bread|milk|burger|sushi|curry|pho|chocolate|candy|cookie|strawberry|grape|orange|lemon|watermelon|peach|pear|cheese|egg|rice|noodles|croissant|acai|dim sum|halo-halo|nasi goreng|souvlaki|fries|juice|pie|maple syrup/.test(name))
+  qs.push("Do you want to try it?","Is it sweet or salty?",
+   "Is it hot or cold?","What does it smell like?");
+ if(/dog|cat|bunny|rabbit|bear|panda|koala|monkey|horse|pig|chicken|duck|bird|fish|elephant|lion|tiger|giraffe|penguin|whale|shark|turtle|frog|butterfly|parrot|bee|ant|snake|spider/.test(name))
+  qs.push("What sound does it make?","Is it soft?",
+   "Do you want one at home?");
+ if(/car|train|bus|boat|airplane|jeepney|tuk-tuk|cyclo|scooter|taxi|metro|ferry|canoe|bicycle/.test(name))
+  qs.push("Shall we ride it?","What sound does it make?",
+   "Is it fast or slow?");
+ if(/sea|river|fountain|waterfall|lake|wave|pond|beach/.test(name))
+  qs.push("How does the water feel?","What do you hear?",
+   "Shall we splash together?");
+ if(/tree|flower|grass|leaf|stone|rock|sand|wall|column|statue|bench|chair|table|hot pack|doll|toy|ball|shell|seashell/.test(name))
+  qs.push("How does it feel?");
+ /* she already told me this part — do not ask it back */
+ if(thing.adj==="big"||thing.adj==="small")
+  qs=qs.filter(function(q){return!/big or small/.test(q)});
+ if(thing.adj==="colorful"||colorIn(name))
+  qs=qs.filter(function(q){return!/what color/i.test(q)});
+ if(thing.adj==="yummy"||thing.adj==="delicious")
+  qs=qs.filter(function(q){return!/sweet or salty/.test(q)});
+ return qs}
 function seeReaction(thing,sense){
  /* sense: see (default) / hear / smell / found / cute */
  sense=sense||"see";
  state.lastTopic=thing.name;
- state.echoStep=(state.echoStep||0)+1;
  var label=thing.label,pron=thing.pronoun,verb=sense==="hear"?"hear":
   sense==="smell"?"smell":"see";
- var nextQ=sense==="hear"?"What else do you hear?":
-  sense==="smell"?"What else do you smell?":"What else do you see?";
  var feel=nounFeeling(thing.name);
  var lines;
  if(sense==="found")lines=[
-  "You found "+label+"! Yes, right, I can see "+label+" too! "+nextQ,
-  "Oh, "+label+"! You found it first! I see "+pron+" too! Shall we go a little closer?",
-  "There "+(thing.plural?"they are":"it is")+", "+label+"! Good eyes, you found it! "+nextQ];
+  "You found "+label+"! Yes, right, I can see "+label+" too!",
+  "Oh, "+label+"! You found it first! I see "+pron+" too!",
+  "There "+(thing.plural?"they are":"it is")+", "+label+"! Good eyes, you found it!"];
  else if(sense==="cute")lines=[
-  "Oh, "+label+" is so cute! Yes, right, I see "+pron+" too! "+nextQ,
-  "Yes! "+cap(label)+" is the cutest! I can see "+pron+" too! Shall we go a little closer?"];
+  "Oh, "+label+" is so cute! Yes, right, I see "+pron+" too!",
+  "Yes! "+cap(label)+" is the cutest! I can see "+pron+" too!"];
  else if(thing.adj)lines=[
-  "Yes, "+label+" is "+thing.adj+"! I can see "+pron+" too! "+nextQ,
-  "Oh, "+thing.adj+"! "+cap(label)+" really is "+thing.adj+"! Shall we go a little closer?"];
+  "Yes, "+label+" is "+thing.adj+"! I can see "+pron+" too!",
+  "Oh, "+thing.adj+"! "+cap(label)+" really is "+thing.adj+"!"];
+ else if(sense==="hear")lines=[
+  "Oh, did you hear "+label+"? Yes, right, I can hear "+label+" too!",
+  "Oh, "+label+"! Yes, I hear "+pron+" too, listen!",
+  "You hear "+label+"? Me too! Shh, listen with me!"];
+ else if(sense==="smell")lines=[
+  "Oh, did you smell "+label+"? Yes, right, I can smell "+label+" too!",
+  "Oh, "+label+"! Yes, I smell "+pron+" too! Mmm!",
+  "You smell "+label+"? Me too, right here!"];
  else lines=[
-  "Oh, did you "+verb+" "+label+"? Yes, right, I can "+verb+" "+label+" too! "+nextQ,
-  "Oh, "+label+"! Yes, I "+verb+" "+pron+" too, right over there! Shall we go a little closer?",
-  "You "+verb+" "+label+"? Me too, look, there "+(thing.plural?"they are":"it is")+"! "+
-   (thing.plural?"Are they big or small?":"Is it big or small?"),
-  "Wow, good eyes! I can "+verb+" "+label+" too! "+
-   (thing.plural?"What color are they?":"What color is it?")];
- if(feel&&sense==="see")lines.push(
-  "Oh, "+label+"! I see "+pron+" too! "+feel);
- var en=lines[(state.echoStep-1)%lines.length];
+  "Oh, did you see "+label+"? Yes, right, I can see "+label+" too!",
+  "Oh, "+label+"! Yes, I see "+pron+" too, right over there!",
+  "You see "+label+"? Me too, look, there "+(thing.plural?"they are":"it is")+"!",
+  "Wow, good eyes! I can see "+label+" too!"];
+ if(feel&&(sense==="see"||sense==="found"))lines.push(
+  "Yes, I see "+label+" too! "+feel);
+ var en=pickFresh("see-react-"+sense,lines)+" "+
+  pickQuestion(thingFollowUps(thing,sense));
  /* three sentences at most, so shortTurn never trims the reaction */
  return{en:en,act:"look",echo:true,
   note:["I can "+verb+" "+label+".","나도 그게 보여!"]}}
@@ -3810,7 +4042,10 @@ function stopIndexByName(t){
  if(typeof stopIndexByAnyName!=="function")return -1;
  var i=stopIndexByAnyName(t);
  return i===state.stop?-1:i}
-function maybeAsk(q){return state.talkCount%2===0?" "+q:""}
+function maybeAsk(q){
+ /* a context follow-up is still a question: never ask it twice */
+ if(state.qTrip[qIntent(q)])return"";
+ return state.talkCount%2===0?" "+q:""}
 /* answer the question she actually asked */
 function answerQuestion(text,t){var c=state.country,s=stopData(),thing=s[2],life=friendLife(),noun=findNoun(t);
  var facts=COUNTRY_FACTS[c.id]||{};
@@ -3931,13 +4166,32 @@ function answerQuestion(text,t){var c=state.country,s=stopData(),thing=s[2],life
   if(mood===0)return{en:"Yes! "+(xFeel?xFeel+" ":"")+"I really like that too."+maybeAsk("Do you like it too?")};
   if(mood===1)return{en:"A little bit. I like "+(isAnimal?life.animal:life.food)+" more, I think."};
   return{en:"Not really. But I like "+life.animal+". What about you?"}}
+ /* "What do you see / hear / smell?" — answer it, then ask back
+    something new, never the same question returned */
+ if(/what do you see/.test(t))
+  return{en:"I see the "+thing+" right here. "+pickQuestion([
+   "Do you like it here?","How do you feel here?",
+   "Shall we go a little closer?","What do you want to look at first?",
+   "Can you find something pretty here?"]),act:"look",echo:true};
+ if(/what do you hear|what sound do you hear/.test(t)){
+  var snd=ambSoundName();
+  return{en:snd+(snd.indexOf("?")>=0?"":" "+pickQuestion([
+   "Do you like that sound?","Is it loud or quiet?",
+   "Can you make that sound too?"])),act:"look",echo:true}}
+ if(/what do you smell/.test(t)){
+  var apd=placeDetail(c,state.stop);
+  return{en:apd.sense+" "+pickQuestion(["Do you like that smell?",
+   "What does it smell like?","Shall we smell it again?"]),
+   act:"look",echo:true}}
  /* "Can you see the window?" — yes, THAT window, right there */
  if(/can you (see|hear|smell)|do you see|보여\?|들려\?/.test(t)){
   var seenQ=thingSheNamed(t);
   if(seenQ)return seeReaction(seenQ,
    /hear|들려/.test(t)?"hear":/smell/.test(t)?"smell":"see");
-  return{en:"Yes! I can see it too, right over there. What else do you see?",
-   act:"look",echo:true}}
+  return{en:"Yes! I can see it too, right over there. "+pickQuestion([
+   "Shall we go a little closer?","Do you like it?",
+   "What color is it?","Do you want to take a photo?",
+   "Have you seen one before?"]),act:"look",echo:true}}
  /* can you ... */
  if(/can you|할 수 있어/.test(t)){
   if(/piano|피아노/.test(t))return{en:"Only a little. You play piano better than me. Play for me one day, okay?"};
@@ -4043,7 +4297,7 @@ function pendingAnswer(text,t){var pq=state.pendingQ;if(!pq)return null;
  if(/how old|몇 ?살/.test(q)){var n=ageIn(t);if(n===null)n=numberIn(t);
   if(n!==null&&n>=1&&n<=15)return ageReply(n)}
  /* how are you / how is Roa */
- if(/how are you|기분 어때/.test(q)){var f=feelingReply(t);if(f)return f;
+ if(/how are you|how do you feel|make you feel|기분 어때/.test(q)){var f=feelingReply(t);if(f)return f;
   if(yes)return{en:"Good! I'm happy today too, because I'm with you."}}
  if(/how is roa|로아.*어때/.test(q)){
   if(/cute|귀여/.test(t))return{en:"Roa is so cute. You are a good big sister."};
@@ -4064,16 +4318,20 @@ function pendingAnswer(text,t){var pq=state.pendingQ;if(!pq)return null;
   if(no||/where|어디/.test(t))
    return{en:"Look over there with me. "+pd.look+" See it now?"}}
  if(/what sound does/.test(q)){
+  if(/meow|woof|quack|ook|squawk|ribbit|moo|baa|chirp|야옹|멍멍|꽥/.test(t))
+   return{en:"Yes! Just like that! Hee hee, good one."};
   if(/quack|꽥/.test(t))return{en:"Yes! You sound like a cute duck waddling to the water."};
   if(/ook|monkey|원숭이/.test(t))return{en:"Yes! Chattering and swinging — hee hee, just like that."};
   if(/squawk|parrot|앵무새/.test(t))return{en:"Yes! Loud and colorful, just like that."};
   if(yes||noun)return{en:"Yes, listen. "+pd.sense}}
- if(/can you feel/.test(q)){
+ if(/can you feel|how does .* feel/.test(q)){
+  if(/cold|warm|cool|soft|wet|hot|차가|따뜻|부드/.test(t))
+   return{en:"Yes, I feel it too. "+pd.sense};
   if(yes)return{en:"Me too. "+pd.sense+" I like being here with you."};
   if(no)return{en:"Close your eyes with me. "+pd.sense+" Feel it now?"}}
  if(/say hello to/.test(q)){
   if(yes||/hello|인사/.test(t))return{en:"Okay, let's go say hello to "+s[5]+" together!",meet:true};
-  if(no)return{en:"Okay, we can say hello later. "+pd.look+" "+choiceQ(pd)}}
+  if(no)return{en:"Okay, we can say hello later. "+pd.look+" "+pickQuestion(placeQuestions(state.country,s,pd))}}
  if(/shall we|can you do it|are you ready/.test(q)&&
     /pretend|together|try|ready|do it/.test(q)){
   if(yes||/ready|go|하자/.test(t))
@@ -4082,7 +4340,7 @@ function pendingAnswer(text,t){var pq=state.pendingQ;if(!pq)return null;
     "Yay! Copy me. "+cap(pd.play)+"! Hee hee, fun!",
     "Ready? "+cap(pd.play)+" with me. We look so cute together!"]),
     act:playKindFor(pd.play)};
-  if(no)return{en:"Okay, no pretend game. "+pd.look+" "+choiceQ(pd)}}
+  if(no)return{en:"Okay, no pretend game. "+pd.look+" "+pickQuestion(placeQuestions(state.country,s,pd))}}
  if(/draw the|paint|cutest thing|roa were here|song fits|hot pack would|photo of us/.test(q)){
   if(/draw|paint/.test(q)&&(yes||noun||colorIn(t)))
    return{en:"I want to see your drawing of "+s[1]+" one day. You draw so fast with your hands."};
@@ -4091,7 +4349,7 @@ function pendingAnswer(text,t){var pq=state.pendingQ;if(!pq)return null;
    if(cuteThing)return seeReaction(cuteThing,"cute");
    if(yes)return{en:"Yes, that is so cute. Cute things make us smile, right?"}};
   if(yes)return{en:"Me too! I think so too. "+pd.look};
-  if(no)return{en:"Okay, that's fine. "+pd.look+" "+choiceQ(pd)}}
+  if(no)return{en:"Okay, that's fine. "+pd.look+" "+pickQuestion(placeQuestions(state.country,s,pd))}}
  if(/which place do you like more|what is different here/.test(q)){
   if(noun||yes)return{en:"I like both places, but being here with you is my favorite. "+pd.look};
   if(t.split(/\s+/).length<=5)return{en:"This place is special in its own way. "+pd.story}}
@@ -4159,15 +4417,28 @@ function pendingAnswer(text,t){var pq=state.pendingQ;if(!pq)return null;
     whatever she names, in any country, is what the friend reacts
     to. "Window!" -> "Oh, did you see the window? Yes, right, I
     can see the window too!" Never a generic filler. */
- if(/what do you see|what else do you see|what (?:sound )?do you hear|what else do you hear|what do you smell|what else do you smell|can you see|do you see|cutest thing|what do you think about|뭐가 보여|무슨 소리/.test(q)){
+ if(/what do you think/.test(q)){
+  if(/pretty|beautiful|예뻐/.test(t))
+   return{en:"I think it is pretty too. I like looking at it with you."};
+  if(t.split(/\s+/).length<=6)
+   return{en:"I think so too. I like it here with you."}}
+ if(/what do you see|what else do you see|what (?:sound )?do you hear|what else do you hear|what do you smell|what else do you smell|what does it smell like|can you see|do you see|can you hear|look at first|cutest thing|뭐가 보여|무슨 소리/.test(q)){
   var sense=/hear|소리/.test(q)?"hear":/smell/.test(q)?"smell":"see";
   var named=thingSheNamed(t);
   if(named)return seeReaction(named,
    /cutest/.test(q)?"cute":sense);
   if(/people|사람/.test(t))return{en:sense==="hear"?"I hear people too. This place is lively today."
    :"I see people too. Everyone is smiling here."};
-  if(yes)return{en:"Yes, I see it too, right over there! What else do you see?",
-   act:"look",echo:true};
+  if(yes)return{en:sense==="hear"?"Yes, I hear it too! Listen with me. "+
+     pickQuestion(["Do you like that sound?","Is it loud or quiet?",
+      "Can you make that sound too?"])
+    :sense==="smell"?"Yes, I smell it too! Mmm. "+
+     pickQuestion(["Do you like that smell?","Is it sweet?",
+      "Shall we smell it again?"])
+    :"Yes, I see it too, right over there! "+pickQuestion([
+      "Shall we go a little closer?","Do you like it?",
+      "What color is it?","Do you want to take a photo?",
+      "Have you seen one before?"]),act:"look",echo:true};
   if(no)return{en:"Look over there with me. "+pd.look+" See it now?"}}
  /* who do you love */
  if(/who do you love|누구를.*사랑/.test(q)){
@@ -4176,7 +4447,7 @@ function pendingAnswer(text,t){var pq=state.pendingQ;if(!pq)return null;
   if(/dad|아빠/.test(t))return{en:"He must be so happy to hear that."};
   if(noun)return{en:"That is sweet. They must love you a lot too."}}
  /* what do you want to eat / flavor */
- if(/want to eat|먹고 싶|what flavor|무슨 맛/.test(q)){
+ if(/want to (eat|try)|먹고 싶|what flavor|무슨 맛/.test(q)){
   var flavor=t.match(/\b(strawberry|chocolate|vanilla|mango|banana|lemon)\b/);
   if(flavor)return{en:({strawberry:"Sweet and pink.",chocolate:"Rich and melty.",vanilla:"Soft and sweet.",mango:"Sunny and juicy.",banana:"Soft and sweet.",lemon:"Sour and fresh."}[flavor[1]]||"Yummy choice.")+" I want the same flavor."};
   if(noun){var eatFeel=nounFeeling(noun);return{en:(eatFeel?eatFeel+" ":"")+"Me too, I'm getting hungry just thinking about it. Let's get some together."}};
@@ -4216,6 +4487,25 @@ function pendingAnswer(text,t){var pq=state.pendingQ;if(!pq)return null;
  if(/pretty|beautiful|예뻐/.test(t))
   return{en:"Yes, it is so pretty here. I like looking at it with you."};
  if(/yummy|delicious|맛있/.test(t))return{en:"I want to eat it again too. My tummy is happy."};
+ /* the newer question kinds, answered in context */
+ if(/have you (seen|been|heard)/.test(q)){
+  if(yes||/i saw|i have|봤어|본 적/.test(t))
+   return{en:"You have! Tell me about it."};
+  if(no)return{en:"First time! Let's look together."}}
+ if(/different from home/.test(q)){
+  if(yes)return{en:"Yes, it is different. That is why traveling is fun!"};
+  if(no)return{en:"A little like home? That is cozy."}}
+ if(/did you know/.test(q)){
+  if(yes)return{en:"You knew! You are so smart."};
+  if(no)return{en:"Now we both know. Hee hee."}}
+ if(/isn'?t that interesting|is it interesting/.test(q)){
+  if(yes)return{en:"Yes! I think so too."};
+  if(no)return{en:"Okay, let's find something fun instead."}}
+ if(/make that sound/.test(q))
+  return{en:"Yes! Just like that! Hee hee, good one."};
+ if(/what do (they|it) look like|what does it look like/.test(q)&&
+    t.split(/\s+/).length<=7)
+  return{en:"I can picture it. Good describing!"};
  /* yes / no, read against the question that was asked */
  if(yes||no){
   if(/yours too|favorite spot/.test(q))return{en:yes?"This is our favorite spot, then. Yours and mine!"
@@ -4252,7 +4542,7 @@ function pendingAnswer(text,t){var pq=state.pendingQ;if(!pq)return null;
    :"Okay, that's fine. What do you want to do instead?"}}
  /* she answered by naming something she spotted, whatever the
     question was — react to that thing, by name, and walk to it */
- if(/see|look|hear|smell|find|here|place|pretty|think/.test(q)){
+ if(/see|look|hear|smell|find|here|place|pretty|think|ride|walk|photo|count|closer|open|knock/.test(q)){
   var spotted=thingSheNamed(t);
   if(spotted&&t.split(/\s+/).length<=5)
    return seeReaction(spotted,/hear/.test(q)?"hear":
@@ -4292,13 +4582,15 @@ function pendingAnswer(text,t){var pq=state.pendingQ;if(!pq)return null;
    return{en:"That is sweet. You must love them a lot."};
   return{en:pickUnused("short",["Got it. I like hearing that from you.",
    "That makes sense to me. Let's keep walking together.",
-   "Okay, I'm with you. What do you see over there?",
+   "Okay, I'm with you.",
    "I can tell that matters to you. Tell me a little more."])}}
  return null}
 
 /* statements: react to what she said, share a little, ask back sometimes */
 function topicReply(text,t){var c=state.country,s=stopData(),thing=s[2],life=friendLife(),noun=findNoun(t);
- var follow=function(q){return state.talkCount%2===1?" "+q:""};
+ var follow=function(q){
+  if(state.qTrip[qIntent(q)])return"";
+  return state.talkCount%2===1?" "+q:""};
  /* model the right sentence back, without ever pointing at a mistake */
  var recasts=[[/i goed|i go yesterday|yesterday i go/,"Oh, you went there yesterday? Was it fun?"],
   [/i eated|i eat yesterday/,"Oh, you ate that yesterday? Was it yummy?"],
@@ -4336,8 +4628,10 @@ function topicReply(text,t){var c=state.country,s=stopData(),thing=s[2],life=fri
  if(/look at|봐봐|저기 봐|^(look|wow)[,!. ]/.test(t)){
   var lookThing=thingSheNamed(t);
   if(lookThing)return seeReaction(lookThing,"see");
-  return{en:"I see it too! Good eyes, you found it first. What else do you see?",
-   act:"look",echo:true}}
+  return{en:"I see it too! Good eyes, you found it first. "+pickQuestion([
+   "Shall we go a little closer?","Do you like it?",
+   "What color is it?","Do you want to take a photo?",
+   "Have you seen one before?"]),act:"look",echo:true}}
  /* "I see a window" / "there is a door" / "the window is pretty":
     she is showing the friend something — react to that exact thing */
  if(/i (?:can )?see|there(?:'s| is| are)|보여/.test(t)){
@@ -4508,10 +4802,11 @@ function topicReply(text,t){var c=state.country,s=stopData(),thing=s[2],life=fri
  if(t.indexOf(thing)>=0){state.lastTopic=thing;
   var pd2=placeDetail(c,state.stop);
   return{en:pickUnused("thing-"+c.id+state.stop,[
-   "Yes, look with me. "+pd2.look,
-   pd2.story+" "+choiceQ(pd2),
-   pd2.sense+" "+pd2.senseQ,
-   "Let's go a little closer together. "+pd2.find])}} 
+    "Yes, look with me. "+pd2.look,pd2.story,pd2.sense,
+    "I like it here with you."])
+   +" "+pickQuestion([choiceQ(pd2),pd2.find,"Do you like it here?",
+    "How do you feel here?","Shall we go a little closer?"]
+    .concat(senseQuestions(pd2,s)))}} 
  if(/hello|hi\b|안녕/.test(t))return{en:pickUnused("hi",
   ["Hi! I'm happy you're here.","Hello! Come walk with me."])};
  if(/thank|고마워/.test(t))return{en:"You're welcome. That's what friends do."};
@@ -4594,7 +4889,7 @@ function ownAnswer(){var pq=state.pendingQ,life=friendLife(),s=stopData(),thing=
  if(/shall we|can you do it|are you ready/.test(q))
   return"Let's do it together, slowly.";
  if(/do you like .* or /.test(q))return"I like "+pd.choiceA+".";
- if(/what do you see first|what do you think about|cutest thing/.test(q))
+ if(/what do you see first|what do you think|cutest thing|look at first|look like/.test(q))
   return pd.look;
  if(/draw|paint/.test(q))return"I would paint it with bright colors.";
  if(/roa were here/.test(q))return"Roa would look at the "+thing+" and smile.";
@@ -4614,9 +4909,20 @@ function ownAnswer(){var pq=state.pendingQ,life=friendLife(),s=stopData(),thing=
  if(/what sound does a dog/.test(q))return"A dog says woof, woof. Like this: woof!";
  if(/count/.test(q))return"Let's count together. One, two, three, four, five!";
  if(/what do you see/.test(q))return"I see the "+thing+" right here.";
- if(/what sound do you hear/.test(q))return"I hear people talking here.";
+ if(/tell me about it|tell me more/.test(q))return pd.story;
+ if(/what (sound )?do you hear|can you hear/.test(q))return ambSoundName();
+ if(/smell/.test(q))return pd.sense;
+ if(/how do you feel|make you feel/.test(q))return"I feel happy here with you.";
+ if(/how does .* feel|can you feel/.test(q))return pd.sense;
+ if(/different from home/.test(q))return"It is different from home, and I like it.";
+ if(/have you (seen|been|heard)/.test(q))return"I have seen one before, but today is special with you.";
+ if(/like more/.test(q))return"I like both. Being here with you is best.";
+ if(/song fits/.test(q))return"A happy song fits here.";
+ if(/go (a little )?closer/.test(q))return"Let's go a little closer together.";
+ if(/want to open|shall we open/.test(q))return"Let's open it together.";
+ if(/do you like (it|that|this|them|here)/.test(q))return"I like it a lot.";
  if(/who do you love/.test(q))return"I love my family, and you.";
- if(/want to eat|what flavor/.test(q))return"I want "+life.food+".";
+ if(/want to (eat|try)|what flavor/.test(q))return"I want "+life.food+".";
  if(/hungry/.test(q))return"I'm a little hungry. I want "+life.food+".";
  if(/want water/.test(q))return"Let's drink some water together. Gulp, gulp.";
  if(/photo/.test(q))return"One, two, three, cheese!";
@@ -4646,9 +4952,17 @@ function questionPool(){
   [choiceQ(d),"둘 중에 뭐가 좋아?",pk+"choice"],
   [d.find,"찾아볼래?",pk+"find"],
   [d.senseQ,"느껴봐, 어때?",pk+"sense"],
-  ["Shall we "+d.play+" together?","같이 해볼래?",pk+"play"],
-  ["What do you see first at "+place+"?","여기서 뭐가 먼저 보여?",pk+"see"],
+  [playQ(d),"같이 해볼래?",pk+"play"],
   ["What do you think about "+place+"?","여기 어때?",pk+"think"],
+  ["How do you feel here?","여기 기분이 어때?",pk+"feelhere"],
+  ["Do you like it here?","여기 좋아?",pk+"likehere"],
+  ["Is it different from home?","집이랑 달라?",pk+"diffhome"],
+  ["Shall we go a little closer?","조금 더 가까이 가볼까?",pk+"closer"],
+  ["Shall we count together here?","여기서 같이 세어볼까?",pk+"count"],
+  ["What do you want to try here?","여기서 뭘 해보고 싶어?",pk+"try"],
+  ["Can you find something pretty here?","여기서 예쁜 거 찾을 수 있어?",pk+"findpretty"],
+  ["What do you want to look at first?","뭘 먼저 보고 싶어?",pk+"lookfirst"],
+  ["Have you seen a place like this before?","이런 곳 본 적 있어?",pk+"seenplace"],
   ["Shall we say hello to "+s[5]+"?","인사해볼까?",pk+"person"],
   ["Do you want a photo at "+place+"?","여기서 사진 찍을래?",pk+"photo"],
   ["Can you draw the "+thing+" at home?","집에서 그릴 수 있어?",pk+"draw"],
@@ -4676,31 +4990,48 @@ function questionPool(){
   ["What sound does a cat make?","고양이는 어떻게 울어?"],
   ["What sound does a dog make?","강아지는 어떻게 울어?"],
   ["Are you hungry?","배고파?"],
-  ["Do you want water?","물 마실래?"]];
+  ["Do you want water?","물 마실래?"],
+  ["What do you like to do at home?","집에서 뭐 하는 거 좋아해?"],
+  ["Who do you play with at school?","학교에서 누구랑 놀아?"],
+  ["What is your favorite thing at home?","집에서 제일 좋아하는 게 뭐야?"],
+  ["Do you like drawing or singing more?","그림이 좋아, 노래가 좋아?"]];
  if(c.id==="greece")personal.push(
   ["Who is your favorite god? Zeus or Athena?","제일 좋아하는 신이 누구야?"]);
  return{place:placeQs,personal:personal}}
 function nextQuestion(){
+ /* a question is fresh when its INTENT has not been asked this
+    trip — the same intent in different words still counts as the
+    same question, and recent trips' questions are avoided too */
  if(state.rapportLeft>0&&state.talkCount%6===5&&state.talksAtStop>=2){
-  var r=RAPPORT[(state.rapportOrder[state.rapportIdx%RAPPORT.length]||0)];
-  state.rapportIdx++;state.rapportLeft--;
-  if(!state.asked[r[0]]){state.asked[r[0]]=true;state.lastQuestion=r[0];
-   return[r[0],r[1],[]]}}
+  for(var ri=0;ri<RAPPORT.length;ri++){
+   var r=RAPPORT[(state.rapportOrder[(state.rapportIdx+ri)%RAPPORT.length]||0)];
+   if(!state.qTrip[qIntent(r[0])]){
+    state.rapportIdx+=ri+1;state.rapportLeft--;
+    state.asked[r[0]]=true;state.lastQuestion=r[0];
+    return[r[0],r[1],[]]}}}
  var pool=questionPool();
- var placeFresh=pool.place.filter(function(q){
-  return !state.asked[q[2]]&&q[0]!==state.lastQuestion});
- var persFresh=pool.personal.filter(function(q){
-  return !state.asked[q[0]]&&q[0]!==state.lastQuestion});
+ var freshOf=function(list){return list.filter(function(q){
+  return !state.qTrip[qIntent(q[0])]&&q[0]!==state.lastQuestion})};
+ var placeFresh=freshOf(pool.place),persFresh=freshOf(pool.personal);
+ var pickFrom=function(list){
+  if(!list.length)return null;
+  var recent=list.filter(function(q){
+   var last=qEver.lastIndexOf(qIntent(q[0]));
+   return last<0||qEver.length-1-last>40});
+  var use=recent.length?recent:list;
+  var q=pickQuestion(use.map(function(x){return x[0]}));
+  for(var i=0;i<use.length;i++)if(use[i][0]===q)return use[i];
+  return use[0]};
  var pick=null;
  if(placeFresh.length&&(state.talksAtStop<4||Math.random()<0.65||!persFresh.length))
-  pick=placeFresh[Math.floor(Math.random()*placeFresh.length)];
+  pick=pickFrom(placeFresh);
  else if(persFresh.length)
-  pick=persFresh[Math.floor(Math.random()*persFresh.length)];
+  pick=pickFrom(persFresh);
  else if(placeFresh.length)
-  pick=placeFresh[Math.floor(Math.random()*placeFresh.length)];
+  pick=pickFrom(placeFresh);
  if(!pick){
-  /* everything here was asked once: ask about this place again in new
-     words, never the same sentence twice in a row */
+  /* everything here was asked once this trip: ask about this place
+     again in new words, never the same sentence twice in a row */
   var base=pool.place[Math.floor(Math.random()*pool.place.length)];
   var pre=pickFresh("q-variant",["Tell me, ","Hmm, ","And, "]);
   var q=pre+base[0].charAt(0).toLowerCase()+base[0].slice(1);
@@ -4709,16 +5040,11 @@ function nextQuestion(){
  state.asked[pick[2]||pick[0]]=true;state.lastQuestion=pick[0];
  return[pick[0],pick[1],[]]}
 function placeFollowUp(){
- /* a follow-up about this exact place, rotating so it is never the
-    same generic "what do you see here?" at every landmark */
+ /* a follow-up about this exact place — senses, likes, actions,
+    memories, find-it games, feelings — chosen by intent memory so
+    it is never the same question twice in a trip */
  var c=state.country,s=stopData(),d=placeDetail(c,state.stop);
- return pickFresh("follow-place-"+c.id+"-"+state.stop,[
-  choiceQ(d),d.find,d.senseQ,
-  "Shall we walk in and look around?",
-  "Shall we "+d.play+" together?",
-  "What do you see first at "+s[1]+"?",
-  roheeLink(c,s,d),
-  "Shall we say hello to "+s[5]+"?"])}
+ return pickQuestion(placeQuestions(c,s,d))}
 function nextPraise(){if(!state.praiseBag.length){
   state.praiseBag=PRAISE.filter(function(p){return p!==state.lastPraise})
    .sort(function(){return Math.random()-0.5})}
@@ -4945,6 +5271,15 @@ function registerOffer(en,who){
     "자, 같이 마시자. 꿀꺽꿀꺽!","30%")}
   else if(/are you hungry|want to eat|shall we eat|eat together soon|get some together|want some now|try one|try it|do you want a .* or/.test(q)){
    o=eatAction()}
+  else if(/want to open|shall we open|open it together/.test(q)){
+   o=actOf("look","Let's open it together. Knock, knock!",
+    "같이 열어보자! 똑똑!")}
+  else if(/shall we knock|knock first/.test(q)){
+   o=actOf("look","Knock, knock! Who is there? Hee hee.",
+    "똑똑! 누구세요?")}
+  else if(/listen again|shall we listen/.test(q)){
+   o=actOf("look","Shh... listen with me. "+d.sense,
+    "쉿, 같이 들어보자.")}
   else if(/smell it/.test(q)){
    o=actOf("look",d.sense+" Mmm, smell with me.","같이 냄새 맡아보자!")}
   else if(/sit here and rest|rest here, sweetie|shall we rest|want to rest|find some shade/.test(q)){
@@ -5324,10 +5659,10 @@ function doAction(a){
   if(a.offer&&(a.offer.type==="act"||a.offer.type==="look"||a.offer.type==="meet")){
    var cd=placeDetail(state.country,state.stop);
    friendAct("wave",2600);
-   friendSay(pickFresh("decline-act-"+state.country.id+"-"+state.stop,[
-    "Okay! No hurry. "+choiceQ(cd),
-    "That's fine! "+cd.senseQ,
-    "Okay, okay. What do you want to do instead?"]),
+   friendSay(pickFresh("decline-act-body-"+state.country.id+"-"+state.stop,[
+     "Okay! No hurry.","That's fine!","Okay, okay."])
+    +" "+pickQuestion([choiceQ(cd),"What do you want to do instead?",
+     "How do you feel here?"].concat(senseQuestions(cd,stopData()))),
     "좋아! 천천히 해도 돼.");
    state.talksAtStop++;maybeSuggest(5200);return true}
   declineMove();return true}
@@ -5368,10 +5703,12 @@ function doAction(a){
   return true}
  if(a.type==="look"){lookCloser();
   var pd=placeDetail(state.country,state.stop);
-  friendSay(pickFresh("look-close-"+state.country.id+"-"+state.stop,
-   ["Look around with me! "+pd.look+" What do you see?",
-    pd.look+" What do you see?",
-    "Come closer with me. Look around! "+pd.find]),"가까이 와서 같이 보자!");
+  friendSay(pickFresh("look-close-body-"+state.country.id+"-"+state.stop,
+    ["Look around with me! "+pd.look,pd.look,
+     "Come closer with me. Look around!"])
+   +" "+pickQuestion([pd.find,choiceQ(pd),"Do you like it here?",
+    "What color do you like here?","How do you feel here?"]
+    .concat(senseQuestions(pd,stopData()))),"가까이 와서 같이 보자!");
   state.talksAtStop++;maybeSuggest(4200);return true}
  if(a.type==="home"){friendAct("wave",3000);state.afterArrival=null;
   friendSay("Bye for now! Let's travel again soon, okay?",
@@ -5501,12 +5838,16 @@ function roheeSays(text){text=(text||"").trim();if(!text||traveling)return;
      Almost every turn ends with her turn to speak. */
   var topic=state.lastTopic;
   if(topic&&lowText.indexOf(topic.split(" ")[0])<0)topic="";
-  followUp=" "+(topic&&Math.random()<0.55?pickUnused("followup-topic",[
+  followUp=" "+(topic&&Math.random()<0.55?pickQuestion([
     "What do you like about it?",
     "Is it fun?",
-    "Do you see it here too?",
     "Tell me more about it?",
-    "Do you want to see it here?"])
+    "Do you want to see it here?",
+    "Have you seen one before?",
+    "What does it look like?",
+    "Can you tell me about it?",
+    "Do you like it a lot?",
+    "What color is it?"])
    :placeFollowUp())}
  var said=friendSay(praise+reply.en+followUp,reply.ko||"");
  if(reply.note)addNote(reply.note[0],reply.note[1],"reply");
