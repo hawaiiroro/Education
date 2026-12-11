@@ -358,7 +358,7 @@ body.travel-mode .wrap{max-width:none;padding:0}
    with the idle / walking / nod motion instead of sliding off the face.
    --mx/--my/--mw locate this friend's mouth in her photo (percent);
    --open (0..1) and --roundw are driven by the lip-sync in speak(). */
-.friend-figure{position:relative;display:inline-block;line-height:0;transform-origin:50% 100%;animation:friendidle 2.6s ease-in-out infinite}
+.friend-figure{position:relative;display:inline-block;line-height:0;transform-origin:50% 100%;will-change:transform;animation:friendidle 2.6s ease-in-out infinite}
 .friend-stage img,.friend-stage.walking img,.friend-stage.jump img,.friend-stage.nod img{animation:none}
 .friend-stage.walking .friend-figure{animation:friendwalk .38s ease-in-out infinite alternate}
 .friend-stage.jump .friend-figure{animation:jump .55s ease}
@@ -369,19 +369,25 @@ body.travel-mode .wrap{max-width:none;padding:0}
 .friend-figure .friend-jaw,.friend-figure .friend-mouth{margin:0}
 /* jaw: a second copy of the photo, masked to the chin/jaw area, nudged down
    as the mouth opens so the whole lower face moves, not just a painted hole */
+/* --mw is this friend's real smile width (% of photo width) and --my is
+   her lip line (% of photo height), both measured on her own photo.
+   The jaw copy is masked to the chin below the lip line and drops as
+   the mouth opens, so the lower face itself moves. */
 .friend-jaw{position:absolute;inset:0;pointer-events:none;will-change:transform;
- transform:translateY(calc(var(--open,0) * var(--mw,14%) * 0.035));
- -webkit-mask-image:radial-gradient(ellipse calc(var(--mw,14%) * 1.12) calc(var(--mw,14%) * 0.26) at var(--mx,50%) calc(var(--my,16%) + var(--mw,14%) * 0.2),#000 56%,transparent 80%);
- mask-image:radial-gradient(ellipse calc(var(--mw,14%) * 1.12) calc(var(--mw,14%) * 0.26) at var(--mx,50%) calc(var(--my,16%) + var(--mw,14%) * 0.2),#000 56%,transparent 80%)}
+ transform:translateY(calc(var(--open,0) * 0.9%));
+ -webkit-mask-image:radial-gradient(ellipse calc(var(--mw,20%) * 0.85) calc(var(--mw,20%) * 0.22) at var(--mx,50%) calc(var(--my,16%) + var(--mw,20%) * 0.14),#000 56%,transparent 80%);
+ mask-image:radial-gradient(ellipse calc(var(--mw,20%) * 0.85) calc(var(--mw,20%) * 0.22) at var(--mx,50%) calc(var(--my,16%) + var(--mw,20%) * 0.14),#000 56%,transparent 80%)}
 .friend-figure .friend-jaw img{width:100%;height:100%;max-width:none;margin:0;object-fit:contain;filter:none;animation:none}
-/* mouth opening: soft dark inside + a hint of tongue, sized from the real
-   mouth width; scaleY is how open, scaleX narrows for round sounds (o, u, w) */
+/* mouth opening, exactly on the real mouth: as wide as her smile, the
+   top edge pinned to her lip line, opening downward like a real jaw —
+   dark inside, tongue at the bottom, a soft lip-coloured rim. scaleY
+   is how open, scaleX narrows for round sounds (o, u, w). */
 .friend-mouth{position:absolute;left:var(--mx,50%);top:var(--my,16%);pointer-events:none;
- width:calc(var(--mw,15%) * 0.66);height:calc(var(--mw,15%) * 0.14);
- border-radius:50%;opacity:var(--mop,0);transform-origin:50% 12%;will-change:transform,opacity;
- transform:translate(-50%,-14%) scale(var(--roundw,1),var(--open,0));
- background:radial-gradient(ellipse 62% 46% at 50% 88%,rgba(190,106,110,.95) 0 58%,transparent 72%),
-            radial-gradient(ellipse 100% 100% at 50% 42%,#7c2d33 0 62%,#5f2027 82%,rgba(95,32,39,0) 100%)}
+ width:calc(var(--mw,20%) * 0.94);height:calc(var(--mw,20%) * 0.16);
+ border-radius:50%;opacity:var(--mop,0);transform-origin:50% 22%;will-change:transform,opacity;
+ transform:translate(-50%,-22%) scale(var(--roundw,1),var(--open,0));
+ background:radial-gradient(ellipse 58% 42% at 50% 92%,rgba(196,110,114,.95) 0 56%,transparent 72%),
+            radial-gradient(ellipse 100% 100% at 50% 40%,#6e232c 0 58%,#7c2d33 74%,rgba(150,72,82,.75) 88%,rgba(150,72,82,0) 100%)}
 @media(prefers-reduced-motion:reduce){
  .friend-figure{animation:none!important}
 }
@@ -709,7 +715,7 @@ body.travel-mode .wrap{max-width:none;padding:0}
    <div id="hotspots"></div>
    <button class="local-stage" id="localStage" aria-label="현지 사람에게 인사하기"><img id="localImg" alt=""><span class="shadow" style="display:block"></span><span class="local-name" id="localName"></span></button>
    <div class="friend-stage" id="friendStage" role="button" tabindex="0" aria-label="친구에게 말 걸기">
-    <div class="friend-body" id="friendBody"><span class="friend-figure" id="friendFigure" style="--mx:50%;--my:13.5%;--mw:15.5%"><img id="friendImg" src="assets/person-philippines-f1.webp" alt="여행 친구 전신" draggable="false"><span class="friend-jaw" aria-hidden="true"><img id="friendJawImg" src="assets/person-philippines-f1.webp" alt=""></span><span class="friend-mouth" aria-hidden="true"></span></span></div>
+    <div class="friend-body" id="friendBody"><span class="friend-figure" id="friendFigure" style="--mx:48%;--my:15.5%;--mw:20%"><img id="friendImg" src="assets/person-philippines-f1.webp" alt="여행 친구 전신" draggable="false"><span class="friend-jaw" aria-hidden="true"><img id="friendJawImg" src="assets/person-philippines-f1.webp" alt=""></span><span class="friend-mouth" aria-hidden="true"></span></span></div>
     <div class="shadow"></div>
    </div>
    <!-- the country's transport pulls up here; the door really opens -->
@@ -1041,6 +1047,85 @@ var state={country:null,friend:null,friendImg:"",friendGender:"girl",level:4,loc
  cardPhotos:null,friendTapCount:0,lastFriendTap:0,afterArrival:null,lastAction:null};
 COUNTRIES.forEach(function(c){if(c.visited)state.done[c.id]=true});
 function esc(s){return String(s).replace(/[&<>"']/g,function(m){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]})}
+/* ---------- stay alive: the screen must not go dark mid-chat ----------
+   Talking needs no touches for a while — Rohee listens, thinks, speaks
+   — so the phone's auto-lock used to dim and switch the screen off in
+   the middle of a conversation. While she is travelling (or practising
+   in the notebook) we hold a screen wake lock, re-take it whenever the
+   page comes back to the front, and let it go on the other screens so
+   the phone can sleep normally there. Where the browser has no wake
+   lock (or the frame refuses it) this quietly does nothing. */
+var wakeLock=null,wakeWanted=false;
+function keepAwake(){
+ if(!wakeWanted||wakeLock||document.visibilityState!=="visible")return;
+ if(!("wakeLock" in navigator)||!navigator.wakeLock)return;
+ try{navigator.wakeLock.request("screen").then(function(lock){
+  wakeLock=lock;
+  lock.addEventListener("release",function(){if(wakeLock===lock)wakeLock=null});
+  if(!wakeWanted)releaseWake();
+ }).catch(function(){})}catch(e){}}
+function releaseWake(){
+ var lock=wakeLock;wakeLock=null;
+ if(lock)try{lock.release()}catch(e){}}
+function updateWakeLock(id){
+ wakeWanted=(id==="travel"||id==="notebook");
+ if(wakeWanted)keepAwake();else releaseWake()}
+/* Coming back from a call / notification shade / screen-off: pick the
+   conversation back up instead of leaving voice, sound and mic dead. */
+document.addEventListener("visibilitychange",function(){
+ if(document.visibilityState==="hidden"){
+  /* a mic left running in the background dies and restarts in a loop;
+     end the turn cleanly — she just taps the mic again */
+  if(typeof micOn!=="undefined"&&micOn&&typeof stopMic==="function")stopMic(false);
+  return}
+ keepAwake();
+ try{if("speechSynthesis" in window&&speechSynthesis.paused)speechSynthesis.resume()}catch(e){}
+ if(typeof amb!=="undefined"&&amb.ctx&&amb.started&&amb.ctx.state==="suspended")
+  try{amb.ctx.resume()}catch(e){}});
+window.addEventListener("pageshow",function(){keepAwake()});
+window.addEventListener("pagehide",function(){
+ if(typeof micOn!=="undefined"&&micOn&&typeof stopMic==="function")stopMic(false);
+ if(typeof stopSpeech==="function")stopSpeech()});
+/* A stray error mid-ride / mid-scene-change used to leave the trip
+   frozen with traveling stuck on: the mic only said "이동 중이야" and
+   the friend never answered again — the app looked switched off.
+   Now any error during the trip puts the friend back on her feet in
+   the current place and she carries on talking. */
+var recovering=false,lastRecoverAt=0;
+function recoverTrip(){
+ var now=Date.now();
+ if(recovering||now-lastRecoverAt<8000)return;
+ if(!$("#scr-travel").classList.contains("on")||!state.country)return;
+ recovering=true;lastRecoverAt=now;
+ try{
+  if(typeof stopMic==="function")stopMic(false);
+  if(typeof stopSpeech==="function")stopSpeech();
+  if(typeof cleanupRide==="function")cleanupRide();
+  traveling=false;walking=false;bgZoomLock=false;
+  var box=$("#travelBox");box.classList.remove("traveling","riding","vehicle-here");
+  var fs=$("#friendStage");
+  fs.classList.remove("seated","walking");
+  fs.style.opacity=1;fs.style.bottom="";fs.style.left="6%";
+  state.depth=1;if(typeof applyPan==="function")applyPan();
+  friendSay("Oops, I tripped! I'm okay. What do you see here?",
+   "어이쿠, 넘어질 뻔했어! 괜찮아. 여기 뭐가 보여?");
+ }catch(e){
+  try{micNote("괜찮아! 마이크를 눌러서 다시 말해줘.")}catch(e2){}}
+ setTimeout(function(){recovering=false},600)}
+window.addEventListener("error",function(e){
+ if(e&&e.target&&e.target!==window)return; /* a missing image is not a crash */
+ recoverTrip()});
+window.addEventListener("unhandledrejection",function(){recoverTrip()});
+/* Watchdog for a scene change that never finishes (a timer lost while
+   the screen was off, an error in a ride step): after 28s — longer
+   than any ride — the friend is put back in the current place. */
+var travelingSince=0;
+setInterval(function(){
+ if(typeof traveling==="undefined"||!traveling){travelingSince=0;return}
+ if(!travelingSince){travelingSince=Date.now();return}
+ if(Date.now()-travelingSince>28000){
+  travelingSince=0;lastRecoverAt=0;recoverTrip();
+  try{if(state.country)enterStop(false)}catch(e){}}},2000);
 function show(id){
  /* leaving the trip stops the talking; moving between the globe,
     friend and level screens does not cut a greeting off mid-sentence */
@@ -1053,7 +1138,8 @@ function show(id){
   if(wasTravel&&typeof stopSpeech==="function")stopSpeech()}
  document.body.classList.toggle("travel-mode",id==="travel");
  document.querySelectorAll(".screen").forEach(function(s){s.classList.remove("on")});$("#scr-"+id).classList.add("on");
- if(id==="passport")renderPassport(); if(id==="notebook")renderNotes(); if(id==="parent")renderParent();}
+ if(id==="passport")renderPassport(); if(id==="notebook")renderNotes(); if(id==="parent")renderParent();
+ updateWakeLock(id)}
 document.querySelectorAll("[data-nav]").forEach(function(b){b.addEventListener("click",function(){show(b.getAttribute("data-nav"))})});
 /* ---------- speech: General American, slow, a different voice per friend ----------
    A boy friend must sound like a boy, not like a woman with the pitch
@@ -1199,17 +1285,33 @@ function systemVoiceFor(opts){
 /* Mouth height measured on each friend's own photo (percent of the
    full-body picture), so the lips open on her real mouth — not on her
    nose, not on her chin. Mouth centre-x is 50% on every photo. */
-var MOUTH_Y={usa:[15,15.5,13.5,14.5],uk:[14.5,14,15.5,14],
- canada:[14,14.5,13,13.5],australia:[15,13.5,14,14.5],
- india:[14.5,14,14,13.5],japan:[15,15,15.5,16],
- vietnam:[15,15,14.5,14.5],philippines:[13.5,13,13,14],
- bali:[13,15,14,14.5],greece:[15,14.5,14.5,15],
- france:[15,15,14,13.5],brazil:[14.5,16,13.5,13.5],
- china:[14,13,14,14]};
+/* Lip line (% of photo height) and smile width (% of photo width) for
+   every friend, measured on her own photo with the mouth opening drawn
+   over it to check. The old heights were measured to the nose/mouth
+   gap, so the opening floated up on the nose; these sit on the lips. */
+var MOUTH_Y={usa:[16,16,16,16],uk:[15.5,16.5,16.5,15.5],
+ canada:[15,15,15,15],australia:[15,14.5,15,14.5],
+ india:[15,15,15.5,15.5],japan:[16.5,17,16.5,17],
+ vietnam:[16.5,16.5,16,16],philippines:[15.5,16,15.5,16],
+ bali:[15,16,15.5,16],greece:[16.5,16,16,17],
+ france:[16,16.5,16,16],brazil:[15.5,15.5,15.5,15],
+ china:[16,14.5,15.5,16]};
+var MOUTH_W={usa:[20,21,19,20],uk:[19,18,20,21],
+ canada:[19,18,19,20],australia:[19,20,19,21],
+ india:[19,20,19,21],japan:[18,19,18,20],
+ vietnam:[19,20,19,20],philippines:[20,21,20,22],
+ bali:[20,20,19,20],greece:[18,19,19,23],
+ france:[19,20,18,20],brazil:[20,19,18,19],
+ china:[20,19,20,20]};
+/* a few faces are not dead-centre in their photo */
+var MOUTH_X={"india-f1":47,"japan-f1":48.5,"philippines-f1":48,
+ "bali-f2":49,"france-f2":49,"greece-f1":49};
 function mouthVars(img){
  var m=/person-([a-z]+)-f([1-4])/.exec(img||"");
- var y=m&&MOUTH_Y[m[1]]?MOUTH_Y[m[1]][+m[2]-1]:14.5;
- return "--mx:50%;--my:"+y+"%;--mw:15.5%;--open:0;--mop:0;--roundw:1"}
+ var y=m&&MOUTH_Y[m[1]]?MOUTH_Y[m[1]][+m[2]-1]:16;
+ var w=m&&MOUTH_W[m[1]]?MOUTH_W[m[1]][+m[2]-1]:20;
+ var x=(m&&MOUTH_X[m[1]+"-f"+m[2]])||50;
+ return "--mx:"+x+"%;--my:"+y+"%;--mw:"+w+"%;--open:0;--mop:0;--roundw:1"}
 /* Build a mouth timeline from the words themselves: wide open for "a",
    round for "o/u/w", lips pressed shut for "m/b/p", closed in the pauses —
    so the shape follows the sounds, not a metronome. Times are paced for the
@@ -1377,8 +1479,9 @@ function pumpSpeech(){
     owner, grandma…) talks, the friend listens with her mouth closed
     and the local person does the talking animation instead */
  var friendVoice=!who.adult&&who.name===state.friend;
- var lipStarted=false,ended=false;
- var beginLip=function(){if(friendVoice&&!lipStarted&&!ended&&seq===speakSeq){
+ var lipStarted=false,ended=false,voiceStarted=false;
+ var beginLip=function(){voiceStarted=true;
+  if(friendVoice&&!lipStarted&&!ended&&seq===speakSeq){
   lipStarted=true;startLipSync(item.text)}};
  if(!friendVoice){stopLipSync();
   var ls=$("#localStage");
@@ -1402,6 +1505,7 @@ function pumpSpeech(){
    var stillSpeaking=false;
    try{stillSpeaking=speechSynthesis.speaking||speechSynthesis.pending}catch(e){}
    if(stillSpeaking||elapsed<minDur*0.75){
+    clearTimeout(speechWatchdog);
     speechWatchdog=setTimeout(finish,Math.min(300,Math.max(60,minDur-elapsed)));
     return}}
   ended=true;
@@ -1429,27 +1533,36 @@ function pumpSpeech(){
    speechTimer=setTimeout(pumpSpeech,350);return}
   finish()};
  /* Watchdog, but a patient one: it must NEVER cut a sentence off.
-    The old one cancelled the voice after an estimated time, and on a
-    slow phone voice that estimate ran out mid-sentence — the friend
-    stopped talking halfway. Now it only steps in when the phone says
-    nothing is speaking any more (onend was lost), or after three
-    times the generous estimate. While she is still speaking, it just
-    waits, and nudges a paused voice back to life. */
+    While the phone says she is speaking, it only waits (and nudges a
+    paused voice back to life). It steps in when the phone says nothing
+    is speaking any more: onend was lost, or the voice never started.
+    The old version waited out a long estimate first, so a lost onend
+    left the friend silent for 10-20 seconds — the app looked off. */
  var est=3500+item.text.length*230/Math.max(0.6,prof.rate);
- var waited=0;
+ var waited=0,silentChecks=0;
  var watchdogTick=function(){
   if(ended||seq!==speakSeq)return;
-  waited+=2000;
+  waited+=900;
   var speaking=false,paused=false;
   try{speaking=speechSynthesis.speaking||speechSynthesis.pending;
    paused=speechSynthesis.paused}catch(e){}
   if(paused){try{speechSynthesis.resume()}catch(e){}}
-  if(!speaking&&waited>=est){finish();return}
+  if(speaking)silentChecks=0;else silentChecks++;
+  if(!speaking&&voiceStarted&&silentChecks>=2&&waited>=1800){finish();return}
+  if(!speaking&&!voiceStarted&&waited>=4500){
+   /* the voice never even started: say the sentence once more */
+   if(!item.retried){item.retried=true;ended=true;
+    clearTimeout(speechWatchdog);speechWatchdog=null;
+    try{speechSynthesis.cancel()}catch(e){}
+    speechBusy=false;stopLipSync();speechQueue.unshift(item);
+    speechTimer=setTimeout(pumpSpeech,350);return}
+   finish();return}
   if(waited>=est*3){
    try{speechSynthesis.cancel()}catch(e){}
    setTimeout(finish,350);return}
-  speechWatchdog=setTimeout(watchdogTick,2000)};
- speechWatchdog=setTimeout(watchdogTick,2000);
+  speechWatchdog=setTimeout(watchdogTick,900)};
+ speechWatchdog=setTimeout(watchdogTick,900);
+ try{if(speechSynthesis.paused)speechSynthesis.resume()}catch(e){}
  try{speechSynthesis.speak(u)}
  catch(e){finish()}}
 function addStars(n){state.stars+=n;$("#starCount").textContent=state.stars}
@@ -1539,12 +1652,19 @@ function drawGlobe(){var W=canvas.width,H=canvas.height,cx=W/2,cy=H/2,R=W*0.42;
    m.el.style.opacity=Math.min(1,p.z*2.2);m.el.style.zIndex=3+Math.round(p.z*5);m.el.style.transform="scale("+(0.75+p.z*0.35)+")"}
   else m.el.style.display="none"});
 }
-function tick(){if(!dragging)rotLon+=vel;drawGlobe();requestAnimationFrame(tick)}
+var lastGlobeDraw=0;
+function tick(now){
+ requestAnimationFrame(tick);
+ if(document.visibilityState!=="visible")return;
+ if(!$("#scr-globe").classList.contains("on"))return;
+ if(now&&now-lastGlobeDraw<33)return; /* ~30fps is plenty for a slow spin */
+ lastGlobeDraw=now||0;
+ if(!dragging)rotLon+=vel;drawGlobe()}
 stage.addEventListener("pointerdown",function(e){dragging=true;moved=0;lastX=e.clientX;lastY=e.clientY;stage.setPointerCapture(e.pointerId)});
 stage.addEventListener("pointermove",function(e){if(!dragging)return;var dx=e.clientX-lastX,dy=e.clientY-lastY;moved+=Math.abs(dx)+Math.abs(dy);
  rotLon-=dx*0.35;rotLat=Math.max(-55,Math.min(65,rotLat+dy*0.25));lastX=e.clientX;lastY=e.clientY});
 stage.addEventListener("pointerup",function(){dragging=false});
-tick();
+requestAnimationFrame(tick);
 /* country cards */
 $("#countryGrid").innerHTML=COUNTRIES.map(function(c){
  return '<button class="ccard" data-country="'+c.id+'"><img src="assets/'+c.id+'.jpg" alt="'+esc(c.landKo)+' 사진">'+
@@ -2299,7 +2419,9 @@ function ambTone(freq0,freq1,dur,gain,type,when){
  o.frequency.exponentialRampToValueAtTime(Math.max(30,freq1),t+dur);
  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gain,t+0.02);
  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
- o.connect(g);g.connect(amb.master);o.start(t);o.stop(t+dur+0.05)}
+ o.connect(g);g.connect(amb.master);
+ o.onended=function(){try{o.disconnect();g.disconnect()}catch(e){}};
+ o.start(t);o.stop(t+dur+0.05)}
 function ambEvent(){
  if(!amb.ctx||!amb.on||!amb.started||amb.micDuck)return;
  var p=amb.profile||{},r=Math.random();
@@ -2319,9 +2441,11 @@ function ambEvent(){
  if(p.wave&&r<p.wave*0.2){ambTone(320,180,0.7,0.012,"sine",0)}}
 function ambStart(){
  try{
+  if(amb.ctx&&amb.ctx.state==="closed"){amb.ctx=null;amb.layers={}}
   if(!amb.ctx){var AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
    amb.ctx=new AC();ambBuild()}
-  if(amb.ctx.state==="suspended")amb.ctx.resume();
+  if(amb.ctx.state==="suspended"){var rp=amb.ctx.resume();
+   if(rp&&rp.catch)rp.catch(function(){})}
   amb.started=true;amb.profile=ambProfileFor();ambApply();ambLevel();
   clearInterval(amb.timer);amb.timer=setInterval(ambEvent,650);
  }catch(e){}}
@@ -4730,6 +4854,7 @@ $("#talkInput").addEventListener("keydown",function(e){if(e.key==="Enter")$("#se
    waits 3.5s of silence after her last word before answering. Silence or noise
    never counts as speaking — the conversation does not move on its own. */
 var recog=null,micOn=false,micFinal="",micInterim="",micBase="",micSilence=null,micDeadline=null,micSessionStart=0;
+var micRestarts=0,micRestartTimer=null;
 var MIC_IDLE_NOTE="마이크를 누르고 말해줘";
 function micNote(t){$("#micNote").textContent=t}
 function normWords(t){return String(t).toLowerCase().replace(/[^a-z0-9가-힣 ]/g," ").split(/\s+/).filter(Boolean)}
@@ -4743,6 +4868,7 @@ function isRealSpeech(t){var w=normWords(t);
 function stopMic(send){if(!micOn&&!recog)return;
  var text=(micFinal+" "+micInterim).trim();
  micOn=false;clearTimeout(micSilence);clearTimeout(micDeadline);
+ clearTimeout(micRestartTimer);micRestartTimer=null;
  if(recog){try{recog.onresult=recog.onend=recog.onerror=null;recog.stop()}catch(e){}recog=null}
  $("#micBtn").classList.remove("live");
  if(typeof ambMicDuck==="function")ambMicDuck(false);
@@ -4755,7 +4881,9 @@ function startMic(){
  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){micNote("이 브라우저는 음성 인식이 안 돼. 영어로 써서 말해봐!");return}
  stopSpeech(); /* friend stops talking first, queue cleared: no echo, no overlap */
+ keepAwake(); /* a tap is our chance to re-take the wake lock */
  micFinal="";micInterim="";micBase="";micOn=true;micSessionStart=Date.now();
+ micRestarts=0;clearTimeout(micRestartTimer);micRestartTimer=null;
  if(typeof ambMicDuck==="function")ambMicDuck(true);
  recog=new SR();recog.lang="en-US";recog.interimResults=true;recog.continuous=true;recog.maxAlternatives=1;
  recog.onresult=function(e){if(!micOn)return;
@@ -4771,16 +4899,39 @@ function startMic(){
   if(heard){$("#talkInput").value=heard;
    micNote("듣고 있어… 천천히 말해도 돼. 다 말하면 잠깐 기다렸다가 대답해줄게!");
    armSilenceTimer()}};
- recog.onerror=function(e){if(e&&(e.error==="not-allowed"||e.error==="service-not-allowed")){
-   micOn=false;clearTimeout(micSilence);clearTimeout(micDeadline);recog=null;
+ recog.onerror=function(e){
+  var err=e&&e.error?String(e.error):"";
+  if(err==="not-allowed"||err==="service-not-allowed"){
+   micOn=false;clearTimeout(micSilence);clearTimeout(micDeadline);
+   clearTimeout(micRestartTimer);micRestartTimer=null;recog=null;
    $("#micBtn").classList.remove("live");
-   micNote("마이크 사용을 허락해줘야 들을 수 있어. 영어로 써서 말해도 돼!")}};
+   if(typeof ambMicDuck==="function")ambMicDuck(false);
+   micNote("마이크 사용을 허락해줘야 들을 수 있어. 영어로 써서 말해도 돼!");return}
+  if(err==="network"||err==="audio-capture"){
+   /* the ear itself failed: end the turn cleanly (keeping any words
+      already heard) instead of restarting into the same failure */
+   var heard=(micFinal+" "+micInterim).trim();
+   stopMic(!!heard);
+   if(!heard)micNote("귀가 잠깐 막혔어! 마이크를 한 번 더 눌러줘. 천천히 해도 돼!")}
+  /* no-speech / aborted: onend below quietly keeps listening */};
  recog.onend=function(){if(!micOn)return;
-  /* browser cut the session short: keep waiting only inside this pressed turn,
-     and only until the 30s deadline — never listen on our own afterwards */
-  if(Date.now()-micSessionStart<30000){micBase=micFinal;micInterim="";try{recog.start()}catch(e){}}
+  /* Browser cut the session short: keep waiting only inside this
+     pressed turn, only until the 30s deadline — never listen on our
+     own afterwards. Restart gently, with a pause and a limit: an
+     instant restart loop can hammer the recogniser until the browser
+     kills the page, and a failed restart must not leave a dead mic
+     switched "on" hearing nothing. */
+  if(Date.now()-micSessionStart<30000&&micRestarts<8){
+   micRestarts++;micBase=micFinal;micInterim="";
+   clearTimeout(micRestartTimer);
+   micRestartTimer=setTimeout(function(){
+    if(!micOn||!recog)return;
+    try{recog.start()}catch(e){stopMic(true)}},650)}
   else stopMic(true)};
- try{recog.start()}catch(e){micOn=false;recog=null;return}
+ try{recog.start()}catch(e){
+  micOn=false;recog=null;
+  if(typeof ambMicDuck==="function")ambMicDuck(false);
+  micNote("귀가 잠깐 막혔어! 마이크를 한 번 더 눌러줘. 천천히 해도 돼!");return}
  $("#micBtn").classList.add("live");
  micNote("듣고 있어! 천천히 생각하고 말해도 돼. 작게 말해도, 단어 하나만 말해도 알아들어!");
  clearTimeout(micDeadline);
