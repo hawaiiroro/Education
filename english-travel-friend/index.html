@@ -370,22 +370,25 @@ body.travel-mode .wrap{max-width:none;padding:0}
 /* jaw: a second copy of the photo, masked to the chin/jaw area, nudged down
    as the mouth opens so the whole lower face moves, not just a painted hole */
 /* --mw is this friend's real smile width (% of photo width) and --my is
-   her lip line (% of photo height), both measured on her own photo.
-   The jaw copy is masked to the chin below the lip line and drops as
-   the mouth opens, so the lower face itself moves. */
+   her upper-lip line (% of photo height), both measured on her own photo.
+   The jaw copy is masked to the chin below the lip line — the mask's top
+   edge sits exactly on the lip line, never above it toward the nose —
+   and drops as the mouth opens, so the lower face itself moves. */
 .friend-jaw{position:absolute;inset:0;pointer-events:none;will-change:transform;
  transform:translateY(calc(var(--open,0) * 0.9%));
- -webkit-mask-image:radial-gradient(ellipse calc(var(--mw,20%) * 0.85) calc(var(--mw,20%) * 0.22) at var(--mx,50%) calc(var(--my,16%) + var(--mw,20%) * 0.14),#000 56%,transparent 80%);
- mask-image:radial-gradient(ellipse calc(var(--mw,20%) * 0.85) calc(var(--mw,20%) * 0.22) at var(--mx,50%) calc(var(--my,16%) + var(--mw,20%) * 0.14),#000 56%,transparent 80%)}
+ -webkit-mask-image:radial-gradient(ellipse calc(var(--mw,20%) * 0.85) calc(var(--mw,20%) * 0.22) at var(--mx,50%) calc(var(--my,16%) + var(--mw,20%) * 0.22),#000 56%,transparent 80%);
+ mask-image:radial-gradient(ellipse calc(var(--mw,20%) * 0.85) calc(var(--mw,20%) * 0.22) at var(--mx,50%) calc(var(--my,16%) + var(--mw,20%) * 0.22),#000 56%,transparent 80%)}
 .friend-figure .friend-jaw img{width:100%;height:100%;max-width:none;margin:0;object-fit:contain;filter:none;animation:none}
 /* mouth opening, exactly on the real mouth: as wide as her smile, the
-   top edge pinned to her lip line, opening downward like a real jaw —
-   dark inside, tongue at the bottom, a soft lip-coloured rim. scaleY
-   is how open, scaleX narrows for round sounds (o, u, w). */
+   top edge pinned to her upper-lip line, opening downward like a real
+   jaw — dark inside, tongue at the bottom, a soft lip-coloured rim.
+   The old -22% lift floated the dark opening up onto her nose; now it
+   starts at the lip line and only ever opens downward. scaleY is how
+   open, scaleX narrows for round sounds (o, u, w). */
 .friend-mouth{position:absolute;left:var(--mx,50%);top:var(--my,16%);pointer-events:none;
- width:calc(var(--mw,20%) * 0.94);height:calc(var(--mw,20%) * 0.16);
- border-radius:50%;opacity:var(--mop,0);transform-origin:50% 22%;will-change:transform,opacity;
- transform:translate(-50%,-22%) scale(var(--roundw,1),var(--open,0));
+ width:calc(var(--mw,20%) * 0.94);height:calc(var(--mw,20%) * 0.11);
+ border-radius:50%;opacity:var(--mop,0);transform-origin:50% 0;will-change:transform,opacity;
+ transform:translate(-50%,0) scale(var(--roundw,1),var(--open,0));
  background:radial-gradient(ellipse 58% 42% at 50% 92%,rgba(196,110,114,.95) 0 56%,transparent 72%),
             radial-gradient(ellipse 100% 100% at 50% 40%,#6e232c 0 58%,#7c2d33 74%,rgba(150,72,82,.75) 88%,rgba(150,72,82,0) 100%)}
 @media(prefers-reduced-motion:reduce){
@@ -719,7 +722,7 @@ body.travel-mode .wrap{max-width:none;padding:0}
    <div id="hotspots"></div>
    <button class="local-stage" id="localStage" aria-label="현지 사람에게 인사하기"><img id="localImg" alt=""><span class="shadow" style="display:block"></span><span class="local-name" id="localName"></span></button>
    <div class="friend-stage" id="friendStage" role="button" tabindex="0" aria-label="친구에게 말 걸기">
-    <div class="friend-body" id="friendBody"><span class="friend-figure" id="friendFigure" style="--mx:48%;--my:15.5%;--mw:20%"><img id="friendImg" src="assets/person-philippines-f1.webp" alt="여행 친구 전신" draggable="false"><span class="friend-jaw" aria-hidden="true"><img id="friendJawImg" src="assets/person-philippines-f1.webp" alt=""></span><span class="friend-mouth" aria-hidden="true"></span></span></div>
+    <div class="friend-body" id="friendBody"><span class="friend-figure" id="friendFigure" style="--mx:55%;--my:15.5%;--mw:16%"><img id="friendImg" src="assets/person-philippines-f1.webp" alt="여행 친구 전신" draggable="false"><span class="friend-jaw" aria-hidden="true"><img id="friendJawImg" src="assets/person-philippines-f1.webp" alt=""></span><span class="friend-mouth" aria-hidden="true"></span></span></div>
     <div class="shadow"></div>
    </div>
    <!-- the country's transport pulls up here; the door really opens -->
@@ -1285,31 +1288,30 @@ function systemVoiceFor(opts){
  return pick}
 /* ---------- lip sync: the friend's mouth moves as she talks ----------
    Each friend photo's mouth, measured on the picture itself:
-   [center-x %, center-y %, mouth width % of the photo width]. */
-/* Mouth height measured on each friend's own photo (percent of the
-   full-body picture), so the lips open on her real mouth — not on her
-   nose, not on her chin. Mouth centre-x is 50% on every photo. */
-/* Lip line (% of photo height) and smile width (% of photo width) for
-   every friend, measured on her own photo with the mouth opening drawn
-   over it to check. The old heights were measured to the nose/mouth
-   gap, so the opening floated up on the nose; these sit on the lips. */
-var MOUTH_Y={usa:[16,16,16,16],uk:[15.5,16.5,16.5,15.5],
- canada:[15,15,15,15],australia:[15,14.5,15,14.5],
- india:[15,15,15.5,15.5],japan:[16.5,17,16.5,17],
- vietnam:[16.5,16.5,16,16],philippines:[15.5,16,15.5,16],
- bali:[15,16,15.5,16],greece:[16.5,16,16,17],
- france:[16,16.5,16,16],brazil:[15.5,15.5,15.5,15],
- china:[16,14.5,15.5,16]};
-var MOUTH_W={usa:[20,21,19,20],uk:[19,18,20,21],
- canada:[19,18,19,20],australia:[19,20,19,21],
- india:[19,20,19,21],japan:[18,19,18,20],
- vietnam:[19,20,19,20],philippines:[20,21,20,22],
- bali:[20,20,19,20],greece:[18,19,19,23],
- france:[19,20,18,20],brazil:[20,19,18,19],
- china:[20,19,20,20]};
-/* a few faces are not dead-centre in their photo */
-var MOUTH_X={"india-f1":47,"japan-f1":48.5,"philippines-f1":48,
- "bali-f2":49,"france-f2":49,"greece-f1":49};
+   centre-x %, upper-lip line %, smile width % of the photo width. */
+/* Upper-lip line (% of photo height) and smile width (% of photo
+   width) for every one of the 52 friends, measured one by one on her
+   own photo with a grid enlargement (v21). The opening's top edge is
+   pinned to this lip line and opens downward only, so it sits on her
+   real mouth — never up on her nose. */
+var MOUTH_Y={usa:[16,16.5,16,16],uk:[16,16,16,16],
+ canada:[15.5,15.5,15.5,15.5],australia:[16,15,15,14.5],
+ india:[15.5,15.5,15.5,15.5],japan:[16.5,16.5,16.5,16.5],
+ vietnam:[16,16,16,16],philippines:[15.5,15.5,15.5,15.5],
+ bali:[15.5,15.5,15.5,15.5],greece:[16.5,16,16,16.5],
+ france:[16,16,16,16],brazil:[15.5,15.5,15.5,15.5],
+ china:[16,15,15.5,15.5]};
+var MOUTH_W={usa:[18,15,19,17],uk:[16,15,19,17],
+ canada:[16,15,18,16],australia:[16,18,17,18],
+ india:[16,16,18,16],japan:[15,15,16,18],
+ vietnam:[16,18,16,16],philippines:[16,16,18,17],
+ bali:[16,18,16,18],greece:[15,16,18,19],
+ france:[16,16,15,16],brazil:[16,18,16,16],
+ china:[16,16,16,18]};
+/* only three faces sit off-centre in their photo; the rest are at 50.
+   Centres re-checked on a grid overlay of the photos themselves:
+   these three mouths sit right of centre, not left. */
+var MOUTH_X={"india-f1":55,"japan-f1":52.5,"philippines-f1":55};
 function mouthVars(img){
  var m=/person-([a-z]+)-f([1-4])/.exec(img||"");
  var y=m&&MOUTH_Y[m[1]]?MOUTH_Y[m[1]][+m[2]-1]:16;
@@ -1794,6 +1796,22 @@ $("#parentLock").addEventListener("change",function(e){state.locked=e.target.che
 $("#startTrip").addEventListener("click",function(){startTrip()});
 function shuffleArr(a){a=a.slice();for(var i=a.length-1;i>0;i--){
  var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t}return a}
+/* Places already visited, per country, remembered across trips so a
+   new trip leads with somewhere she has NOT been yet — never the same
+   place again and again. Kept in localStorage when the browser allows
+   it; if storage is blocked we quietly keep it in memory for this
+   sitting, and either way a place never repeats inside one trip. */
+var VISITED_KEY="rohee-visited-v1";
+var visitedEver=(function(){
+ try{var raw=localStorage.getItem(VISITED_KEY);
+  var obj=raw?JSON.parse(raw):null;
+  if(obj&&typeof obj==="object"&&!Array.isArray(obj))return obj}catch(e){}
+ return{}})();
+function saveVisitedEver(){
+ try{localStorage.setItem(VISITED_KEY,JSON.stringify(visitedEver))}catch(e){}}
+function recordVisitedEver(countryId,idx){
+ var list=visitedEver[countryId]||(visitedEver[countryId]=[]);
+ if(list.indexOf(idx)<0){list.push(idx);saveVisitedEver()}}
 function startTrip(){state.stop=0;state.visitedStops={};if(!state.startedAt)state.startedAt=Date.now();
  /* a new trip is a new day with a real friend: she remembers what you two
     talked about last time (asked questions and used lines are NOT reset),
@@ -1809,7 +1827,17 @@ function startTrip(){state.stop=0;state.visitedStops={};if(!state.startedAt)stat
  state.afterArrival=null;state.lastAction=null;
  state.prevPlace="";
  state.transitions=0;state.suggestSkip=0;state.suggestToken++;
- state.route=[0].concat(shuffleArr([1,2,3,4])); /* transport first, then a new order */
+ /* transport first, then the places she has not seen in this country
+    yet, and only after those the ones from earlier trips. Once she has
+    seen all four, the country's record starts a fresh cycle. */
+ var seenBefore=visitedEver[state.country.id]||[];
+ if([1,2,3,4].every(function(i){return seenBefore.indexOf(i)>=0})){
+  seenBefore=[];visitedEver[state.country.id]=[];saveVisitedEver()}
+ var freshStops=shuffleArr([1,2,3,4].filter(function(i){
+  return seenBefore.indexOf(i)<0}));
+ var seenStops=shuffleArr([1,2,3,4].filter(function(i){
+  return seenBefore.indexOf(i)>=0}));
+ state.route=[0].concat(freshStops,seenStops);
  state.rapportOrder=shuffleArr(RAPPORT.map(function(_,i){return i}));
  state.rapportIdx=0;state.rapportLeft=RAPPORT.length;
  var facts=COUNTRY_FACTS[state.country.id]||{},thing0=state.country.stops[0][2];
@@ -2126,6 +2154,7 @@ function arrivalLine(c,s,how){
  }
  return opener+" "+body+" "+ask}
 function enterStop(first,deferIntro,how){var c=state.country,s=stopData();state.visitedStops[state.stop]=true;
+ recordVisitedEver(c.id,state.stop); /* remembered for the next trip too */
  state.talksAtStop=0;state.suggestAfter=5+Math.floor(Math.random()*3);
  state.arrivalHow=how||state.arrivalHow||"walk";pendingMeet=false;
  var pk=placeKey(c,state.stop);
@@ -2287,7 +2316,15 @@ function enterHere(){
   },1950);
  },2200)}
 function travelToPlace(idx,mode){
- if(traveling||idx===state.stop||idx<0)return;
+ if(traveling||idx===state.stop)return;
+ /* never go back to a place already visited on this trip: head for a
+    new place instead, and when there is nowhere new left, the trip
+    is done — stamp time */
+ if(idx<0||state.visitedStops[idx]){
+  idx=nextInRoute();
+  if(idx<0){finishTrip();return}
+  if(state.afterArrival&&state.afterArrival.dest!==idx)
+   state.afterArrival.dest=idx}
  bgZoomLock=false;$("#friendStage").classList.remove("guiding");
  /* ride, walk, ride, walk — like a real trip, not the same move every time.
     The first move of the day is always the country's transport. */
@@ -4392,14 +4429,14 @@ function photoPose(){
   box.classList.add("flash");
   setTimeout(function(){box.classList.remove("flash")},600)},1500)}
 function nextDest(){
- var n=nextInRoute();if(n>=0)return n;
- for(var i=0;i<state.country.stops.length;i++)
-  if(i!==state.stop)return i;
- return -1}
+ /* only somewhere new: -1 when every place has been visited, and the
+    caller ends the trip instead of looping back to an old place */
+ return nextInRoute()}
 function koPlaceCore(ko){
  return String(ko).replace(/(에서|으로|에)\s.*$/,"")
   .replace(/\s*(타기|먹기|놀기|보기|걷기|구경하기|맛보기|쉬기|오르기|가기|사기)$/,"").trim()}
-function stopIndexByAnyName(t){
+/* the place she named, matched against every stop in this country */
+function stopIndexByAnyNameRaw(t){
  var c=state.country;if(!c)return -1;
  var syn=[[/바다|해변|beach|sea/,/sea|sand|beach/],[/동물원|zoo/,/koala|panda|monkey|parrot/],
   [/시장|market/,/market/],[/공원|park/,/park/],[/바다수영|수영/,/sea|sand/]];
@@ -4418,6 +4455,12 @@ function stopIndexByAnyName(t){
   for(var k=0;k<syn.length;k++)
    if(syn[k][0].test(t)&&syn[k][1].test(nm+" "+thing))return i}
  return -1}
+/* ...but a place already visited on this trip is never a destination:
+   name matching only ever finds somewhere new. (Naming the place she
+   is standing in is handled separately — walking in, not travelling.) */
+function stopIndexByAnyName(t){
+ var i=stopIndexByAnyNameRaw(t);
+ return i>=0&&state.visitedStops[i]?-1:i}
 var VEH_WORDS=/ferry|jeepney|tuk-?tuk|taxi|bus|train|metro|cyclo|scooter|boat|canoe|car|페리|지프니|툭툭|택시|버스|기차|전철|지하철|씨클로|스쿠터|배|카누|자동차/;
 /* the stop in THIS country that fits what she wants to do: the food
    place when she is hungry, the market when she wants to buy, the
@@ -4627,8 +4670,8 @@ function detectAction(text,t){
     greece:/그리스|\bgreece\b/,france:/프랑스|\bfrance\b/,
     brazil:/브라질|\bbrazil\b/,china:/중국|\bchina\b/}[c2.id];
    if((koCore&&t.indexOf(koCore)>=0)||(aliases&&aliases.test(t))){
-    if(c2.id===c.id&&stopIndexByAnyName(t)>=0&&
-       stopIndexByAnyName(t)!==state.stop)break;
+    if(c2.id===c.id&&stopIndexByAnyNameRaw(t)>=0&&
+       stopIndexByAnyNameRaw(t)!==state.stop)break;
     if(c2.id===c.id)return actOf("look",
      "We are already here in "+c.en.split(",")[0]+"! Let's look around together.",
      "우리 이미 여기 있어! 같이 둘러보자!");
@@ -4663,6 +4706,14 @@ function detectAction(text,t){
  if(/놀이기구|roller ?coaster|회전목마|merry-go-round/.test(t))
   return actOf("rock","Round and round! Whee! Hold on tight!",
    "놀이기구 타자! 빙글빙글!");
+ /* she named a place we already visited on this trip and wants to go
+    there: no repeats — the friend says so and offers somewhere new.
+    (Naming the place she is standing in is different: walk in.) */
+ var namedRaw=stopIndexByAnyNameRaw(t);
+ if(namedRaw>=0&&namedRaw!==state.stop&&state.visitedStops[namedRaw]&&
+    /가자|가고 ?싶|갈래|보러|보고 ?싶|구경|데려가|타자|타고|걸어가|let'?s go|go to|visit|ride to|walk to/.test(t)&&
+    !/do you like|what is|where is/.test(t))
+  return{type:"already",dest:namedRaw};
  /* ride this country's transport — the ferry example, everywhere */
  var rideIntent=
   /\b(ride|hop on|get on|take)\b[^.!?]*\b(ferry|jeepney|tuk-?tuk|taxi|bus|train|metro|cyclo|scooter|boat|canoe|it|that)\b/.test(t)||
@@ -4792,12 +4843,13 @@ function detectAction(text,t){
  /* go to a named place, in English or Korean */
  var goIdx=stopIndexByAnyName(t);
  var goIntent=/\b(go|visit|see|want|let'?s)\b|가자|가고 ?싶|갈래|보러|보고 ?싶|구경|데려가|들어가|올라가/.test(t);
- if(goIdx>=0&&goIntent&&!/do you like|what is|where is/.test(t)){
-  if(goIdx===state.stop)
-   return /구경|들어가|안으로|inside|enter/.test(t)?{type:"enter"}:{type:"look"};
-  return{type:"go",dest:goIdx,
+ if(goIntent&&!/do you like|what is|where is/.test(t)){
+  if(goIdx>=0)return{type:"go",dest:goIdx,
    mode:/walk|걸어|구경|들어가|안으로/.test(t)?"walk":/ride|타고/.test(t)?"ride":null,
-   after:afterForDest(goIdx)}}
+   after:afterForDest(goIdx)};
+  /* the place she is standing in: walk in and look around, no travel */
+  if(stopIndexByAnyNameRaw(t)===state.stop)
+   return /구경|들어가|안으로|inside|enter/.test(t)?{type:"enter"}:{type:"look"}}
  /* climb up, go inside, go down — right here */
  if(/올라가자|climb|go up|내려가자|go down/.test(t))
   return actOf("bounce","Up, up, up! Step, step, step! We are so high!",
@@ -4848,9 +4900,11 @@ function detectAction(text,t){
     &&!/like|love|favorite|pretty|좋아|예뻐/.test(t)){
   if(VEH_WORDS.test(t))
    return{type:"ride",dest:pendingRide?pendingRide.dest:nextDest()};
-  if(goIdx>=0){
-   if(goIdx===state.stop)return{type:"look"};
-   return{type:"go",dest:goIdx,after:afterForDest(goIdx)}}
+  if(goIdx>=0)return{type:"go",dest:goIdx,after:afterForDest(goIdx)};
+  var rawOne=stopIndexByAnyNameRaw(t);
+  if(rawOne===state.stop)return{type:"look"};
+  if(rawOne>=0&&state.visitedStops[rawOne])
+   return{type:"already",dest:rawOne};
   if(foodNoun)return noun==="ice cream"
    ?actOf("eat","Cold and sweet! One bite for you, one bite for me!",
      "차갑고 달콤해! 같이 먹자.","30%")
@@ -4922,8 +4976,22 @@ function doAction(a){
     "좋아! 천천히 해도 돼.");
    state.talksAtStop++;maybeSuggest(5200);return true}
   declineMove();return true}
+ if(a.type==="already"){
+  /* "거긴 벌써 갔었어!" — offer somewhere new instead, and a plain
+     yes walks there; nowhere new left means stamp time */
+  var cAlready=state.country,oldName=cAlready.stops[a.dest][1];
+  var nxtNew=nextInRoute();
+  if(nxtNew<0){pendingFinish=true;
+   friendSay("We already went to "+oldName+"! We saw everything! Shall we get our stamp?",
+    "거긴 벌써 갔었어! 다 봤어! 여권 도장 받을까?");
+   return true}
+  pendingPlace=[nxtNew];
+  friendSay("We already went to "+oldName+"! Let's go somewhere new. Shall we go to "+cAlready.stops[nxtNew][1]+"?",
+   "거긴 벌써 갔었어! 새로운 곳 가자!");
+  return true}
  if(a.type==="ride"){
   if(dest==null||dest<0||dest===state.stop)dest=nextDest();
+  if(dest<0){finishTrip();return true}
   state.afterArrival=a.after?
    {dest:dest,kind:a.after.kind,line:a.after.line,ko:a.after.ko,
     walk:a.after.walk}:null;
