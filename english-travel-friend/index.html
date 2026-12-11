@@ -577,6 +577,10 @@ body.travel-mode .wrap{max-width:none;padding:0}
 @keyframes acteat{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(6px) rotate(2deg)}}
 .friend-stage.act-look .friend-figure{animation:actlook 1.1s ease-in-out infinite alternate}
 @keyframes actlook{from{transform:translateX(-7px) rotate(-2.4deg)}to{transform:translateX(7px) rotate(2.4deg)}}
+/* guiding Rohee around the place: she walks ahead into the scene while
+   the background drifts past, then stops and looks back at what she
+   is showing her — a walk-through scene change, never a cut */
+.friend-stage.guiding .shadow{animation:shadowwalk .38s ease-in-out infinite alternate}
 /* little symbols float up while she sings / dances / poses */
 .act-fx{position:absolute;z-index:9;pointer-events:none;font-family:"Jua";
  text-shadow:0 3px 8px rgba(0,40,90,.45);animation:fxfloat 1.9s ease-out forwards}
@@ -1104,7 +1108,7 @@ function recoverTrip(){
   traveling=false;walking=false;bgZoomLock=false;
   var box=$("#travelBox");box.classList.remove("traveling","riding","vehicle-here");
   var fs=$("#friendStage");
-  fs.classList.remove("seated","walking");
+  fs.classList.remove("seated","walking","guiding");
   fs.style.opacity=1;fs.style.bottom="";fs.style.left="6%";
   state.depth=1;if(typeof applyPan==="function")applyPan();
   friendSay("Oops, I tripped! I'm okay. What do you see here?",
@@ -1899,12 +1903,26 @@ function friendSay(en,ko,who){en=shortTurn(en);
  var fs=$("#friendStage");
  if(!fs.classList.contains("walking")){var jump=/jump|hooray|yay/i.test(en);
   fs.classList.remove("jump","nod");void fs.offsetWidth;fs.classList.add(jump?"jump":"nod")}
+ /* "Look around!" is never said standing still: the friend guides
+    Rohee through the place as she says it — walking ahead into the
+    scene, the background drifting past — in every country, at every
+    landmark. Reacting to what Rohee spotted ("I can see the window
+    too!") walks her closer to that very thing. */
+ if((!who||who===state.friend)&&!traveling&&
+    $("#scr-travel").classList.contains("on")&&
+    typeof guideLookAround==="function"){
+  var lowSay=en.toLowerCase();
+  if(/i can see|i see it too|did you see|see it too|right over there/.test(lowSay))
+   guideLookAround(true);
+  else if(/look around|what do you see|what else do you see|what do you hear|what do you smell|can you find|look over there|come closer|go a little closer|look at .* with me|come with me|walk with me|follow me/.test(lowSay))
+   guideLookAround(false)}
  return en}
 function cap(w){w=String(w).trim();return w.charAt(0).toUpperCase()+w.slice(1)}
 /* friend walks: bobbing steps while the stage slides; background pans the other way */
 var walking=false,walkToken=0,traveling=false,stepTimer=null;
 var pendingRide=null,pendingFinish=false,rideToken=0,pendingOffer=null;
 function walkTo(left,dur,cb,depth){var fs=$("#friendStage"),body=$("#friendBody"),token=++walkToken;walking=true;
+ fs.classList.remove("guiding");
  if(depth)state.depth=depth;
  fs.style.transition="left "+dur+"ms ease-in-out, transform "+dur+"ms ease-in-out";
  fs.classList.add("walking");fs.style.left=left;applyPan();
@@ -1914,6 +1932,55 @@ function walkTo(left,dur,cb,depth){var fs=$("#friendStage"),body=$("#friendBody"
  setTimeout(function(){if(token!==walkToken)return;
   clearInterval(stepTimer);body.classList.remove("flip");
   fs.classList.remove("walking");walking=false;if(cb)cb()},dur)}
+/* The guided look-around: after "Look around~" the friend does not
+   stand and point at a still picture — she walks ahead, guiding
+   Rohee into the place, while the background pans and gently zooms
+   the other way so the scene itself moves like walking together.
+   Each time she guides to a different spot, stops, and turns to look
+   at what she is showing her. closer=true walks right up to the
+   thing Rohee just spotted. The conversation never stops for this:
+   Rohee can answer while they walk, like on a real trip. */
+var guideStep=0,lastGuideAt=0;
+function guideLookAround(closer){
+ if(traveling||!state.country||!state.friend)return false;
+ var fs=$("#friendStage");
+ if(!fs||fs.classList.contains("seated"))return false;
+ /* even with the transport parked beside her, "look around" means
+    she guides Rohee walking through the place, in front of it.
+    If Rohee answers mid-walk ("window!"), the guide turns toward
+    that thing instead of finishing the old path — but the same
+    turn asking twice (friendSay + lookCloser) walks only once. */
+ var guiding=fs.classList.contains("guiding");
+ if(guiding&&Date.now()-lastGuideAt<500)return true;
+ if(!guiding&&!closer&&Date.now()-lastGuideAt<1600)return false;
+ lastGuideAt=Date.now();
+ if(window.matchMedia&&
+    window.matchMedia("(prefers-reduced-motion: reduce)").matches){
+  if(typeof friendAct==="function")friendAct("look",2600);return true}
+ guideStep++;
+ var spots=closer?[["40%",0.92,-4.5,1.32],["34%",0.95,3.8,1.28]]
+  :[["34%",0.94,-4,1.24],["18%",1,3.2,1.18],
+    ["42%",0.9,-3,1.28],["24%",0.98,2,1.16]];
+ var spot=spots[(guideStep-1)%spots.length];
+ /* the place drifts past as she guides: background one way, friend
+    the other, with a slow zoom so it feels like walking in */
+ bgZoomLock=true;
+ var front=bgFront?$("#travelBg2"):$("#travelBg");
+ front.style.transition="transform 2.9s ease-in-out";
+ front.style.transform="scale("+spot[3]+") translate("+spot[2]+"%,-2%)";
+ panX=Math.max(-5,Math.min(5,spot[2]));panY=-1;
+ if(typeof ambWalk==="function")ambWalk();
+ fs.className=fs.className.replace(/\bact-[a-z]+\b/g,"").trim();
+ walkTo(spot[0],2900,function(){
+  fs.classList.remove("guiding");
+  if(typeof friendAct==="function")friendAct("look",3000);
+  /* settle back to the normal look-around framing, slowly */
+  var myToken=walkToken;
+  setTimeout(function(){
+   if(traveling||walking||myToken!==walkToken)return;
+   bgZoomLock=false;applyPan()},2600)},spot[1]);
+ fs.classList.add("guiding");
+ return true}
 var bgFront=0;
 /* every stop has its OWN real-place photo: assets/place-<country>-<stop>.jpg
    (India: 1 tuk-tuk street, 2 curry restaurant, 3 flower market, 4 Taj Mahal,
@@ -2012,9 +2079,13 @@ function arrivalLine(c,s,how){
  var angle=pickFresh("arrive-angle-"+c.id+"-"+state.stop,angles);
  state.lastArrivalAngle=angle;
  if(angle==="look"){
+  /* said while guiding her in, walking — never standing still */
+  opener=pickFresh("arrive-lookopen-"+c.id+"-"+state.stop,[
+   "Look around with me!","Come on, look around with me!",
+   "Look around with me at "+place+"!"]);
   body=d.look;
   ask=pickFresh("arrive-lookq-"+c.id+"-"+state.stop,[
-   choiceQ(d),"What do you see first?","Isn't it pretty here?"]);
+   choiceQ(d),"What do you see first?","What do you see here?"]);
  }else if(angle==="sense"){
   body=d.sense;ask=d.senseQ;
  }else if(angle==="story"){
@@ -2217,6 +2288,7 @@ function enterHere(){
  },2200)}
 function travelToPlace(idx,mode){
  if(traveling||idx===state.stop||idx<0)return;
+ bgZoomLock=false;$("#friendStage").classList.remove("guiding");
  /* ride, walk, ride, walk — like a real trip, not the same move every time.
     The first move of the day is always the country's transport. */
  if(!mode)mode=state.transitions%2===0?"ride":"walk";
@@ -2234,7 +2306,7 @@ function hotspot(i){if(traveling)return;pendingMeet=false;var s=stopData(),thing
  /* each sparkle is a different way into THIS place, and tapping again
     goes deeper instead of repeating: look, sense, play, story, find */
  var lines=[
-  [d.look+" "+choiceQ(d),
+  ["Look around with me! "+d.look+" What do you see?",
    d.look+" What do you see?",
    d.story+" What do you think?"],
   [d.sense+" "+d.senseQ,
@@ -3010,9 +3082,25 @@ var KO_NOUNS={"강아지":"dog","고양이":"cat","아이스크림":"ice cream",
  "친구":"friend","비":"rain","눈":"snow","해":"sun","달":"moon","별":"star","토끼":"bunny","곰":"bear",
  "판다":"panda","코알라":"koala","원숭이":"monkey","말":"horse","돼지":"pig","닭":"chicken","오리":"duck",
  "나비":"butterfly","자동차":"car","기차":"train","버스":"bus","배":"boat","비행기":"airplane","집":"house",
- "공원":"park","시장":"market","바다수영":"swimming","수영":"swimming","축구":"soccer","인형":"doll"};
+ "공원":"park","시장":"market","바다수영":"swimming","수영":"swimming","축구":"soccer","인형":"doll",
+ "창문":"window","창":"window","문":"door","지붕":"roof","계단":"stairs","분수":"fountain","다리":"bridge",
+ "탑":"tower","성":"castle","기둥":"column","돔":"dome","간판":"sign","의자":"chair","테이블":"table",
+ "우산":"umbrella","모자":"hat","신발":"shoes","가방":"bag","풍선":"balloon","구름":"cloud","무지개":"rainbow",
+ "폭포":"waterfall","호수":"lake","강":"river","섬":"island","모래":"sand","조개":"shell","파도":"wave",
+ "자전거":"bicycle","가게":"shop","빵집":"bakery","카페":"cafe","호텔":"hotel","병원":"hospital",
+ "도서관":"library","박물관":"museum","동물원":"zoo","놀이터":"playground","그네":"swing","벤치":"bench",
+ "신호등":"traffic light","횡단보도":"crosswalk","정원":"garden","잔디":"grass","나뭇잎":"leaf",
+ "깃털":"feather","둥지":"nest","대나무":"bamboo","코코넛":"coconut","돛":"sail","깃발":"flag","종":"bell",
+ "왕관":"crown","횃불":"torch","거리":"street","길":"road","건물":"building","벽":"wall","대문":"gate",
+ "발코니":"balcony","굴뚝":"chimney","등대":"lighthouse","풍차":"windmill","열기구":"balloon"};
 var KNOWN_NOUNS=["ice cream","hot pack","teddy bear","cherry blossom","maple syrup","nasi goreng",
  "halo-halo","dim sum","soccer ball","palm tree","rice field","white house","pink house","baby sister",
+ "traffic light","window","door","roof","stairs","fountain","castle","column","dome","sign","chair",
+ "table","umbrella","hat","shoes","bag","balloon","cloud","lake","island","wave","bicycle","shop",
+ "bakery","hotel","hospital","library","museum","playground","swing","bench","lamp","elevator",
+ "gate","street","road","sidewalk","crosswalk","chimney","balcony","garden","grass","leaf","leaves",
+ "petal","feather","nest","bamboo","coconut","seashell","sail","anchor","flag","bell","crown","torch",
+ "lighthouse","windmill","kite","pond","hill","cliff","cave","forest","desert","glacier","volcano",
  "dog","cat","piano","drawing","picture","sea","beach","mountain","flower","tree",
  "bird","fish","apple","banana","mango","pizza","cake","bread","milk","book","song","dance","school",
  "mommy","mom","daddy","dad","sister","brother","friend","rain","snow","sun","moon","star","bunny",
@@ -3166,12 +3254,127 @@ function nounFeeling(noun){
  dinosaur:"Huge, from long, long ago.",zoo:"Lots of animals in one place.",
  rainbow:"Colors in the sky after rain.",volcano:"A mountain with fire inside.",
  mermaid:"A fish tail, swimming in the sea.",unicorn:"One horn, sparkly and magical.",
- astronaut:"Flying in a rocket to the moon."};
+ astronaut:"Flying in a rocket to the moon.",
+ window:"Glass that lets the sunshine in.",door:"It opens and closes, knock knock.",
+ roof:"It keeps the rain off our heads.",stairs:"Step, step, step, up we go.",
+ fountain:"Water dancing up and down, splash.",castle:"Tall towers, like a king's house.",
+ column:"Tall and strong, holding the roof up.",dome:"Round on top, like a big egg.",
+ sign:"It tells us where to go.",chair:"A place to sit and rest.",
+ table:"Good for snacks and drawing.",umbrella:"It keeps us dry in the rain.",
+ hat:"It sits on your head, so cute.",shoes:"They help our feet walk far.",
+ bag:"It carries our things with us.",balloon:"Round and floaty, up in the sky.",
+ cloud:"Soft and white, floating slowly.",lake:"Calm water, like a mirror.",
+ island:"Land with water all around it.",wave:"Water rolling in, whoosh.",
+ bicycle:"Two wheels and a ding-ding bell.",shop:"Full of things to look at.",
+ bakery:"Warm bread smell, yummy.",hotel:"A house for travelers to sleep.",
+ library:"Quiet, with lots of books.",museum:"Old, special things to see.",
+ playground:"Swings, slides, and lots of fun.",bench:"A place to sit together.",
+ lamp:"It makes light when it is dark.",gate:"It opens to let us in.",
+ street:"Busy, with people walking.",garden:"Flowers and green leaves everywhere.",
+ grass:"Green and soft under our feet.",leaf:"Green, dancing in the wind.",
+ feather:"Soft and light, from a bird.",nest:"A bird's cozy little home.",
+ bamboo:"Tall, green, and crunchy for pandas.",coconut:"Hard outside, sweet water inside.",
+ seashell:"Smooth, with the sea's whisper inside.",sail:"White cloth that catches the wind.",
+ flag:"Waving in the wind, flap flap.",bell:"Ding dong, it sings when it moves.",
+ crown:"Sparkly, for a king or queen.",torch:"Fire held high, shining bright.",
+ lighthouse:"It shines to help boats at night.",pond:"Quiet water with ducks.",
+ hill:"Up, up, up, then down we run.",forest:"Lots of trees, shady and cool."};
  if(map[n])return map[n];
  if(/ies$/.test(n)&&map[n.slice(0,-3)+"y"])return map[n.slice(0,-3)+"y"];
  if(/s$/.test(n)&&map[n.slice(0,-1)])return map[n.slice(0,-1)];
  var col=colorFeeling(n);if(col!=="That is a pretty color.")return col;
  return ""}
+/* ---------- listen to HER words, react to THAT ----------
+   "What do you see?" — "Window!" must never get a generic "Good
+   eyes." The friend hears the exact thing Rohee named — window,
+   door, fountain, any word at all, known or not — and answers it
+   back like a real friend standing beside her: "Oh, did you see
+   the window? Yes, right, I can see the window too!" Then she
+   walks closer to it and asks one easy thing back. This runs in
+   every country, at every landmark, for seeing, hearing, smelling,
+   finding, and pointing — the conversation is about what Rohee
+   herself just said, never a script rolling on without her. */
+var THING_STOP=/^(i|you|me|my|your|we|they|he|she|it|this|that|there|here|the|a|an|some|any|is|are|was|were|am|be|see|saw|look|looking|hear|heard|smell|like|love|want|go|going|play|eat|can|could|do|does|did|what|where|when|why|who|how|yes|yeah|yep|no|nope|ok|okay|sure|good|great|fun|pretty|beautiful|cute|big|small|yummy|delicious|happy|sad|tired|hungry|hot|cold|very|really|so|too|now|please|wow|oh|and|or|but|with|at|in|on|over|right|just|then|today|yesterday|tomorrow|because|about|one|two|three|four|five|seven)$/;
+function cleanThing(raw){
+ var w=String(raw||"").toLowerCase().replace(/[^a-z\- ]/g," ")
+  .split(/\s+/).filter(Boolean);
+ /* drop trailing filler: "window over there", "window too" */
+ while(w.length&&/^(over|there|here|too|now|please|wow|right)$/.test(w[w.length-1]))w.pop();
+ while(w.length&&/^(very|really|so|just)$/.test(w[0]))w.shift();
+ if(!w.length||w.length>3)return null;
+ for(var i=0;i<w.length;i++)if(THING_STOP.test(w[i]))return null;
+ var name=w.join(" ");
+ var plural=/^(people|children|stairs|shoes|leaves|lights|fries|noodles)$/.test(name)
+  ||(/s$/.test(w[w.length-1])&&!/(ss|us|is)$/.test(w[w.length-1]));
+ var proper=/^(roa|seoul|busan|korea)$/.test(name);
+ return{name:name,plural:plural,
+  label:proper?cap(name):"the "+name,
+  pronoun:plural?"them":"it"}}
+function thingSheNamed(t){
+ t=String(t||"").toLowerCase().trim();
+ /* Korean first: 창문! -> window (findNoun knows the Korean word) */
+ if(/[가-힣]/.test(t)){
+  var kn=findNoun(t);
+  if(kn&&!/^(song|dance|swimming|soccer)$/.test(kn))return cleanThing(kn);
+  return null}
+ /* "the window is pretty / big" — she named it and described it */
+ var adjM=t.match(/^(?:the |a |an )?([a-z][a-z\- ]*?) is (pretty|beautiful|cute|big|small|tall|long|yummy|delicious|colorful|shiny)[.! ]*$/);
+ if(adjM){var at=cleanThing(adjM[1]);if(at){at.adj=adjM[2];return at}}
+ /* "I see a window" / "look, a door" / "there is a fountain" */
+ var m=t.match(/(?:i (?:can )?see|i saw|i hear|i heard|i smell|look at|look|there(?:'s| is| are)|it(?:'s| is)|that(?:'s| is)|this is|can you see|can you hear|did you see|do you see|found)\s+(?:a |an |the |some )?([a-z][a-z\- ]*?)(?:[.!?,]|$| over there| right there| too| here| there| now)/);
+ if(m){var pt=cleanThing(m[1]);if(pt)return pt}
+ /* a known thing anywhere in a short answer: "a pink window!" */
+ var noun=findNoun(t);
+ var words=t.replace(/[.!?,]/g,"").split(/\s+/).filter(Boolean);
+ if(noun&&words.length<=5){
+  var col=colorIn(t);
+  /* keep her plural: "windows!" stays windows, not one window */
+  var rawNoun=new RegExp("\\b"+noun.replace(/-/g,"\\-")+"s\\b").test(t)
+   ?noun+"s":noun;
+  if(col&&noun!==col&&t.indexOf(col)>=0&&t.indexOf(col)<t.indexOf(noun.split(" ")[0]))
+   return cleanThing(col+" "+rawNoun);
+  return cleanThing(rawNoun)}
+ /* any other bare naming, even a word we have never heard:
+    "window" / "red door" / "big fountain" — believe her ears */
+ if(words.length>=1&&words.length<=3&&!/^(yes|no|ok|okay|응|네|아니)/.test(t)){
+  if(words.length===1&&colorIn(t)===words[0])return null; /* just a color */
+  var bare=cleanThing(words.join(" ").replace(/^(the|a|an) /,""));
+  if(bare)return bare}
+ return null}
+function seeReaction(thing,sense){
+ /* sense: see (default) / hear / smell / found / cute */
+ sense=sense||"see";
+ state.lastTopic=thing.name;
+ state.echoStep=(state.echoStep||0)+1;
+ var label=thing.label,pron=thing.pronoun,verb=sense==="hear"?"hear":
+  sense==="smell"?"smell":"see";
+ var nextQ=sense==="hear"?"What else do you hear?":
+  sense==="smell"?"What else do you smell?":"What else do you see?";
+ var feel=nounFeeling(thing.name);
+ var lines;
+ if(sense==="found")lines=[
+  "You found "+label+"! Yes, right, I can see "+label+" too! "+nextQ,
+  "Oh, "+label+"! You found it first! I see "+pron+" too! Shall we go a little closer?",
+  "There "+(thing.plural?"they are":"it is")+", "+label+"! Good eyes, you found it! "+nextQ];
+ else if(sense==="cute")lines=[
+  "Oh, "+label+" is so cute! Yes, right, I see "+pron+" too! "+nextQ,
+  "Yes! "+cap(label)+" is the cutest! I can see "+pron+" too! Shall we go a little closer?"];
+ else if(thing.adj)lines=[
+  "Yes, "+label+" is "+thing.adj+"! I can see "+pron+" too! "+nextQ,
+  "Oh, "+thing.adj+"! "+cap(label)+" really is "+thing.adj+"! Shall we go a little closer?"];
+ else lines=[
+  "Oh, did you "+verb+" "+label+"? Yes, right, I can "+verb+" "+label+" too! "+nextQ,
+  "Oh, "+label+"! Yes, I "+verb+" "+pron+" too, right over there! Shall we go a little closer?",
+  "You "+verb+" "+label+"? Me too, look, there "+(thing.plural?"they are":"it is")+"! "+
+   (thing.plural?"Are they big or small?":"Is it big or small?"),
+  "Wow, good eyes! I can "+verb+" "+label+" too! "+
+   (thing.plural?"What color are they?":"What color is it?")];
+ if(feel&&sense==="see")lines.push(
+  "Oh, "+label+"! I see "+pron+" too! "+feel);
+ var en=lines[(state.echoStep-1)%lines.length];
+ /* three sentences at most, so shortTurn never trims the reaction */
+ return{en:en,act:"look",echo:true,
+  note:["I can "+verb+" "+label+".","나도 그게 보여!"]}}
 var COUNTRY_FACTS={
  usa:{hello:"Hello",food:"burgers",fact:"The Statue of Liberty stands in New York, by the sea."},
  uk:{hello:"Hello",food:"fish and chips",fact:"Big Ben is a very tall clock tower in London."},
@@ -3336,6 +3539,13 @@ function answerQuestion(text,t){var c=state.country,s=stopData(),thing=s[2],life
   if(mood===0)return{en:"Yes! "+(xFeel?xFeel+" ":"")+"I really like that too."+maybeAsk("Do you like it too?")};
   if(mood===1)return{en:"A little bit. I like "+(isAnimal?life.animal:life.food)+" more, I think."};
   return{en:"Not really. But I like "+life.animal+". What about you?"}}
+ /* "Can you see the window?" — yes, THAT window, right there */
+ if(/can you (see|hear|smell)|do you see|보여\?|들려\?/.test(t)){
+  var seenQ=thingSheNamed(t);
+  if(seenQ)return seeReaction(seenQ,
+   /hear|들려/.test(t)?"hear":/smell/.test(t)?"smell":"see");
+  return{en:"Yes! I can see it too, right over there. What else do you see?",
+   act:"look",echo:true}}
  /* can you ... */
  if(/can you|할 수 있어/.test(t)){
   if(/piano|피아노/.test(t))return{en:"Only a little. You play piano better than me. Play for me one day, okay?"};
@@ -3451,11 +3661,14 @@ function pendingAnswer(text,t){var pq=state.pendingQ;if(!pq)return null;
  /* this landmark's own questions: find-it, pretend, say hello, senses */
  var pd=placeDetail(state.country,state.stop);
  if(/can you find/.test(q)){
-  if(yes||/i see|found|찾았|보여/.test(t)||noun)
+  if(yes||/i see|found|찾았|보여/.test(t)||noun){
+   /* react to the exact thing she found and named, if she named one */
+   var foundThing=thingSheNamed(t);
+   if(foundThing)return seeReaction(foundThing,"found");
    return{en:pickUnused("found-"+state.country.id+state.stop,[
     "You found it! Good eyes! "+pd.look,
     "Yes! There it is! "+pd.story,
-    "Found it together! "+pd.sense]),act:"look"};
+    "Found it together! "+pd.sense]),act:"look"}}
   if(no||/where|어디/.test(t))
    return{en:"Look over there with me. "+pd.look+" See it now?"}}
  if(/what sound does/.test(q)){
@@ -3482,7 +3695,9 @@ function pendingAnswer(text,t){var pq=state.pendingQ;if(!pq)return null;
   if(/draw|paint/.test(q)&&(yes||noun||colorIn(t)))
    return{en:"I want to see your drawing of "+s[1]+" one day. You draw so fast with your hands."};
   if(/roa/.test(q))return{en:"Roa would smile and point, I think. She loves you so much."};
-  if(/cutest/.test(q)&&(noun||yes))return{en:"Yes, that is so cute. Cute things make us smile, right?"};
+  if(/cutest/.test(q)){var cuteThing=thingSheNamed(t);
+   if(cuteThing)return seeReaction(cuteThing,"cute");
+   if(yes)return{en:"Yes, that is so cute. Cute things make us smile, right?"}};
   if(yes)return{en:"Me too! I think so too. "+pd.look};
   if(no)return{en:"Okay, that's fine. "+pd.look+" "+choiceQ(pd)}}
  if(/which place do you like more|what is different here/.test(q)){
@@ -3521,13 +3736,13 @@ function pendingAnswer(text,t){var pq=state.pendingQ;if(!pq)return null;
   if(/favorite|like|좋아/.test(q))
    return{en:col===life.color?colorFeeling(col)+" Me too, that is my favorite color too."
     :colorFeeling(col)+" My favorite color is "+life.color+"."};
-  return{en:colorFeeling(col)+" Yes, I see that color on the "+thing+" too."}}
+  return{en:colorFeeling(col)+" Yes, I see that color on the "+(pq.topic||thing)+" too."}}
  if(col&&/wonder what color/.test(q))
   return{en:"You have good eyes. "+colorFeeling(col)+" Up close it really shows."};
  /* size */
  if(/big or small|크|작/.test(q)||/^(it is |it's )?(big|small|커|작아)/.test(t)){
-  if(/\bbig\b|커|크/.test(t))return{en:"Yes, it towers over us. I feel small next to the "+thing+"!"};
-  if(/\bsmall\b|작/.test(t))return{en:"Yes, tiny and cute, like us."}}
+  if(/\bbig\b|커|크/.test(t))return{en:"Yes, the "+(pq.topic||thing)+" is big! I feel small next to it!"};
+  if(/\bsmall\b|작/.test(t))return{en:"Yes, the "+(pq.topic||thing)+" is small and cute, like us."}}
  /* animal sounds */
  if(/what sound does a (cat|dog)/.test(q)){
   if(/meow|야옹/.test(t))return{en:/cat/.test(q)?"Yes! Soft and quiet, just like that. You sound like a cute cat."
@@ -3548,15 +3763,20 @@ function pendingAnswer(text,t){var pq=state.pendingQ;if(!pq)return null;
    var objFeel=nounFeeling(obj);
    return{en:obj===mine?(objFeel?objFeel+" ":"")+"Me too! We like the same thing."
     :(objFeel?objFeel+" ":"That is a good favorite. ")+"I like "+mine+", but yours is good too."}}}
- /* what do you see / hear here */
- if(/what do you see|what (?:sound )?do you hear|뭐가 보여|무슨 소리/.test(q)){
-  var hear=/hear|소리/.test(q);
-  if(/people|사람/.test(t))return{en:hear?"I hear people too. This place is lively today."
+ /* what do you see / hear / smell here — the heart of the trip:
+    whatever she names, in any country, is what the friend reacts
+    to. "Window!" -> "Oh, did you see the window? Yes, right, I
+    can see the window too!" Never a generic filler. */
+ if(/what do you see|what else do you see|what (?:sound )?do you hear|what else do you hear|what do you smell|what else do you smell|can you see|do you see|cutest thing|what do you think about|뭐가 보여|무슨 소리/.test(q)){
+  var sense=/hear|소리/.test(q)?"hear":/smell/.test(q)?"smell":"see";
+  var named=thingSheNamed(t);
+  if(named)return seeReaction(named,
+   /cutest/.test(q)?"cute":sense);
+  if(/people|사람/.test(t))return{en:sense==="hear"?"I hear people too. This place is lively today."
    :"I see people too. Everyone is smiling here."};
-  if(noun===thing&&!hear)return{en:"Yes, I see the "+thing+" too. Look, right over there!"};
-  if(noun)return{en:hear?"I hear them too. Listen with me, shh."
-   :"Yes, I see them too. Look, right over there!"};
-  if(t.indexOf(thing)>=0)return{en:"Yes, I see it too, right here. It is nice here."}}
+  if(yes)return{en:"Yes, I see it too, right over there! What else do you see?",
+   act:"look",echo:true};
+  if(no)return{en:"Look over there with me. "+pd.look+" See it now?"}}
  /* who do you love */
  if(/who do you love|누구를.*사랑/.test(q)){
   if(/roa|로아/.test(t))return{en:"You love your baby sister so much. She loves you too."};
@@ -3638,6 +3858,13 @@ function pendingAnswer(text,t){var pq=state.pendingQ;if(!pq)return null;
    return{en:yes?"I thought so too.":"Oh, okay. That's fine."};
   return{en:yes?"Okay! Let's keep looking around together."
    :"Okay, that's fine. What do you want to do instead?"}}
+ /* she answered by naming something she spotted, whatever the
+    question was — react to that thing, by name, and walk to it */
+ if(/see|look|hear|smell|find|here|place|pretty|think/.test(q)){
+  var spotted=thingSheNamed(t);
+  if(spotted&&t.split(/\s+/).length<=5)
+   return seeReaction(spotted,/hear/.test(q)?"hear":
+    /smell/.test(q)?"smell":"see")}
  /* a thing named as the answer */
  if(noun&&/favorite|what|which|who|where|뭐|무슨|누구|어디/.test(q)){
   state.lastTopic=noun;
@@ -3714,9 +3941,22 @@ function topicReply(text,t){var c=state.country,s=stopData(),thing=s[2],life=fri
   if(/bigger|taller|더 커/.test(t))return{en:"Yes, it is bigger! I feel small next to it."};
   if(/smaller|더 작/.test(t))return{en:"Yes, smaller and cuter, like us!"};
   return{en:"Yes, prettier! I like looking at it with you."}}
- if(/look at|봐봐|저기 봐/.test(t)){
-  if(noun){var lkFeel=nounFeeling(noun);return{en:"I see it too! "+(lkFeel?lkFeel+" ":"")+"Good eyes, you found it first."}};
-  return{en:"I see it too! Good eyes, you found it first."}}
+ if(/look at|봐봐|저기 봐|^(look|wow)[,!. ]/.test(t)){
+  var lookThing=thingSheNamed(t);
+  if(lookThing)return seeReaction(lookThing,"see");
+  return{en:"I see it too! Good eyes, you found it first. What else do you see?",
+   act:"look",echo:true}}
+ /* "I see a window" / "there is a door" / "the window is pretty":
+    she is showing the friend something — react to that exact thing */
+ if(/i (?:can )?see|there(?:'s| is| are)|보여/.test(t)){
+  var seeThing=thingSheNamed(t);
+  if(seeThing)return seeReaction(seeThing,"see")}
+ if(/i hear|i smell|들려|냄새/.test(t)){
+  var hearThing=thingSheNamed(t);
+  if(hearThing)return seeReaction(hearThing,
+   /smell|냄새/.test(t)?"smell":"hear")}
+ var adjThing=thingSheNamed(t);
+ if(adjThing&&adjThing.adj)return seeReaction(adjThing,"see");
  if(/listen|들어봐|소리 들어/.test(t))
   return{en:"Shh... I hear it too. "+ambSoundName()};
  if(/with (mom|mommy|dad|daddy|roa)|엄마랑|아빠랑|로아랑/.test(t)){
@@ -3799,7 +4039,11 @@ function topicReply(text,t){var c=state.country,s=stopData(),thing=s[2],life=fri
  if(/i drew|i draw|그렸/.test(t))
   return{en:noun?"You drew "+(noun==="family"?"your family":aNoun(noun))+"! I bet it is so pretty. You draw so fast with your hands."
    :"You drew a picture! I want to see it one day."};
- if(/i saw|봤어|보았/.test(t)){var sawFeel=noun?nounFeeling(noun):"";
+ if(/i saw|봤어|보았/.test(t)){var sawThing=thingSheNamed(t);
+  if(sawThing)return{en:"Oh, you saw "+sawThing.label+"? I wish I had seen "+
+   sawThing.pronoun+" too! What was "+(sawThing.plural?"they":"it")+" like?",
+   act:"look",echo:true};
+  var sawFeel=noun?nounFeeling(noun):"";
   return{en:(sawFeel?sawFeel+" ":"")+"I wish I had been there to see it with you."}};
  if(/i went|갔었|다녀왔/.test(t)){
   if(/seoul|서울/.test(t))return{en:"Busy streets and tall buildings. What did you see there?"};
@@ -3889,6 +4133,13 @@ function topicReply(text,t){var c=state.country,s=stopData(),thing=s[2],life=fri
  if(/^(no|nope|아니|싫어)[.! ]*$/.test(t))
   return{en:"Okay, that's fine. What do you want to do instead?"};
  if(/me too|나도/.test(t))return{en:"Me too! We are the same. Hee hee."};
+ /* just naming a thing, pointing at it: "Window!" "창문!" — she is
+    showing it to her friend, so the friend looks at THAT thing,
+    says it back, and walks closer to it with her */
+ var bareThing=thingSheNamed(t);
+ if(bareThing&&t.replace(/[.!?,]/g,"").split(/\s+/).filter(Boolean).length<=3
+    &&!/like|love|favorite|want|좋아|먹고|가고/.test(t))
+  return seeReaction(bareThing,"see");
  if(noun){state.lastTopic=noun;
   var isAnimal2=/dog|cat|bunny|rabbit|bear|panda|koala|monkey|horse|pig|chicken|duck|bird|fish|elephant|lion|tiger|giraffe|penguin|whale|shark|turtle|frog|butterfly/.test(noun);
   var isFood=/ice cream|apple|banana|mango|pizza|cake|bread|milk|burger|sushi|curry|pho|chocolate|candy|cookie|strawberry|grape|orange|lemon|watermelon|peach|pear|cheese|egg|rice|noodles|croissant|acai|dim sum|halo-halo|nasi goreng|souvlaki|fries|juice|water/.test(noun);
@@ -4132,11 +4383,8 @@ function playKindFor(play){
  if(/spin|twirl/.test(p))return"spin";
  return"bounce"}
 function lookCloser(){
- walkTo("34%",1300,null,1.04);
- var front=bgFront?$("#travelBg2"):$("#travelBg");
- front.style.transition="transform 1.3s ease";
- front.style.transform="scale(1.3) translate(-4%,-3%)";
- friendAct("look",3600)}
+ /* walk right up to it together, guiding her in — not a sudden zoom */
+ if(!guideLookAround(true))friendAct("look",3600)}
 function photoPose(){
  walkTo("26%",900,null,1.05);friendAct("photo",3600);
  setTimeout(function(){var box=$("#travelBox");
@@ -4572,9 +4820,14 @@ function detectAction(text,t){
  /* get off, stop here */
  if(/내리자|get off|stop here|세워줘/.test(t))
   return{type:"getoff"};
- /* look closer at what is here */
- if(/closer|가까이|look at|봐봐|저기 봐|구경하자/.test(t))
-  return{type:"look"};
+ /* look closer at what is here — and if she named the thing
+    ("look at the window"), react to THAT thing by name */
+ if(/closer|가까이|look at|look around|봐봐|저기 봐|구경하자|둘러보자/.test(t)){
+  var lookNamed=thingSheNamed(t);
+  if(lookNamed&&/look at|봐봐|저기 봐/.test(t))
+   return actOf("look",seeReaction(lookNamed,"see").en,
+    "오, 나도 보여! 같이 가까이 가보자!");
+  return{type:"look"}}
  /* rest together */
  if(/쉬자|앉자|쉬고 ?싶|\brest\b|sit down/.test(t))
   return actOf("rest","Okay, let's sit and rest here together. No hurry.",
@@ -4693,8 +4946,9 @@ function doAction(a){
  if(a.type==="look"){lookCloser();
   var pd=placeDetail(state.country,state.stop);
   friendSay(pickFresh("look-close-"+state.country.id+"-"+state.stop,
-   [pd.look+" "+choiceQ(pd),pd.look+" What do you see?",
-    "Come closer with me. "+pd.find]),"가까이 와서 같이 보자!");
+   ["Look around with me! "+pd.look+" What do you see?",
+    pd.look+" What do you see?",
+    "Come closer with me. Look around! "+pd.find]),"가까이 와서 같이 보자!");
   state.talksAtStop++;maybeSuggest(4200);return true}
  if(a.type==="home"){friendAct("wave",3000);state.afterArrival=null;
   friendSay("Bye for now! Let's travel again soon, okay?",
@@ -4801,12 +5055,14 @@ function roheeSays(text){text=(text||"").trim();if(!text||traveling)return;
  var reply=buildReply(text);
  state.sincePraise++;
  var praise="";
- if(state.sincePraise>=5){praise=nextPraise()+" ";state.sincePraise=0}
+ /* an echo reaction to her exact words stands on its own: no praise
+    stuck in front, no extra question stacked behind it */
+ if(state.sincePraise>=5&&!reply.echo){praise=nextPraise()+" ";state.sincePraise=0}
  /* like a real friend: most turns end with one easy question so she
     speaks again, but not every turn — sometimes just react and walk
     together. Never stack praise + a long reply + a question. */
  var followUp="";
- if(reply.en.indexOf("?")<0&&reply.go===undefined&&!reply.meet&&!reply.act
+ if(!reply.echo&&reply.en.indexOf("?")<0&&reply.go===undefined&&!reply.meet&&!reply.act
     &&reply.en.split(/\s+/).length<=20
     &&!/bye|rest|sleep/.test(reply.en.toLowerCase())){
   /* react to what she just said, then ask her one easy thing back —
