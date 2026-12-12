@@ -62,7 +62,7 @@
     margin:0;font-size:clamp(32px,9.5vw,48px);line-height:1.05;letter-spacing:.02em;
     color:var(--gold);text-shadow:0 3px 0 #0B221A, 0 0 22px rgba(255,214,120,.42);
   }
-  .top .sub{margin:8px 0 0;font-size:13.5px;color:#FFEBCB}
+  .top .sub{margin:8px 0 0;font-size:13.5px;color:#FFEBCB;word-break:keep-all}
   .hero{display:flex;justify-content:center;margin:12px 0 -4px}
   .hero img{
     width:clamp(86px,24vw,112px);height:clamp(86px,24vw,112px);border-radius:50%;object-fit:cover;
@@ -78,7 +78,7 @@
   .panel.on{display:block}
   .sec-head{margin:0 2px 12px}
   .sec-head h2{margin:0;font-size:23px;color:var(--sea);letter-spacing:.01em}
-  .sec-head p{margin:4px 0 0;font-size:13px;color:var(--muted)}
+  .sec-head p{margin:4px 0 0;font-size:13px;color:var(--muted);word-break:keep-all}
 
   /* ---------- buttons ---------- */
   .btn{
@@ -238,11 +238,11 @@
   }
   .rice-layer.on{opacity:1;transform:scale(1)}
   .fill-layer{
-    position:absolute;inset:27% 22%;display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;
+    position:absolute;inset:27% 22%;display:flex;align-items:center;justify-content:space-evenly;gap:5px;flex-wrap:wrap;
     padding:4px;
   }
   .fill-chip{
-    width:clamp(20px,8%,38px);aspect-ratio:26/34;max-height:46px;border-radius:7px;
+    width:clamp(24px,9%,40px);aspect-ratio:26/34;max-height:52px;border-radius:7px;
     box-shadow:0 2px 4px rgba(0,0,0,.18), inset 0 -3px 0 rgba(0,0,0,.10);
     animation:drop .38s cubic-bezier(.3,1.5,.6,1) both;position:relative;
   }
