@@ -177,7 +177,7 @@
   .clear-wrap{text-align:center;margin:14px 0 2px}
 
   /* ---------- gimbap maker ---------- */
-  .steps{display:flex;gap:6px;margin:0 2px 12px;flex-wrap:wrap}
+  .steps{display:flex;gap:6px;margin:0 auto 12px;flex-wrap:wrap;max-width:860px}
   .steps span{
     flex:1 1 0;min-width:64px;text-align:center;font-size:11px;font-weight:800;color:var(--muted);
     background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 4px;line-height:1.2;
@@ -188,7 +188,7 @@
 
   .say-box{
     background:linear-gradient(180deg,#1F4B3A,#163B2D);color:#FFF6DE;border-radius:var(--r);
-    padding:14px 16px;margin-bottom:14px;box-shadow:0 5px 0 rgba(11,34,26,.35);text-align:center;
+    padding:14px 16px;margin:0 auto 14px;max-width:860px;box-shadow:0 5px 0 rgba(11,34,26,.35);text-align:center;
   }
   .say-en{margin:0;font-family:'Jua',sans-serif;font-size:clamp(19px,5.2vw,25px);line-height:1.25;color:var(--gold);word-break:break-word}
   .say-ko{margin:6px 0 0;font-size:12.5px;color:#D8E6D9}
@@ -216,7 +216,7 @@
   .mat::before{top:3px}.mat::after{bottom:3px}
 
   .sheet{
-    position:absolute;inset:16%;border-radius:8px;
+    position:absolute;inset:12%;border-radius:8px;
     background:
       radial-gradient(circle at 30% 20%, rgba(255,255,255,.10), transparent 45%),
       linear-gradient(160deg,#1F4B3A,#16382B 60%,#122E23);
@@ -225,7 +225,7 @@
   }
   .sheet.on{opacity:1;transform:scale(1)}
   .rice-layer{
-    position:absolute;inset:22%;border-radius:6px;
+    position:absolute;inset:20%;border-radius:6px;
     background:
       radial-gradient(circle at 12% 18%, #FFF 0 2px, transparent 2.4px),
       radial-gradient(circle at 42% 72%, #FFF 0 2px, transparent 2.4px),
@@ -238,11 +238,12 @@
   }
   .rice-layer.on{opacity:1;transform:scale(1)}
   .fill-layer{
-    position:absolute;inset:30% 26%;display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;
+    position:absolute;inset:27% 22%;display:flex;align-items:center;justify-content:center;gap:5px;flex-wrap:wrap;
     padding:4px;
   }
   .fill-chip{
-    width:26px;height:34px;border-radius:7px;box-shadow:0 2px 4px rgba(0,0,0,.18), inset 0 -3px 0 rgba(0,0,0,.10);
+    width:clamp(20px,8%,38px);aspect-ratio:26/34;max-height:46px;border-radius:7px;
+    box-shadow:0 2px 4px rgba(0,0,0,.18), inset 0 -3px 0 rgba(0,0,0,.10);
     animation:drop .38s cubic-bezier(.3,1.5,.6,1) both;position:relative;
   }
   @keyframes drop{0%{transform:translateY(-26px) scale(.7);opacity:0}100%{transform:translateY(0) scale(1);opacity:1}}
@@ -267,18 +268,18 @@
   }
   @keyframes rollIn{0%{transform:scaleX(.35) rotate(-8deg);opacity:.2}100%{transform:scaleX(1) rotate(0);opacity:1}}
   .roll-cyl .swirl{
-    width:34%;aspect-ratio:1;border-radius:50%;
-    background:conic-gradient(from 20deg,#FFFDF4 0 18%,#F2CE55 18% 32%,#FFFDF4 32% 48%,#EF8038 48% 58%,#FFFDF4 58% 74%,#3E8B4C 74% 84%,#FFFDF4 84% 100%);
-    box-shadow:inset 0 0 0 4px #FFFDF4, 0 0 0 2px rgba(0,0,0,.2);
+    width:30%;aspect-ratio:1;border-radius:50%;
+    background:conic-gradient(from 20deg,#F2CE55 0 20%,#EF8038 20% 38%,#FFFDF4 38% 44%,#3E8B4C 44% 60%,#C98A4B 60% 74%,#E8D24C 74% 88%,#E2654A 88% 100%);
+    box-shadow:inset 0 0 0 11px #FFFDF4, 0 0 0 2px rgba(0,0,0,.2);
     animation:spin 5s linear infinite;
   }
   @keyframes spin{to{transform:rotate(360deg)}}
   @media (prefers-reduced-motion: reduce){.roll-cyl,.roll-cyl .swirl,.fill-chip{animation:none}}
 
-  .done-view{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:linear-gradient(180deg,#FFFDF6,#FFF1D6)}
-  .done-view img{width:min(74%,330px);border-radius:16px;animation:pop .5s cubic-bezier(.3,1.6,.6,1) both}
+  .done-view{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:10px;background:linear-gradient(180deg,#FFFDF6,#FFF1D6);overflow:hidden}
+  .done-view img{width:auto;max-width:78%;max-height:70%;object-fit:contain;border-radius:16px;animation:pop .5s cubic-bezier(.3,1.6,.6,1) both}
   @keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
-  .done-view p{margin:0;font-family:'Jua',sans-serif;font-size:17px;color:var(--sea)}
+  .done-view p{margin:0;font-family:'Jua',sans-serif;font-size:clamp(14px,3.6vw,17px);color:var(--sea);text-align:center}
   .spark{position:absolute;font-size:22px;animation:floatUp 1.8s ease-out both}
   @keyframes floatUp{0%{transform:translateY(10px) scale(.6);opacity:0}30%{opacity:1}100%{transform:translateY(-52px) scale(1.1);opacity:0}}
   .stage[data-phase="rolled"] .roll-view{display:flex}
@@ -287,6 +288,7 @@
   .stage[data-phase="rolled"] .mat{visibility:hidden}
 
   .pad-title{margin:16px 2px 8px;font-size:14px;font-weight:800;color:var(--sea);display:flex;justify-content:space-between;align-items:center;gap:8px}
+  #padWrap{max-width:980px;margin:0 auto}
   .pad-title small{font-weight:700;color:var(--muted);font-size:11.5px}
   .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
   @media (min-width:620px){.pad{grid-template-columns:repeat(6,1fr)}}
@@ -300,7 +302,7 @@
   .pad img{width:44px;height:44px;object-fit:contain}
   .pad b{font-size:11px;line-height:1.15;color:var(--sea);font-weight:800;text-align:center}
   .pad small{font-size:10px;color:var(--muted);line-height:1}
-  .maker-actions{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+  .maker-actions{display:flex;flex-direction:column;gap:9px;margin:14px auto 0;max-width:860px}
   .maker-foot{display:flex;justify-content:center;margin-top:4px}
 
   /* ---------- guide ---------- */
@@ -600,12 +602,12 @@ var EXPRESSIONS = [
 
 /* 채우는 재료 (김밥 만들기 팔레트) */
 var FILLINGS = [
-  { id:"carrot",   en:"Carrot",   ko:"당근",   say:"m_carrot" },
-  { id:"egg",      en:"Egg",      ko:"계란",   say:"m_egg" },
-  { id:"fishcake", en:"Fish cake", ko:"오뎅",  say:"m_fishcake" },
-  { id:"squid",    en:"Dried squid", ko:"일미", say:"m_squid" },
-  { id:"spinach",  en:"Spinach",  ko:"시금치", say:"m_spinach" },
-  { id:"radish",   en:"Pickled radish", ko:"단무지", say:"m_radish" }
+  { id:"carrot",   en:"Carrot",   ko:"당근",   obj:"당근을",   say:"m_carrot" },
+  { id:"egg",      en:"Egg",      ko:"계란",   obj:"계란을",   say:"m_egg" },
+  { id:"fishcake", en:"Fish cake", ko:"오뎅",  obj:"오뎅을",   say:"m_fishcake" },
+  { id:"squid",    en:"Dried squid", ko:"일미", obj:"일미를",  say:"m_squid" },
+  { id:"spinach",  en:"Spinach",  ko:"시금치", obj:"시금치를", say:"m_spinach" },
+  { id:"radish",   en:"Pickled radish", ko:"단무지", obj:"단무지를", say:"m_radish" }
 ];
 
 var PREP = [
@@ -1017,11 +1019,10 @@ function addFill(id){
   fills.push(id);
   var chip = document.createElement("span");
   chip.className = "fill-chip c-" + id;
-  chip.style.height = (28 + Math.random() * 12) + "px";
   fillEl.appendChild(chip);
   paintPad();
   var fname = f.en;
-  setSay("Put the " + fname.toLowerCase() + " on the rice!", f.ko + "을(를) 밥 위에 올려요.", f.say);
+  setSay("Put the " + fname.toLowerCase() + " on the rice!", f.obj + " 밥 위에 올려요.", f.say);
   speak(f.say, null);
   if (fills.length >= 2 && mainStep.disabled){
     mainStep.disabled = false;
