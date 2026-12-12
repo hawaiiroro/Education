@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1F4B3A">
+<title>쿠킹 데이 · 김밥 영어수업 | 교육자료</title>
+<meta name="description" content="7세 로희와 엄마가 함께하는 김밥 만들기 영어 스페셜 수업 — 재료 영어 이름, 주요 표현, 나만의 김밥 만들기">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --sea:#1F4B3A; --sea-dark:#143428; --sea-2:#2E6B52; --sea-3:#3F8465;
+    --gold:#F3C452; --gold-deep:#D9A21F; --butter:#FFE6A6;
+    --cream:#FFF8EC; --paper:#FFFEFA; --rice:#FFFCF4;
+    --carrot:#EF8038; --egg:#F6CC4F; --fish:#C98A4B; --squid:#E2654A; --spin:#3E8B4C; --radish:#F2D24C;
+    --ink:#26332B; --muted:#7C8A7F;
+    --line:rgba(31,75,58,.16);
+    --shadow:0 4px 0 rgba(31,75,58,.06), 0 12px 22px rgba(35,60,45,.10);
+    --r:20px;
+  }
+  html{background:var(--cream);scroll-behavior:smooth}
+  body{
+    margin:0;color:var(--ink);background:var(--cream);
+    font-family:'Pretendard',system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+    line-height:1.5;-webkit-font-smoothing:antialiased;
+    background-image:radial-gradient(circle at 8% -4%, rgba(243,196,82,.22), transparent 44%),
+                     radial-gradient(circle at 98% 18%, rgba(239,128,56,.12), transparent 40%);
+    background-repeat:no-repeat;
+  }
+  h1,h2,h3,.jua{font-family:'Jua','Pretendard',system-ui,sans-serif;font-weight:400}
+  img{max-width:100%;display:block}
+
+  /* ---------- header ---------- */
+  .top{
+    position:relative;color:#FFF8E8;padding-bottom:20px;
+    background:linear-gradient(180deg,#143428 0%,#1F4B3A 55%,#275C46 100%);
+    border-bottom:5px solid var(--gold);
+  }
+  .top::before{
+    content:"";position:absolute;inset:0 0 auto;height:13px;
+    background-image:radial-gradient(circle at 50% 50%, #FFF3CD 0 2.6px, #F6C64F 2.6px 4.2px, rgba(0,0,0,0) 4.6px);
+    background-size:22px 13px;background-repeat:repeat-x;animation:twinkle 2.4s linear infinite;
+  }
+  @keyframes twinkle{0%,100%{opacity:.95}50%{opacity:.55}}
+  @media (prefers-reduced-motion: reduce){.top::before{animation:none}}
+  .top-in{max-width:820px;margin:0 auto;padding:14px 18px 0;text-align:center;min-width:0}
+  .topbar{max-width:820px;margin:0 auto;padding:10px 14px 0;display:flex;justify-content:flex-start;gap:8px;flex-wrap:wrap}
+  .back-link,.intro-btn{
+    display:inline-flex;align-items:center;gap:5px;padding:7px 13px 8px;border-radius:999px;
+    background:rgba(255,248,232,.14);border:1px solid rgba(255,240,200,.42);color:#FFF1D2;
+    font-size:12.5px;font-weight:700;line-height:1;text-decoration:none;font-family:inherit;
+    -webkit-tap-highlight-color:transparent;transition:background .15s ease,border-color .15s ease;
+  }
+  .intro-btn{background:linear-gradient(180deg,#FFD979,#F0B534);color:#4A2C00;border-color:transparent;box-shadow:0 3px 0 #C98F14;cursor:pointer}
+  .intro-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #C98F14}
+  .back-link:hover,.back-link:focus-visible{background:rgba(255,248,232,.26);border-color:rgba(255,240,200,.8)}
+  .kicker{margin:6px 0 2px;font-size:11.5px;letter-spacing:.18em;color:var(--butter);opacity:.95}
+  .top h1{
+    margin:0;font-size:clamp(32px,9.5vw,48px);line-height:1.05;letter-spacing:.02em;
+    color:var(--gold);text-shadow:0 3px 0 #0B221A, 0 0 22px rgba(255,214,120,.42);
+  }
+  .top .sub{margin:8px 0 0;font-size:13.5px;color:#FFEBCB}
+  .hero{display:flex;justify-content:center;margin:12px 0 -4px}
+  .hero img{
+    width:clamp(86px,24vw,112px);height:clamp(86px,24vw,112px);border-radius:50%;object-fit:cover;
+    background:#fff;border:3px solid var(--gold);box-shadow:0 10px 18px rgba(0,0,0,.32);
+    animation:bob 3.2s ease-in-out infinite;
+  }
+  @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  @media (prefers-reduced-motion: reduce){.hero img{animation:none}}
+
+  /* ---------- layout ---------- */
+  main{max-width:820px;margin:0 auto;padding:18px 14px calc(112px + env(safe-area-inset-bottom))}
+  .panel{display:none;min-width:0}
+  .panel.on{display:block}
+  .sec-head{margin:0 2px 12px}
+  .sec-head h2{margin:0;font-size:23px;color:var(--sea);letter-spacing:.01em}
+  .sec-head p{margin:4px 0 0;font-size:13px;color:var(--muted)}
+
+  /* ---------- buttons ---------- */
+  .btn{
+    border:0;font-family:inherit;font-size:13px;font-weight:800;cursor:pointer;line-height:1;
+    padding:10px 14px;border-radius:999px;transition:transform .1s ease, filter .1s ease;
+    display:inline-flex;align-items:center;gap:6px;justify-content:center;min-height:42px;
+  }
+  .btn:active{transform:translateY(2px)}
+  .btn-listen{background:linear-gradient(180deg,#FFD979,#F0B534);color:#4A2C00;box-shadow:0 3px 0 #C98F14}
+  .btn-listen:active{box-shadow:0 1px 0 #C98F14}
+  .btn-listen.speaking{filter:brightness(1.06);animation:pulse .7s ease-in-out infinite}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+  .btn-soft{background:#fff;color:var(--sea);border:2px solid rgba(31,75,58,.2);box-shadow:0 2px 0 rgba(31,75,58,.10)}
+  .btn-soft:active{box-shadow:none}
+  .btn-big{
+    width:100%;min-height:64px;font-size:19px;border-radius:18px;
+    background:linear-gradient(180deg,#4FA07C,#2E6B52);color:#FFF8E8;box-shadow:0 5px 0 #1B4634;
+    font-family:'Jua',sans-serif;letter-spacing:.01em;
+  }
+  .btn-big:active{transform:translateY(3px);box-shadow:0 2px 0 #1B4634}
+  .btn-big:disabled{filter:grayscale(.5) brightness(.95);opacity:.55;cursor:not-allowed;box-shadow:0 5px 0 #1B4634;transform:none}
+  .btn-big.alt{background:linear-gradient(180deg,#F7B24D,#E08A28);box-shadow:0 5px 0 #B06A17;color:#3E2200}
+  .btn-big.alt:active{box-shadow:0 2px 0 #B06A17}
+  .ghost{
+    background:transparent;border:0;color:var(--muted);font-family:inherit;font-size:12.5px;
+    text-decoration:underline;text-underline-offset:3px;padding:9px 12px;cursor:pointer;min-height:40px;
+  }
+
+  /* ---------- ingredient cards ---------- */
+  .ing-grid{display:grid;gap:12px;grid-template-columns:1fr}
+  @media (min-width:660px){.ing-grid{grid-template-columns:1fr 1fr}}
+  @media (min-width:1080px){.ing-grid{grid-template-columns:repeat(3,1fr)}}
+  .ing{
+    position:relative;display:flex;gap:12px;align-items:center;min-width:0;
+    background:var(--paper);border:1px solid var(--line);border-radius:var(--r);
+    padding:12px;box-shadow:var(--shadow);
+  }
+  .ing-pic{
+    flex:0 0 88px;width:88px;height:88px;border-radius:16px;background:#fff;
+    border:1px solid rgba(31,75,58,.08);overflow:hidden;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .ing-pic img{width:100%;height:100%;object-fit:contain}
+  .ing-pic:active{transform:scale(.97)}
+  .ing-body{flex:1 1 auto;min-width:0}
+  .ing-name{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;font-family:'Jua',sans-serif;font-size:20px;color:var(--sea)}
+  .ing-name .ko{font-family:'Pretendard',sans-serif;font-size:12px;font-weight:700;color:#fff;background:var(--sea-3);border-radius:999px;padding:2px 8px;line-height:1.5}
+  .ing-ex{margin:6px 0 0;font-size:13px;color:var(--ink);line-height:1.4;word-break:break-word}
+  .ing-ex span{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}
+  .ing-btns{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}
+  .ing-btns .btn{font-size:12px;padding:8px 11px;min-height:38px}
+
+  /* ---------- expressions ---------- */
+  .progress-card{
+    background:linear-gradient(180deg,#FFFDF6,#FFF4DE);
+    border:2px solid var(--gold);border-radius:var(--r);padding:14px 15px;margin-bottom:14px;
+    box-shadow:0 4px 0 rgba(217,162,31,.14);
+  }
+  .pc-top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
+  .pc-top b{font-family:'Jua',sans-serif;font-size:16px;color:var(--sea)}
+  .pc-top span{font-family:'Jua',sans-serif;font-size:19px;color:var(--carrot)}
+  .bulbs{display:flex;gap:5px;margin:10px 0 7px;flex-wrap:nowrap}
+  .bulbs i{flex:1;height:10px;border-radius:999px;background:rgba(31,75,58,.14);transition:background .2s ease, box-shadow .2s ease;min-width:4px}
+  .bulbs i.on{background:linear-gradient(90deg,#F3C452,#EF8038);box-shadow:0 0 9px rgba(243,196,82,.7)}
+  .pc-hint{margin:0;font-size:12px;color:var(--muted)}
+
+  .expr-grid{display:grid;gap:12px;grid-template-columns:1fr}
+  @media (min-width:760px){.expr-grid{grid-template-columns:1fr 1fr}}
+  .expr{
+    position:relative;display:flex;gap:11px;min-width:0;overflow:hidden;
+    background:var(--paper);border:1px solid var(--line);border-radius:var(--r);
+    padding:13px 14px 12px 18px;box-shadow:var(--shadow);transition:transform .12s ease, box-shadow .12s ease;
+  }
+  .expr::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:linear-gradient(180deg,var(--sea-3),var(--gold))}
+  .expr.done{border-color:rgba(217,162,31,.7);box-shadow:0 4px 0 rgba(217,162,31,.22), 0 12px 22px rgba(35,60,45,.10)}
+  .e-num{
+    flex:0 0 30px;width:30px;height:30px;border-radius:50%;margin-top:2px;
+    display:flex;align-items:center;justify-content:center;
+    font-family:'Jua',sans-serif;font-size:15px;color:#FFF8E8;
+    background:radial-gradient(circle at 35% 30%, #4FA07C, var(--sea-dark));
+    box-shadow:0 2px 0 rgba(11,34,26,.35);
+  }
+  .e-body{flex:1 1 auto;min-width:0}
+  .e-en{margin:0;font-family:'Jua',sans-serif;font-size:19px;line-height:1.3;color:var(--sea);word-break:break-word}
+  .e-ko{margin:5px 0 0;font-size:12.5px;color:var(--muted)}
+  .e-acts{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .e-acts .btn{font-size:12px;padding:8px 12px;min-height:38px}
+  .btn-star{background:#fff;color:#8A6B14;border:2px solid rgba(217,162,31,.55);box-shadow:0 2px 0 rgba(217,162,31,.2)}
+  .btn-star.on{background:linear-gradient(180deg,#FFD979,#F0B534);color:#543300;border-color:transparent;box-shadow:0 3px 0 #C98F14}
+  .check{
+    position:absolute;right:9px;top:9px;width:22px;height:22px;border-radius:50%;
+    background:linear-gradient(180deg,#7ECB8F,#3E9C57);color:#fff;font-size:12px;font-weight:800;
+    display:none;align-items:center;justify-content:center;box-shadow:0 2px 0 rgba(0,0,0,.14);
+  }
+  .expr.done .check{display:flex}
+  .clear-wrap{text-align:center;margin:14px 0 2px}
+
+  /* ---------- gimbap maker ---------- */
+  .steps{display:flex;gap:6px;margin:0 2px 12px;flex-wrap:wrap}
+  .steps span{
+    flex:1 1 0;min-width:64px;text-align:center;font-size:11px;font-weight:800;color:var(--muted);
+    background:#fff;border:1px solid var(--line);border-radius:999px;padding:7px 4px;line-height:1.2;
+    transition:all .2s ease;
+  }
+  .steps span.on{background:linear-gradient(180deg,#4FA07C,#2E6B52);color:#FFF8E8;border-color:transparent;box-shadow:0 2px 0 #1B4634}
+  .steps span.past{background:#EAF3ED;color:var(--sea);border-color:rgba(31,75,58,.2)}
+
+  .say-box{
+    background:linear-gradient(180deg,#1F4B3A,#163B2D);color:#FFF6DE;border-radius:var(--r);
+    padding:14px 16px;margin-bottom:14px;box-shadow:0 5px 0 rgba(11,34,26,.35);text-align:center;
+  }
+  .say-en{margin:0;font-family:'Jua',sans-serif;font-size:clamp(19px,5.2vw,25px);line-height:1.25;color:var(--gold);word-break:break-word}
+  .say-ko{margin:6px 0 0;font-size:12.5px;color:#D8E6D9}
+  .say-box .btn{margin-top:11px}
+
+  .stage-wrap{display:flex;justify-content:center;margin-bottom:14px}
+  .stage{
+    position:relative;width:100%;max-width:460px;aspect-ratio:4/3;
+    border-radius:24px;background:linear-gradient(180deg,#FFFDF6,#FFF3DC);
+    border:2px dashed rgba(31,75,58,.22);padding:14px;display:flex;align-items:center;justify-content:center;
+    overflow:hidden;
+  }
+  .mat{
+    position:relative;width:100%;height:100%;max-width:400px;
+    border-radius:14px;padding:10px;
+    background:
+      repeating-linear-gradient(90deg,#D9AE74 0 7px,#C79A5E 7px 13px),
+      linear-gradient(180deg,#E0B87F,#C99C60);
+    box-shadow:inset 0 0 0 2px rgba(120,80,35,.25), 0 8px 16px rgba(120,80,35,.18);
+  }
+  .mat::before,.mat::after{
+    content:"";position:absolute;left:6px;right:6px;height:5px;border-radius:3px;
+    background:repeating-linear-gradient(90deg,rgba(255,255,255,.55) 0 3px,rgba(0,0,0,0) 3px 9px);
+  }
+  .mat::before{top:3px}.mat::after{bottom:3px}
+
+  .sheet{
+    position:absolute;inset:16%;border-radius:8px;
+    background:
+      radial-gradient(circle at 30% 20%, rgba(255,255,255,.10), transparent 45%),
+      linear-gradient(160deg,#1F4B3A,#16382B 60%,#122E23);
+    box-shadow:inset 0 0 0 2px rgba(0,0,0,.25), 0 4px 10px rgba(0,0,0,.25);
+    opacity:0;transform:scale(.9);transition:opacity .35s ease, transform .35s ease;
+  }
+  .sheet.on{opacity:1;transform:scale(1)}
+  .rice-layer{
+    position:absolute;inset:22%;border-radius:6px;
+    background:
+      radial-gradient(circle at 12% 18%, #FFF 0 2px, transparent 2.4px),
+      radial-gradient(circle at 42% 72%, #FFF 0 2px, transparent 2.4px),
+      radial-gradient(circle at 78% 34%, #FFF 0 2px, transparent 2.4px),
+      radial-gradient(circle at 62% 12%, #FFF 0 1.6px, transparent 2px),
+      linear-gradient(180deg,#FFFDF4,#F4EDDD);
+    background-size:26px 22px, 30px 26px, 24px 28px, 22px 24px, 100% 100%;
+    box-shadow:inset 0 0 0 1px rgba(0,0,0,.06);
+    opacity:0;transform:scale(.94);transition:opacity .35s ease, transform .35s ease;
+  }
+  .rice-layer.on{opacity:1;transform:scale(1)}
+  .fill-layer{
+    position:absolute;inset:30% 26%;display:flex;align-items:center;justify-content:center;gap:4px;flex-wrap:wrap;
+    padding:4px;
+  }
+  .fill-chip{
+    width:26px;height:34px;border-radius:7px;box-shadow:0 2px 4px rgba(0,0,0,.18), inset 0 -3px 0 rgba(0,0,0,.10);
+    animation:drop .38s cubic-bezier(.3,1.5,.6,1) both;position:relative;
+  }
+  @keyframes drop{0%{transform:translateY(-26px) scale(.7);opacity:0}100%{transform:translateY(0) scale(1);opacity:1}}
+  .fill-chip.c-carrot{background:linear-gradient(180deg,#F79A52,#DE6F27)}
+  .fill-chip.c-egg{background:linear-gradient(180deg,#FADF7A,#E9BE33)}
+  .fill-chip.c-fishcake{background:linear-gradient(180deg,#D8A468,#B47A3E)}
+  .fill-chip.c-squid{background:linear-gradient(180deg,#EE8264,#CE4E33)}
+  .fill-chip.c-spinach{background:linear-gradient(180deg,#5CA86A,#2F7440)}
+  .fill-chip.c-radish{background:linear-gradient(180deg,#F8E277,#DEC02A)}
+
+  .roll-view{
+    position:absolute;inset:0;display:none;align-items:center;justify-content:center;
+  }
+  .roll-cyl{
+    width:min(84%,340px);aspect-ratio:3/1;border-radius:999px;
+    background:
+      radial-gradient(circle at 18% 40%, rgba(255,255,255,.16), transparent 40%),
+      linear-gradient(180deg,#245A45,#16382B 55%,#0F2A20);
+    box-shadow:inset 0 0 0 2px rgba(0,0,0,.3), 0 12px 20px rgba(20,50,38,.35);
+    display:flex;align-items:center;justify-content:center;
+    animation:rollIn .7s ease both;
+  }
+  @keyframes rollIn{0%{transform:scaleX(.35) rotate(-8deg);opacity:.2}100%{transform:scaleX(1) rotate(0);opacity:1}}
+  .roll-cyl .swirl{
+    width:34%;aspect-ratio:1;border-radius:50%;
+    background:conic-gradient(from 20deg,#FFFDF4 0 18%,#F2CE55 18% 32%,#FFFDF4 32% 48%,#EF8038 48% 58%,#FFFDF4 58% 74%,#3E8B4C 74% 84%,#FFFDF4 84% 100%);
+    box-shadow:inset 0 0 0 4px #FFFDF4, 0 0 0 2px rgba(0,0,0,.2);
+    animation:spin 5s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion: reduce){.roll-cyl,.roll-cyl .swirl,.fill-chip{animation:none}}
+
+  .done-view{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:6px;background:linear-gradient(180deg,#FFFDF6,#FFF1D6)}
+  .done-view img{width:min(74%,330px);border-radius:16px;animation:pop .5s cubic-bezier(.3,1.6,.6,1) both}
+  @keyframes pop{0%{transform:scale(.6);opacity:0}100%{transform:scale(1);opacity:1}}
+  .done-view p{margin:0;font-family:'Jua',sans-serif;font-size:17px;color:var(--sea)}
+  .spark{position:absolute;font-size:22px;animation:floatUp 1.8s ease-out both}
+  @keyframes floatUp{0%{transform:translateY(10px) scale(.6);opacity:0}30%{opacity:1}100%{transform:translateY(-52px) scale(1.1);opacity:0}}
+  .stage[data-phase="rolled"] .roll-view{display:flex}
+  .stage[data-phase="sliced"] .done-view{display:flex}
+  .stage[data-phase="sliced"] .mat{visibility:hidden}
+  .stage[data-phase="rolled"] .mat{visibility:hidden}
+
+  .pad-title{margin:16px 2px 8px;font-size:14px;font-weight:800;color:var(--sea);display:flex;justify-content:space-between;align-items:center;gap:8px}
+  .pad-title small{font-weight:700;color:var(--muted);font-size:11.5px}
+  .pad{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  @media (min-width:620px){.pad{grid-template-columns:repeat(6,1fr)}}
+  .pad button{
+    display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 4px 7px;border-radius:16px;
+    background:#fff;border:2px solid rgba(31,75,58,.14);box-shadow:0 3px 0 rgba(31,75,58,.10);
+    font-family:inherit;cursor:pointer;min-height:88px;
+  }
+  .pad button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(31,75,58,.10)}
+  .pad button:disabled{opacity:.4;filter:grayscale(.6);cursor:not-allowed}
+  .pad img{width:44px;height:44px;object-fit:contain}
+  .pad b{font-size:11px;line-height:1.15;color:var(--sea);font-weight:800;text-align:center}
+  .pad small{font-size:10px;color:var(--muted);line-height:1}
+  .maker-actions{display:flex;flex-direction:column;gap:9px;margin-top:14px}
+  .maker-foot{display:flex;justify-content:center;margin-top:4px}
+
+  /* ---------- guide ---------- */
+  .guide-grid{display:grid;gap:12px;grid-template-columns:1fr}
+  @media (min-width:760px){.guide-grid{grid-template-columns:1fr 1fr}}
+  .guide-card{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:15px 16px;box-shadow:var(--shadow);min-width:0}
+  .guide-card h3{margin:0 0 10px;font-size:17px;color:var(--sea)}
+  .prep{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+  .prep li{display:flex;align-items:center;gap:9px}
+  .prep label{display:flex;align-items:center;gap:9px;font-size:13.5px;cursor:pointer;width:100%;padding:6px 4px;border-radius:10px}
+  .prep label:active{background:#F1F7F2}
+  .prep input{width:20px;height:20px;accent-color:#2E6B52;flex:0 0 auto}
+  .prep input:checked + span{text-decoration:line-through;color:var(--muted)}
+  .prep .en{font-size:11.5px;color:var(--muted);display:block}
+  .flow{list-style:none;margin:0;padding:0;display:grid;gap:11px;counter-reset:fl}
+  .flow li{display:flex;gap:10px;font-size:13px;line-height:1.45}
+  .flow li .n{
+    flex:0 0 24px;width:24px;height:24px;border-radius:50%;background:#EAF3ED;color:var(--sea);
+    font-weight:800;font-size:12px;display:flex;align-items:center;justify-content:center;margin-top:1px;
+  }
+  .flow li b{display:block;font-size:13.5px;color:var(--ink);margin-bottom:1px}
+  .flow li em{font-style:normal;display:block;margin-top:3px;font-family:'Jua',sans-serif;font-size:13.5px;color:var(--carrot)}
+  .tips-box{margin-top:12px;background:linear-gradient(180deg,#1F4B3A,#163B2D);border-radius:var(--r);padding:15px 16px;color:#F4E8D2}
+  .tips-box h3{margin:0 0 10px;color:var(--gold);font-size:17px}
+  .tips-box ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+  .tips-box li{display:flex;gap:8px;font-size:12.5px;line-height:1.45}
+  .tips-box li i{flex:0 0 7px;width:7px;height:7px;border-radius:50%;background:var(--gold);margin-top:7px;font-style:normal}
+
+  /* ---------- tabbar ---------- */
+  .tabbar{
+    position:fixed;left:50%;bottom:calc(8px + env(safe-area-inset-bottom));transform:translateX(-50%);
+    z-index:80;display:flex;gap:3px;padding:6px;border-radius:999px;
+    background:rgba(255,253,246,.96);backdrop-filter:blur(8px);
+    box-shadow:0 6px 22px rgba(30,50,40,.20), 0 0 0 1px rgba(31,75,58,.10);
+    width:calc(100% - 16px);max-width:520px;
+  }
+  .tabbtn{
+    flex:1 1 0;min-width:0;border:0;background:transparent;font-family:inherit;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:2px;padding:7px 2px 8px;border-radius:999px;
+    font-size:10.5px;font-weight:800;color:var(--muted);line-height:1.1;
+  }
+  .tabbtn .ic{font-size:18px;line-height:1}
+  .tabbtn[aria-selected="true"]{background:linear-gradient(180deg,#FFE7A8,#F7CE6C);color:#5A3B05}
+
+  /* ---------- toast ---------- */
+  .toast{
+    position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,12px);
+    background:rgba(20,38,30,.95);color:#FFF3DE;font-size:12.5px;font-weight:700;padding:10px 16px;border-radius:999px;
+    max-width:calc(100% - 40px);text-align:center;opacity:0;pointer-events:none;
+    transition:opacity .2s ease,transform .2s ease;z-index:99;
+  }
+  .toast.on{opacity:1;transform:translate(-50%,0)}
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+</style>
+<!-- viewctl:start -->
+<style>
+
+  /* ===== 화면 폭·전체화면 조절 (viewctl) ===== */
+  :root{--page-max:100%;--vb-bg:linear-gradient(180deg,#8E1119,#A3181F);--vb-ink:#FFF1D2;--vb-line:rgba(255,255,255,.22);--vb-on-bg:#FFF6E4;--vb-on-ink:#8E1119}
+  html[data-view="narrow"]{--page-max:560px}
+  .viewbar{
+    position:sticky;top:0;z-index:90;
+    display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;
+    padding:calc(6px + env(safe-area-inset-top)) 12px 6px;
+    background:var(--vb-bg);color:var(--vb-ink);
+    border-bottom:1px solid var(--vb-line);
+    box-shadow:0 2px 12px rgba(60,30,10,.10);
+    font-size:12px;font-family:'Pretendard',system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+  }
+  .vb-group{display:inline-flex;padding:2px;gap:2px;border-radius:999px;background:rgba(0,0,0,.18)}
+  .vb-btn{
+    border:1px solid transparent;background:transparent;color:inherit;font:inherit;font-weight:800;
+    font-size:12px;line-height:1;padding:7px 11px;border-radius:999px;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;white-space:nowrap;
+  }
+  .vb-btn[aria-pressed="true"]{background:var(--vb-on-bg);color:var(--vb-on-ink);border-color:var(--vb-on-bg);box-shadow:0 2px 0 rgba(0,0,0,.14)}
+  .vb-btn:hover{background:rgba(255,255,255,.16)}
+  .vb-btn[aria-pressed="true"]:hover{background:var(--vb-on-bg)}
+  .vb-fs{border-color:var(--vb-line);background:rgba(255,255,255,.10);font-weight:700}
+  .vb-toast{
+    position:fixed;left:50%;bottom:calc(94px + env(safe-area-inset-bottom));transform:translate(-50%,12px);
+    background:rgba(30,22,16,.94);color:#FFF3DE;font-size:12.5px;font-weight:700;padding:10px 16px;border-radius:999px;
+    max-width:calc(100% - 40px);text-align:center;opacity:0;pointer-events:none;
+    transition:opacity .2s ease,transform .2s ease;z-index:99;
+  }
+  .vb-toast.on{opacity:1;transform:translate(-50%,0)}
+  html.fs-fallback header{display:none !important}
+  @media (max-width:430px){.vb-btn{font-size:11.5px;padding:6px 9px}}
+  /* 좁게(기본폭) 모드에서는 휴대폰처럼 한 줄씩 */
+  html[data-view="narrow"] main,
+  html[data-view="narrow"] footer,
+  html[data-view="narrow"] .top-in,
+  html[data-view="narrow"] .topbar,
+  html[data-view="narrow"] .wrap,
+  html[data-view="narrow"] .tabbar{max-width:min(560px,100%)}
+  html[data-view="narrow"] .cards,
+  html[data-view="narrow"] .songs,
+  html[data-view="narrow"] .tips ul,
+  html[data-view="narrow"] .grid-main{grid-template-columns:1fr}
+  html[data-view="narrow"] .menu,
+  html[data-view="narrow"] .mgrid,
+  html[data-view="narrow"] .order-grid{grid-template-columns:repeat(2,1fr)}
+
+  /* ===== 페이지: 쿠킹 데이 (김밥) ===== */
+  :root{--vb-bg:linear-gradient(180deg,#143428,#1F4B3A);--vb-ink:#FFF6DE;--vb-line:rgba(255,246,222,.22);--vb-on-bg:#FFE7A8;--vb-on-ink:#4A2C00}
+  .topbar,.top-in,main{max-width:var(--page-max)}
+  main{max-width:var(--page-max)}
+  .tabbar{max-width:min(820px,calc(100% - 16px))}
+  @media (min-width:660px){
+    .ing-grid{grid-template-columns:1fr 1fr}
+    .expr-grid{grid-template-columns:1fr 1fr}
+    .guide-grid{grid-template-columns:1fr 1fr}
+  }
+  @media (min-width:1080px){
+    .ing-grid{grid-template-columns:repeat(3,1fr)}
+    .pad{grid-template-columns:repeat(6,1fr)}
+  }
+  @media (min-width:720px){
+    .pad{grid-template-columns:repeat(6,1fr)}
+  }
+  html[data-view="narrow"] .ing-grid,
+  html[data-view="narrow"] .expr-grid,
+  html[data-view="narrow"] .guide-grid{grid-template-columns:1fr}
+  html[data-view="narrow"] .pad{grid-template-columns:repeat(3,1fr)}
+  html[data-view="narrow"] .tabbar{max-width:min(520px,calc(100% - 16px))}
+
+</style>
+<script>(function(){var v="wide";try{v=localStorage.getItem("pickle.view")||"wide";}catch(e){}document.documentElement.setAttribute("data-view",v==="narrow"?"narrow":"wide");})();</script>
+<!-- viewctl:end -->
+</head>
+<body>
+<!-- viewctl-bar:start -->
+<div class="viewbar" role="group" aria-label="화면 보기 설정">
+  <div class="vb-group" role="group" aria-label="화면 폭">
+    <button type="button" class="vb-btn" data-view-set="wide" aria-pressed="true" title="화면 폭에 꽉 차게 보기">🖥️ 꽉차게</button>
+    <button type="button" class="vb-btn" data-view-set="narrow" aria-pressed="false" title="휴대폰 폭으로 좁게 보기">📱 기본폭</button>
+  </div>
+  <button type="button" class="vb-btn vb-fs" id="vbFull" aria-pressed="false" title="브라우저 안내줄까지 숨기고 전체화면">⛶ 전체화면</button>
+</div>
+<div class="vb-toast" id="vbToast" role="status" aria-live="polite"></div>
+<!-- viewctl-bar:end -->
+
+
+<header class="top">
+  <div class="topbar">
+    <a class="back-link" href="../" aria-label="교육자료 목차로 돌아가기">← 교육자료 목차로</a>
+    <button type="button" class="intro-btn" data-say="intro">🔊 인사말</button>
+  </div>
+  <div class="top-in">
+    <p class="kicker">SPECIAL ENGLISH COOKING CLASS</p>
+    <h1>COOKING DAY</h1>
+    <p class="sub">🍙 Let's Make Gimbap! · 로희와 함께하는 김밥 영어 수업</p>
+    <div class="hero"><img src="img/gimbap.webp" alt="김밥" width="112" height="112"></div>
+  </div>
+</header>
+
+<main>
+  <!-- ================= 재료 ================= -->
+  <section class="panel on" id="panel-ing" role="tabpanel" aria-labelledby="tab-ing">
+    <div class="sec-head">
+      <h2>🧺 재료를 만나요</h2>
+      <p>그림을 눌러도 소리가 나요 · 영어 이름과 문장을 먼저 듣고 따라 말해 봐요</p>
+    </div>
+    <div class="ing-grid" id="ingGrid"></div>
+  </section>
+
+  <!-- ================= 주요 표현 ================= -->
+  <section class="panel" id="panel-expr" role="tabpanel" aria-labelledby="tab-expr">
+    <div class="sec-head">
+      <h2>🗣️ 주요 영어표현</h2>
+      <p>요리 순서대로 10문장 · 듣고 따라 말한 뒤 ⭐ 스티커를 붙여요</p>
+    </div>
+    <div class="progress-card">
+      <div class="pc-top"><b>오늘 연습한 표현</b><span id="pcCount">0 / 10</span></div>
+      <div class="bulbs" id="bulbs" aria-hidden="true"></div>
+      <p class="pc-hint" id="pcHint">모두 붙이면 김밥 요리사 칭찬 스티커 완성!</p>
+    </div>
+    <div class="expr-grid" id="exprGrid"></div>
+    <div class="clear-wrap"><button type="button" class="ghost" id="resetStars">스티커 처음부터 다시 붙이기</button></div>
+  </section>
+
+  <!-- ================= 김밥 만들기 ================= -->
+  <section class="panel" id="panel-maker" role="tabpanel" aria-labelledby="tab-maker">
+    <div class="sec-head">
+      <h2>🍙 나만의 김밥 만들기</h2>
+      <p>순서대로 눌러요 · 재료를 올릴 때마다 영어 문장이 들려요</p>
+    </div>
+    <div class="steps" id="steps">
+      <span data-s="sheet">① 김</span>
+      <span data-s="rice">② 밥</span>
+      <span data-s="fill">③ 재료</span>
+      <span data-s="roll">④ 말기</span>
+      <span data-s="slice">⑤ 썰기</span>
+    </div>
+
+    <div class="say-box">
+      <p class="say-en" id="sayEn">Put the seaweed on the mat.</p>
+      <p class="say-ko" id="sayKo">김을 김발 위에 올려요.</p>
+      <button type="button" class="btn btn-listen" id="sayReplay" data-say="e2">🔊 다시 듣기</button>
+    </div>
+
+    <div class="stage-wrap">
+      <div class="stage" id="stage" data-phase="start" aria-live="polite">
+        <div class="mat">
+          <div class="sheet" id="sheet"></div>
+          <div class="rice-layer" id="riceLayer"></div>
+          <div class="fill-layer" id="fillLayer"></div>
+        </div>
+        <div class="roll-view"><div class="roll-cyl"><div class="swirl"></div></div></div>
+        <div class="done-view" id="doneView">
+          <img src="img/gimbap.webp" alt="완성한 김밥" width="330" height="330">
+          <p>짜잔! Our gimbap is ready! 🍙</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="maker-actions">
+      <button type="button" class="btn btn-big" id="mainStep">① 김 올리기</button>
+      <div class="maker-foot"><button type="button" class="ghost" id="resetMaker">처음부터 다시 만들기</button></div>
+    </div>
+
+    <div id="padWrap" hidden>
+      <div class="pad-title"><span>어떤 재료를 넣을까요?</span><small id="fillCount">0개 넣었어요</small></div>
+      <div class="pad" id="pad"></div>
+    </div>
+  </section>
+
+  <!-- ================= 수업 가이드 ================= -->
+  <section class="panel" id="panel-guide" role="tabpanel" aria-labelledby="tab-guide">
+    <div class="sec-head">
+      <h2>📋 엄마를 위한 수업 가이드</h2>
+      <p>준비물을 체크하고, 순서대로 천천히 진행해요</p>
+    </div>
+    <div class="guide-grid">
+      <div class="guide-card">
+        <h3>🧺 준비물 체크</h3>
+        <ul class="prep" id="prepList"></ul>
+      </div>
+      <div class="guide-card">
+        <h3>⏱️ 수업 흐름 (약 20분)</h3>
+        <ul class="flow">
+          <li><span class="n">1</span><div><b>인사 &amp; 손 씻기 (3분)</b>인사말을 함께 듣고 따라 말해요.<em>Let's wash our hands first!</em></div></li>
+          <li><span class="n">2</span><div><b>재료 영어 이름 (5분)</b>재료를 하나씩 집으며 영어 이름을 듣고 따라 말해요.<em>Carrot! Cut the carrot into thin strips.</em></div></li>
+          <li><span class="n">3</span><div><b>주요 표현 (5분)</b>10문장을 듣고 따라 말한 뒤 ⭐ 스티커를 붙여요.<em>Spread the rice evenly.</em></div></li>
+          <li><span class="n">4</span><div><b>김밥 만들기 놀이 (5분)</b>화면에서 먼저 만들어 보고, 실제로 김밥을 말아요.<em>Roll it up tightly! Roll, roll, roll!</em></div></li>
+          <li><span class="n">5</span><div><b>완성 &amp; 맛보기 (2분)</b>완성한 김밥을 보며 칭찬해요.<em>Ta-da! It looks so delicious!</em></div></li>
+        </ul>
+      </div>
+    </div>
+    <div class="tips-box">
+      <h3>💡 이렇게 하면 더 좋아요</h3>
+      <ul>
+        <li><i></i><span>한 문장씩 천천히 — 아이가 다 따라 말한 뒤 다음 문장으로 넘어가요.</span></li>
+        <li><i></i><span>틀려도 바로 고쳐 주지 말고, 먼저 다 들어 주고 한 번 더 들려줘요.</span></li>
+        <li><i></i><span>실제 재료를 만질 때 영어 이름을 다시 붙여 주면 기억이 오래가요.</span></li>
+        <li><i></i><span>칼은 엄마가 잡아 주세요. <b>Careful! It's sharp.</b> 라고 말해 주면 좋아요.</span></li>
+        <li><i></i><span>끝나면 함께 정리하며 <b>Let's clean up together!</b></span></li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<nav class="tabbar" role="tablist" aria-label="수업 메뉴">
+  <button class="tabbtn" role="tab" id="tab-ing" data-tab="ing" aria-selected="true"><span class="ic">🧺</span><span>재료</span></button>
+  <button class="tabbtn" role="tab" id="tab-expr" data-tab="expr" aria-selected="false"><span class="ic">🗣️</span><span>주요 표현</span></button>
+  <button class="tabbtn" role="tab" id="tab-maker" data-tab="maker" aria-selected="false"><span class="ic">🍙</span><span>김밥 만들기</span></button>
+  <button class="tabbtn" role="tab" id="tab-guide" data-tab="guide" aria-selected="false"><span class="ic">📋</span><span>수업 가이드</span></button>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+/* ======================= 데이터 ======================= */
+var INGREDIENTS = [
+  { id:"seaweed",  img:"img/seaweed.webp",  en:"Seaweed",        ko:"김",     word:"w_seaweed",  say:"s_seaweed",  ex:"Put the seaweed on the mat.",       exKo:"김을 김발 위에 올려요." },
+  { id:"rice",     img:"img/rice.webp",     en:"Rice",           ko:"밥",     word:"w_rice",     say:"s_rice",     ex:"Spread the rice evenly.",           exKo:"밥을 고르게 펴요." },
+  { id:"carrot",   img:"img/carrot.webp",   en:"Carrot",         ko:"당근",   word:"w_carrot",   say:"s_carrot",   ex:"Cut the carrot into thin strips.",  exKo:"당근을 가늘게 채 썰어요." },
+  { id:"egg",      img:"img/egg.webp",      en:"Egg",            ko:"계란",   word:"w_egg",      say:"s_egg",      ex:"Fry the egg and slice it.",         exKo:"계란을 부쳐서 채 썰어요." },
+  { id:"fishcake", img:"img/fishcake.webp", en:"Fish cake",      ko:"오뎅",   word:"w_fishcake", say:"s_fishcake", ex:"Slice the fish cake into strips.",  exKo:"어묵을 채 썰어요." },
+  { id:"squid",    img:"img/squid.webp",    en:"Dried squid",    ko:"일미",   word:"w_squid",    say:"s_squid",    ex:"This is seasoned dried squid.",     exKo:"이건 양념한 일미예요." },
+  { id:"spinach",  img:"img/spinach.webp",  en:"Spinach",        ko:"시금치", word:"w_spinach",  say:"s_spinach",  ex:"Blanch the spinach and season it.", exKo:"시금치를 데쳐서 무쳐요." },
+  { id:"radish",   img:"img/radish.webp",   en:"Pickled radish", ko:"단무지", word:"w_radish",   say:"s_radish",   ex:"Pickled radish is sweet and crunchy.", exKo:"단무지는 달콤하고 아삭해요." }
+];
+
+var EXPRESSIONS = [
+  { id:1,  en:"Let's wash our hands first!",          ko:"먼저 손을 깨끗이 씻어요!",        a:"e1" },
+  { id:2,  en:"Put the seaweed on the mat.",          ko:"김을 김발 위에 올려요.",          a:"e2" },
+  { id:3,  en:"Spread the rice evenly.",              ko:"밥을 고르게 펴요.",              a:"e3" },
+  { id:4,  en:"What do you want to put in?",          ko:"어떤 재료를 넣을까요?",          a:"e4" },
+  { id:5,  en:"Put the carrot on the rice.",          ko:"밥 위에 당근을 올려요.",          a:"e5" },
+  { id:6,  en:"Roll it up tightly! Roll, roll, roll!", ko:"꽉꽉 말아요! 돌돌돌!",           a:"e6" },
+  { id:7,  en:"Slice the gimbap carefully.",          ko:"김밥을 조심조심 썰어요.",         a:"e7" },
+  { id:8,  en:"Ta-da! Look at our gimbap!",           ko:"짜잔! 우리 김밥을 봐요!",         a:"e8" },
+  { id:9,  en:"It looks so delicious!",               ko:"정말 맛있어 보여요!",            a:"e9" },
+  { id:10, en:"Let's eat together! Yummy!",           ko:"같이 먹어요! 냠냠!",             a:"e10" }
+];
+
+/* 채우는 재료 (김밥 만들기 팔레트) */
+var FILLINGS = [
+  { id:"carrot",   en:"Carrot",   ko:"당근",   say:"m_carrot" },
+  { id:"egg",      en:"Egg",      ko:"계란",   say:"m_egg" },
+  { id:"fishcake", en:"Fish cake", ko:"오뎅",  say:"m_fishcake" },
+  { id:"squid",    en:"Dried squid", ko:"일미", say:"m_squid" },
+  { id:"spinach",  en:"Spinach",  ko:"시금치", say:"m_spinach" },
+  { id:"radish",   en:"Pickled radish", ko:"단무지", say:"m_radish" }
+];
+
+var PREP = [
+  { ko:"김 (김밥용)", en:"Seaweed" },
+  { ko:"밥 (참기름·소금 간)", en:"Rice" },
+  { ko:"당근", en:"Carrot" },
+  { ko:"계란", en:"Egg" },
+  { ko:"오뎅(어묵)", en:"Fish cake" },
+  { ko:"일미(양념 오징어채)", en:"Dried squid" },
+  { ko:"시금치", en:"Spinach" },
+  { ko:"단무지", en:"Pickled radish" },
+  { ko:"김발 · 칼 · 도마", en:"Mat, knife, board" },
+  { ko:"앞치마 · 물티슈", en:"Apron, wipes" }
+];
+
+/* ======================= 음원 구간 ======================= */
+var SPRITE = {"segments":{"Let's make gimbap together!":[0.3,2.862],"Seaweed!":[3.462,5.184],"Rice!":[5.784,7.506],"Carrot!":[8.106,9.828],"Egg!":[10.428,12.15],"Fish cake!":[12.75,14.592],"Dried squid!":[15.192,17.01],"Spinach!":[17.61,19.332],"Pickled radish!":[19.932,21.894],"Put the seaweed on the mat.":[22.494,24.936],"Spread the rice evenly.":[25.536,27.954],"Cut the carrot into thin strips.":[28.554,31.404],"Fry the egg and slice it.":[32.004,34.566],"Slice the fish cake into strips.":[35.166,38.184],"This is seasoned dried squid.":[38.784,41.394],"Blanch the spinach and season it.":[41.994,44.772],"Pickled radish is sweet and crunchy.":[45.372,48.414],"Let's wash our hands first!":[49.014,51.504],"What do you want to put in?":[52.104,54.354],"Put the carrot on the rice.":[54.954,57.468],"Roll it up tightly! Roll, roll, roll!":[58.068,62.934],"Slice the gimbap carefully.":[63.534,66.288],"Ta-da! Look at our gimbap!":[66.888,70.434],"It looks so delicious!":[71.034,73.476],"Let's eat together! Yummy!":[74.076,77.718],"Put the carrot on the rice!":[78.318,80.784],"Put the egg on the rice!":[81.384,83.73],"Put the fish cake on the rice!":[84.33,87.036],"Put the dried squid on the rice!":[87.636,90.414],"Put the spinach on the rice!":[91.014,93.528],"Put the pickled radish on the rice!":[94.128,97.026],"Slice, slice, slice!":[97.626,100.764],"Wow! Great job!":[101.364,104.502],"Let's clean up together!":[105.102,107.5]},"ids":{"intro":"Let's make gimbap together!","w_seaweed":"Seaweed!","w_rice":"Rice!","w_carrot":"Carrot!","w_egg":"Egg!","w_fishcake":"Fish cake!","w_squid":"Dried squid!","w_spinach":"Spinach!","w_radish":"Pickled radish!","s_seaweed":"Put the seaweed on the mat.","s_rice":"Spread the rice evenly.","s_carrot":"Cut the carrot into thin strips.","s_egg":"Fry the egg and slice it.","s_fishcake":"Slice the fish cake into strips.","s_squid":"This is seasoned dried squid.","s_spinach":"Blanch the spinach and season it.","s_radish":"Pickled radish is sweet and crunchy.","e1":"Let's wash our hands first!","e2":"Put the seaweed on the mat.","e3":"Spread the rice evenly.","e4":"What do you want to put in?","e5":"Put the carrot on the rice.","e6":"Roll it up tightly! Roll, roll, roll!","e7":"Slice the gimbap carefully.","e8":"Ta-da! Look at our gimbap!","e9":"It looks so delicious!","e10":"Let's eat together! Yummy!","m_carrot":"Put the carrot on the rice!","m_egg":"Put the egg on the rice!","m_fishcake":"Put the fish cake on the rice!","m_squid":"Put the dried squid on the rice!","m_spinach":"Put the spinach on the rice!","m_radish":"Put the pickled radish on the rice!","m_slice":"Slice, slice, slice!","m_great":"Wow! Great job!","m_cleanup":"Let's clean up together!"}};
+
+/* ======================= 음원 재생 ======================= */
+var spriteAudio = null, spriteBlobUrl = null, spriteLoading = false;
+var spriteStopAt = 0, spriteTimer = null, currentBtn = null, warnOnce = false, playToken = 0;
+
+function stopSprite(){
+  playToken++;
+  if (spriteTimer){ clearTimeout(spriteTimer); spriteTimer = null; }
+  if (spriteAudio){ try { spriteAudio.pause(); } catch(e){} }
+  if (currentBtn){ currentBtn.classList.remove("speaking"); currentBtn = null; }
+}
+
+function preloadBlob(){
+  if (spriteBlobUrl || spriteLoading || typeof fetch !== "function" || typeof URL === "undefined" || !URL.createObjectURL) return;
+  spriteLoading = true;
+  fetch("phrases.mp3").then(function(r){
+    if (!r.ok) throw new Error("fetch");
+    return r.blob();
+  }).then(function(b){
+    spriteBlobUrl = URL.createObjectURL(b);
+    if (spriteAudio && spriteAudio.paused){
+      spriteAudio.src = spriteBlobUrl;
+      spriteAudio.load();
+    }
+  }).catch(function(){}).finally(function(){ spriteLoading = false; });
+}
+
+function textOf(id){
+  if (SPRITE.ids && SPRITE.ids[id]) return SPRITE.ids[id];
+  return id;
+}
+
+function speak(id, btn){
+  var text = textOf(id);
+  var seg = SPRITE.segments ? SPRITE.segments[text] : null;
+  stopSprite();
+
+  if (seg){
+    try {
+      if (!spriteAudio){
+        spriteAudio = new Audio(spriteBlobUrl || "phrases.mp3");
+        spriteAudio.preload = "auto";
+        spriteAudio.addEventListener("timeupdate", function(){
+          if (spriteStopAt > 0 && !spriteAudio.paused && spriteAudio.currentTime >= spriteStopAt) stopSprite();
+        });
+        spriteAudio.addEventListener("error", function(){
+          stopSprite();
+          if (!warnOnce){ warnOnce = true; toast("오디오를 불러오지 못했어요. 기기 볼륨을 확인해 주세요!"); }
+        });
+      }
+      var start = seg[0], end = seg[1];
+      var token = ++playToken;
+      spriteStopAt = 0;
+      currentBtn = btn || null;
+      if (btn) btn.classList.add("speaking");
+
+      var startPlayback = function(){
+        if (token !== playToken) return;
+        spriteStopAt = end;
+        var p = spriteAudio.play();
+        if (p && typeof p.catch === "function") p.catch(function(){ if (token === playToken) stopSprite(); });
+        spriteTimer = setTimeout(function(){ if (token === playToken) stopSprite(); }, Math.ceil((end - start) * 1000) + 300);
+      };
+
+      var seekAndPlay = function(){
+        if (token !== playToken) return;
+        if (Math.abs(spriteAudio.currentTime - start) < 0.08){ startPlayback(); return; }
+        var onSeeked = function(){
+          spriteAudio.removeEventListener("seeked", onSeeked);
+          startPlayback();
+        };
+        spriteAudio.addEventListener("seeked", onSeeked);
+        try { spriteAudio.currentTime = start; }
+        catch(e){ spriteAudio.removeEventListener("seeked", onSeeked); startPlayback(); }
+      };
+
+      var unlock = spriteAudio.play();
+      if (unlock && typeof unlock.then === "function"){
+        unlock.then(function(){
+          if (token !== playToken) return;
+          spriteAudio.pause();
+          if (spriteAudio.readyState >= 2){ seekAndPlay(); }
+          else {
+            spriteAudio.addEventListener("canplay", function onCan(){
+              spriteAudio.removeEventListener("canplay", onCan);
+              seekAndPlay();
+            });
+            spriteAudio.load();
+          }
+        }).catch(function(){
+          if (spriteAudio.readyState >= 2){ seekAndPlay(); }
+          else {
+            spriteAudio.addEventListener("canplay", function onCan(){
+              spriteAudio.removeEventListener("canplay", onCan);
+              seekAndPlay();
+            });
+            spriteAudio.load();
+          }
+        });
+      } else {
+        if (spriteAudio.readyState >= 2){ seekAndPlay(); }
+        else {
+          spriteAudio.addEventListener("canplay", function onCan(){
+            spriteAudio.removeEventListener("canplay", onCan);
+            seekAndPlay();
+          });
+          spriteAudio.load();
+        }
+      }
+      return;
+    } catch(e){}
+  }
+
+  /* 합본에 없는 문장은 기기 음성으로 */
+  var ok = false;
+  try {
+    if ("speechSynthesis" in window && "SpeechSynthesisUtterance" in window){
+      var synth = window.speechSynthesis;
+      synth.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.lang = "en-US"; u.rate = 0.85; u.pitch = 1.05;
+      var voices = synth.getVoices() || [];
+      for (var i = 0; i < voices.length; i++){
+        if (/^en[-_]US/i.test(voices[i].lang)){ u.voice = voices[i]; break; }
+      }
+      synth.speak(u); ok = true;
+    }
+  } catch(e){ ok = false; }
+  if (!ok){ toast("이 기기에서는 🔊 듣기가 어려워요. 같이 소리 내어 읽어 봐요!"); return; }
+  if (btn){ btn.classList.add("speaking"); setTimeout(function(){ btn.classList.remove("speaking"); }, 700); }
+}
+
+/* ======================= 도움 함수 ======================= */
+var toastEl = document.getElementById("toast");
+var toastTimer = null;
+function toast(msg){
+  toastEl.textContent = msg;
+  toastEl.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ toastEl.classList.remove("on"); }, 2300);
+}
+function esc(s){
+  return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+}
+function store(key, val){ try { localStorage.setItem(key, JSON.stringify(val)); } catch(e){} }
+function load(key, dflt){
+  try { var v = localStorage.getItem(key); return v ? JSON.parse(v) : dflt; } catch(e){ return dflt; }
+}
+
+/* ======================= 탭 ======================= */
+var tabBtns = Array.prototype.slice.call(document.querySelectorAll(".tabbtn"));
+var TAB_KEY = "cooking.tab";
+function showTab(name){
+  tabBtns.forEach(function(b){
+    var on = b.getAttribute("data-tab") === name;
+    b.setAttribute("aria-selected", on ? "true" : "false");
+    var p = document.getElementById("panel-" + b.getAttribute("data-tab"));
+    if (p) p.classList.toggle("on", on);
+  });
+  store(TAB_KEY, name);
+  try { window.scrollTo({ top: 0, behavior: "auto" }); } catch(e){ window.scrollTo(0, 0); }
+}
+tabBtns.forEach(function(b){
+  b.addEventListener("click", function(){ showTab(b.getAttribute("data-tab")); });
+});
+
+/* ======================= 재료 카드 ======================= */
+(function buildIngredients(){
+  var grid = document.getElementById("ingGrid");
+  var html = "";
+  INGREDIENTS.forEach(function(it){
+    html += '<article class="ing" data-id="' + it.id + '">' +
+      '<div class="ing-pic" role="button" tabindex="0" aria-label="' + esc(it.en) + ' 발음 듣기" data-say="' + it.word + '">' +
+        '<img src="' + it.img + '" alt="' + esc(it.en) + '" width="88" height="88" loading="lazy">' +
+      '</div>' +
+      '<div class="ing-body">' +
+        '<div class="ing-name">' + esc(it.en) + ' <span class="ko">' + esc(it.ko) + '</span></div>' +
+        '<p class="ing-ex">' + esc(it.ex) + '<span>' + esc(it.exKo) + '</span></p>' +
+        '<div class="ing-btns">' +
+          '<button type="button" class="btn btn-listen" data-say="' + it.word + '">🔊 발음</button>' +
+          '<button type="button" class="btn btn-soft" data-say="' + it.say + '">🔊 문장</button>' +
+        '</div>' +
+      '</div>' +
+    '</article>';
+  });
+  grid.innerHTML = html;
+})();
+
+/* ======================= 주요 표현 ======================= */
+var STAR_KEY = "cooking.stars";
+var stars = load(STAR_KEY, []);
+if (!Array.isArray(stars)) stars = [];
+
+(function buildExpressions(){
+  var grid = document.getElementById("exprGrid");
+  var html = "";
+  EXPRESSIONS.forEach(function(e){
+    html += '<article class="expr" data-id="' + e.id + '">' +
+      '<div class="e-num">' + e.id + '</div>' +
+      '<div class="e-body">' +
+        '<p class="e-en">' + esc(e.en) + '</p>' +
+        '<p class="e-ko">' + esc(e.ko) + '</p>' +
+        '<div class="e-acts">' +
+          '<button type="button" class="btn btn-listen" data-say="' + e.a + '">🔊 듣기</button>' +
+          '<button type="button" class="btn btn-star" data-star="' + e.id + '" aria-pressed="false">⭐ 연습 완료</button>' +
+        '</div>' +
+      '</div>' +
+      '<span class="check" aria-hidden="true">✓</span>' +
+    '</article>';
+  });
+  grid.innerHTML = html;
+
+  var bulbs = document.getElementById("bulbs");
+  var b = "";
+  for (var i = 0; i < EXPRESSIONS.length; i++) b += "<i></i>";
+  bulbs.innerHTML = b;
+})();
+
+function paintStars(){
+  var cards = document.querySelectorAll(".expr");
+  for (var i = 0; i < cards.length; i++){
+    var id = Number(cards[i].getAttribute("data-id"));
+    var on = stars.indexOf(id) !== -1;
+    cards[i].classList.toggle("done", on);
+    var btn = cards[i].querySelector("[data-star]");
+    if (btn){
+      btn.classList.toggle("on", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+      btn.innerHTML = on ? "⭐ 연습 완료!" : "⭐ 연습 완료";
+    }
+  }
+  var bulbs = document.getElementById("bulbs").children;
+  for (var j = 0; j < bulbs.length; j++) bulbs[j].classList.toggle("on", j < stars.length);
+  document.getElementById("pcCount").textContent = stars.length + " / " + EXPRESSIONS.length;
+  document.getElementById("pcHint").textContent = stars.length >= EXPRESSIONS.length
+    ? "🎉 10문장 모두 완료! 김밥 요리사 칭찬 스티커 완성!"
+    : "모두 붙이면 김밥 요리사 칭찬 스티커 완성!";
+}
+
+function toggleStar(id){
+  var i = stars.indexOf(id);
+  if (i === -1){
+    stars.push(id);
+    if (stars.length === EXPRESSIONS.length) toast("🎉 10문장 모두 완료! 멋져요!");
+  } else {
+    stars.splice(i, 1);
+  }
+  store(STAR_KEY, stars);
+  paintStars();
+}
+paintStars();
+
+document.getElementById("resetStars").addEventListener("click", function(){
+  stars = [];
+  store(STAR_KEY, stars);
+  paintStars();
+  toast("스티커를 처음부터 다시 붙여요.");
+});
+
+/* ======================= 말하기 버튼 (문서 전체) ======================= */
+document.addEventListener("click", function(e){
+  var t = e.target;
+  var sayEl = t.closest ? t.closest("[data-say]") : null;
+  if (sayEl){
+    speak(sayEl.getAttribute("data-say"), sayEl.classList.contains("ing-pic") ? null : sayEl);
+    return;
+  }
+  var starEl = t.closest ? t.closest("[data-star]") : null;
+  if (starEl){ toggleStar(Number(starEl.getAttribute("data-star"))); return; }
+});
+document.addEventListener("keydown", function(e){
+  if (e.key !== "Enter" && e.key !== " ") return;
+  var el = e.target;
+  if (el && el.classList && el.classList.contains("ing-pic")){
+    e.preventDefault();
+    speak(el.getAttribute("data-say"), null);
+  }
+});
+
+/* ======================= 김밥 만들기 ======================= */
+var stage = document.getElementById("stage");
+var sheetEl = document.getElementById("sheet");
+var riceEl = document.getElementById("riceLayer");
+var fillEl = document.getElementById("fillLayer");
+var padWrap = document.getElementById("padWrap");
+var padEl = document.getElementById("pad");
+var mainStep = document.getElementById("mainStep");
+var sayEn = document.getElementById("sayEn");
+var sayKo = document.getElementById("sayKo");
+var sayReplay = document.getElementById("sayReplay");
+var stepEls = Array.prototype.slice.call(document.querySelectorAll("#steps span"));
+var doneView = document.getElementById("doneView");
+
+var phase = "start";   /* start → sheet → rice → fill → rolled → sliced */
+var fills = [];
+
+function setSay(en, ko, audioId){
+  sayEn.textContent = en;
+  sayKo.textContent = ko;
+  sayReplay.setAttribute("data-say", audioId || "");
+  return audioId;
+}
+function paintSteps(){
+  var order = ["sheet","rice","fill","roll","slice"];
+  var cur = { start:0, sheet:1, fill:2, rolled:3, sliced:4 }[phase];
+  stepEls.forEach(function(s){
+    var i = order.indexOf(s.getAttribute("data-s"));
+    s.classList.toggle("on", i === cur);
+    s.classList.toggle("past", i < cur);
+  });
+}
+function paintPad(){
+  var items = padEl.querySelectorAll("button");
+  var on = phase === "fill";
+  for (var i = 0; i < items.length; i++) items[i].disabled = !on;
+  document.getElementById("fillCount").textContent = fills.length + "개 넣었어요";
+}
+
+(function buildPad(){
+  var html = "";
+  FILLINGS.forEach(function(f){
+    var src = "";
+    for (var i = 0; i < INGREDIENTS.length; i++) if (INGREDIENTS[i].id === f.id) src = INGREDIENTS[i].img;
+    html += '<button type="button" data-fill="' + f.id + '" disabled>' +
+      '<img src="' + src + '" alt="" width="44" height="44" loading="lazy">' +
+      '<b>' + esc(f.en) + '</b><small>' + esc(f.ko) + '</small>' +
+    '</button>';
+  });
+  padEl.innerHTML = html;
+})();
+
+function sparkles(){
+  var chars = ["✨","⭐","🎉","✨","🍙","💛"];
+  for (var i = 0; i < 6; i++){
+    var s = document.createElement("span");
+    s.className = "spark";
+    s.textContent = chars[i % chars.length];
+    s.style.left = (10 + Math.random() * 78) + "%";
+    s.style.top = (46 + Math.random() * 30) + "%";
+    s.style.animationDelay = (i * 0.08) + "s";
+    doneView.appendChild(s);
+    (function(node){ setTimeout(function(){ if (node.parentNode) node.parentNode.removeChild(node); }, 2200); })(s);
+  }
+}
+
+function goPhase(next){
+  phase = next;
+  stage.setAttribute("data-phase", phase);
+  paintSteps();
+  paintPad();
+  padWrap.hidden = (phase !== "fill");
+
+  if (phase === "start"){
+    sheetEl.classList.remove("on");
+    riceEl.classList.remove("on");
+    fillEl.innerHTML = "";
+    fills = [];
+    mainStep.textContent = "① 김 올리기";
+    mainStep.className = "btn btn-big";
+    mainStep.disabled = false;
+    setSay("Put the seaweed on the mat.", "김을 김발 위에 올려요.", "e2");
+  } else if (phase === "sheet"){
+    sheetEl.classList.add("on");
+    mainStep.textContent = "② 밥 펴기";
+    mainStep.className = "btn btn-big";
+    setSay("Spread the rice evenly.", "밥을 고르게 펴요.", "e3");
+  } else if (phase === "fill"){
+    riceEl.classList.add("on");
+    mainStep.textContent = "돌돌 말기 · Roll it up!";
+    mainStep.className = "btn btn-big alt";
+    mainStep.disabled = true;
+    setSay("What do you want to put in?", "어떤 재료를 넣을까요? 재료를 2개 이상 올려 봐요.", "e4");
+    speak("e4", null);
+  } else if (phase === "rolled"){
+    mainStep.textContent = "④ 썰기 · Slice!";
+    mainStep.className = "btn btn-big alt";
+    mainStep.disabled = false;
+    setSay("Slice the gimbap carefully.", "김밥을 조심조심 썰어요.", "e7");
+  } else if (phase === "sliced"){
+    mainStep.textContent = "다시 만들기";
+    mainStep.className = "btn btn-big";
+    mainStep.disabled = false;
+    setSay("Ta-da! Look at our gimbap!", "짜잔! 우리 김밥을 봐요!", "e8");
+  }
+}
+
+function addFill(id){
+  if (phase !== "fill") return;
+  var f = null;
+  for (var i = 0; i < FILLINGS.length; i++) if (FILLINGS[i].id === id) f = FILLINGS[i];
+  if (!f) return;
+  fills.push(id);
+  var chip = document.createElement("span");
+  chip.className = "fill-chip c-" + id;
+  chip.style.height = (28 + Math.random() * 12) + "px";
+  fillEl.appendChild(chip);
+  paintPad();
+  var fname = f.en;
+  setSay("Put the " + fname.toLowerCase() + " on the rice!", f.ko + "을(를) 밥 위에 올려요.", f.say);
+  speak(f.say, null);
+  if (fills.length >= 2 && mainStep.disabled){
+    mainStep.disabled = false;
+    toast("이제 돌돌 말아 볼까요?");
+  }
+}
+
+mainStep.addEventListener("click", function(){
+  if (phase === "start"){
+    goPhase("sheet"); speak("e2", null);
+  } else if (phase === "sheet"){
+    goPhase("fill"); speak("e3", null);
+  } else if (phase === "fill"){
+    if (fills.length < 2){ toast("재료를 먼저 2개 이상 올려 봐요!"); return; }
+    goPhase("rolled"); speak("e6", null);
+  } else if (phase === "rolled"){
+    goPhase("sliced"); speak("e8", null); sparkles();
+    setTimeout(function(){ speak("e9", null); }, 3800);
+  } else if (phase === "sliced"){
+    resetMaker();
+  }
+});
+
+function resetMaker(){
+  fillEl.innerHTML = "";
+  fills = [];
+  sheetEl.classList.remove("on");
+  riceEl.classList.remove("on");
+  phase = "start";
+  goPhase("start");
+  try { stage.scrollIntoView({ behavior: "smooth", block: "center" }); } catch(e){}
+}
+document.getElementById("resetMaker").addEventListener("click", resetMaker);
+
+padEl.addEventListener("click", function(e){
+  var b = e.target.closest ? e.target.closest("[data-fill]") : null;
+  if (!b || b.disabled) return;
+  addFill(b.getAttribute("data-fill"));
+});
+
+
+/* ======================= 준비물 체크 ======================= */
+var PREP_KEY = "cooking.prep";
+var prepDone = load(PREP_KEY, []);
+if (!Array.isArray(prepDone)) prepDone = [];
+
+(function buildPrep(){
+  var ul = document.getElementById("prepList");
+  var html = "";
+  PREP.forEach(function(p, i){
+    html += '<li><label><input type="checkbox" data-prep="' + i + '"' + (prepDone.indexOf(i) !== -1 ? " checked" : "") +
+      '><span>' + esc(p.ko) + '<span class="en">' + esc(p.en) + '</span></span></label></li>';
+  });
+  ul.innerHTML = html;
+})();
+
+document.getElementById("prepList").addEventListener("change", function(e){
+  var cb = e.target;
+  if (!cb || cb.type !== "checkbox") return;
+  var i = Number(cb.getAttribute("data-prep"));
+  var at = prepDone.indexOf(i);
+  if (cb.checked && at === -1) prepDone.push(i);
+  if (!cb.checked && at !== -1) prepDone.splice(at, 1);
+  store(PREP_KEY, prepDone);
+});
+
+/* ======================= 시작 ======================= */
+goPhase("start");
+preloadBlob();
+
+var savedTab = load(TAB_KEY, "ing");
+if (savedTab && document.getElementById("panel-" + savedTab)) showTab(savedTab);
+</script>
+<!-- viewctl-script:start -->
+<script>
+(function(){
+  "use strict";
+  var html = document.documentElement;
+  var KEY = "pickle.view";
+  var fsBtn = document.getElementById("vbFull");
+  var toastEl = document.getElementById("vbToast");
+  var tTimer = null;
+
+  function toast(msg){
+    if(!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add("on");
+    clearTimeout(tTimer);
+    tTimer = setTimeout(function(){ toastEl.classList.remove("on"); }, 2400);
+  }
+
+  function markView(v){
+    var bs = document.querySelectorAll("[data-view-set]");
+    for(var i=0;i<bs.length;i++){
+      bs[i].setAttribute("aria-pressed", bs[i].getAttribute("data-view-set") === v ? "true" : "false");
+    }
+    html.setAttribute("data-view", v);
+  }
+
+  function setView(v){
+    v = (v === "narrow") ? "narrow" : "wide";
+    try { localStorage.setItem(KEY, v); } catch(e){}
+    markView(v);
+    toast(v === "narrow" ? "휴대폰 폭으로 좁게 봐요." : "화면 폭에 꽉 차게 봐요.");
+  }
+
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch(e){}
+  markView(saved === "narrow" ? "narrow" : "wide");
+
+  document.addEventListener("click", function(e){
+    var b = e.target.closest ? e.target.closest("[data-view-set]") : null;
+    if(!b) return;
+    setView(b.getAttribute("data-view-set"));
+  });
+
+  function fsElement(){
+    return document.fullscreenElement || document.webkitFullscreenElement || null;
+  }
+  function paintFs(){
+    if(!fsBtn) return;
+    if(fsElement()){ fsBtn.textContent = "⤡ 나가기"; fsBtn.setAttribute("aria-pressed","true"); return; }
+    if(html.classList.contains("fs-fallback")){ fsBtn.textContent = "⤢ 원래대로"; fsBtn.setAttribute("aria-pressed","true"); return; }
+    fsBtn.textContent = "⛶ 전체화면"; fsBtn.setAttribute("aria-pressed","false");
+  }
+  function enterFallback(){
+    html.classList.add("fs-fallback");
+    paintFs();
+    try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch(e){ window.scrollTo(0,0); }
+    toast("이 브라우저는 전체화면을 지원하지 않아 위쪽 큰 제목을 접었어요.");
+  }
+  function exitFs(){
+    var ex = document.exitFullscreen || document.webkitExitFullscreen;
+    if(!ex) return;
+    try {
+      var p = ex.call(document);
+      if(p && p.catch) p.catch(function(){});
+    } catch(e){}
+  }
+
+  if(fsBtn){
+    fsBtn.addEventListener("click", function(){
+      if(fsElement()){ exitFs(); return; }
+      if(html.classList.contains("fs-fallback")){ html.classList.remove("fs-fallback"); paintFs(); return; }
+      var req = html.requestFullscreen || html.webkitRequestFullscreen;
+      if(!req){ enterFallback(); return; }
+      var threw = false;
+      try {
+        var p = req.call(html, { navigationUI: "hide" });
+        if(p && p.catch) p.catch(function(){ enterFallback(); });
+      } catch(e){ threw = true; }
+      if(threw){ enterFallback(); return; }
+      setTimeout(function(){
+        if(!fsElement() && !html.classList.contains("fs-fallback")) enterFallback();
+      }, 700);
+    });
+  }
+  document.addEventListener("fullscreenchange", paintFs);
+  document.addEventListener("webkitfullscreenchange", paintFs);
+  paintFs();
+})();
+</script>
+<!-- viewctl-script:end -->
+</body>
+</html>
