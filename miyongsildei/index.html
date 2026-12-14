@@ -1,0 +1,502 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light">
+<link rel="icon" href="data:,">
+<title>미용실데이 · 교육자료</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+    background:#f3eafd;color:#3d2a63;
+    padding-bottom:calc(96px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  button{font-family:inherit;cursor:pointer;min-height:44px}
+  /* ---------- hero (로로 레스토랑 형식) ---------- */
+  .hero{background:linear-gradient(160deg,#b388ff 0%,#8b5cf6 55%,#ec6aa8 130%);color:#fff;text-align:center;
+    padding:38px 18px 34px;position:relative}
+  .hero .kicker{font-size:13px;font-weight:700;letter-spacing:.35em;opacity:.9}
+  .hero h1{margin:8px 0 6px;font-size:clamp(34px,8vw,52px);font-weight:900;letter-spacing:.01em;
+    text-shadow:0 3px 0 rgba(90,40,160,.35)}
+  .hero p{margin:0;font-size:16px;font-weight:600;opacity:.95}
+  .hero .emojis{font-size:34px;margin-top:14px;letter-spacing:.35em;text-shadow:0 4px 10px rgba(80,30,140,.35)}
+  .scallop{height:16px;background:radial-gradient(circle at 12px -4px,transparent 13px,#f3eafd 14px);
+    background-size:26px 16px;margin-top:-1px}
+  main{max-width:1080px;margin:0 auto;padding:8px 16px 10px}
+  section{margin-top:34px;scroll-margin-top:16px}
+  h2{font-size:26px;font-weight:900;color:#5b34b8;margin:0 0 6px}
+  .sub{margin:0 0 14px;color:#6d5a99;font-size:15px}
+  /* ---------- progress ---------- */
+  .progress{background:#fff;border:2px solid #d9c8ff;border-radius:18px;padding:14px 18px 12px;
+    box-shadow:0 6px 18px rgba(120,80,220,.10)}
+  .progress .row{display:flex;justify-content:space-between;align-items:baseline}
+  .progress .label{font-weight:900;color:#5b34b8}
+  .progress .count{font-weight:900;color:#7c4dff;font-size:19px}
+  .segments{display:flex;gap:5px;margin:10px 0 8px}
+  .segments i{flex:1;height:9px;border-radius:99px;background:#e4d8ff;transition:background .3s}
+  .segments i.on{background:linear-gradient(90deg,#ffb84d,#ff8a3d)}
+  .progress .how{margin:0;font-size:13.5px;color:#7a68a8}
+  /* ---------- steps & cards ---------- */
+  .step{display:flex;align-items:center;gap:10px;margin:24px 0 12px}
+  .step .pill{background:linear-gradient(180deg,#a678ff,#7c4dff);color:#fff;font-weight:900;font-size:13px;
+    border-radius:99px;padding:6px 14px;box-shadow:0 4px 10px rgba(124,77,255,.35);white-space:nowrap}
+  .step .name{font-weight:900;font-size:17px;color:#4a2d8f;white-space:nowrap}
+  .step .line{flex:1;height:2px;background:#d9c8ff;border-radius:2px}
+  .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:14px}
+  .card{background:#fff;border-radius:20px;padding:16px 18px 15px;position:relative;
+    border-left:6px solid #a678ff;box-shadow:0 8px 22px rgba(120,80,220,.12)}
+  .card.guest{border-left-color:#ff8fb5}
+  .card.done{background:#fffaf0}
+  .card .who{font-size:12.5px;font-weight:800;color:#8b5cf6;margin-left:44px}
+  .card.guest .who{color:#e0508a}
+  .card .num{position:absolute;left:14px;top:15px;width:32px;height:32px;border-radius:50%;
+    background:linear-gradient(180deg,#a678ff,#7c4dff);color:#fff;font-weight:900;display:grid;place-items:center;
+    box-shadow:0 4px 9px rgba(124,77,255,.4)}
+  .card.guest .num{background:linear-gradient(180deg,#ffa4c4,#ec6aa8);box-shadow:0 4px 9px rgba(236,106,168,.4)}
+  .card .en{font-size:23px;font-weight:900;color:#38235f;margin:3px 0 3px 44px;line-height:1.25}
+  .card .ko{margin:0 0 9px 44px;color:#7a68a8;font-size:14.5px}
+  .card .pron{display:inline-block;margin:0 0 13px 44px;background:#efe7ff;color:#5b34b8;font-weight:800;
+    font-size:13.5px;border-radius:99px;padding:4px 12px}
+  .card .btns{display:flex;gap:9px;margin-left:44px;flex-wrap:wrap}
+  .listen{background:linear-gradient(180deg,#ffd35c,#ffb020);border:0;border-radius:99px;padding:0 20px;
+    font-size:15.5px;font-weight:900;color:#6b4300;box-shadow:0 4px 0 #d98e06}
+  .listen:active{transform:translateY(3px);box-shadow:0 1px 0 #d98e06}
+  .listen.speaking{background:linear-gradient(180deg,#9be3ae,#4cc46e);color:#0d4d24;box-shadow:0 4px 0 #2e9e52}
+  .doneBtn{background:#fff;border:2px solid #d9c8ff;border-radius:99px;padding:0 17px;font-size:15px;
+    font-weight:800;color:#7a68a8}
+  .doneBtn.on{background:#fff3d6;border-color:#ffb020;color:#a86e00}
+  /* ---------- tips ---------- */
+  .tips{display:grid;grid-template-columns:repeat(auto-fill,minmax(272px,1fr));gap:14px}
+  .tip{background:#fff;border-radius:20px;padding:17px 19px;box-shadow:0 8px 22px rgba(120,80,220,.12);
+    border-top:6px solid #ffd35c}
+  .tip h3{margin:0 0 7px;font-size:17.5px;color:#4a2d8f}
+  .tip p{margin:0;color:#6d5a99;font-size:14.5px;line-height:1.55}
+  .tip .en2{color:#5b34b8;font-weight:800}
+  /* ---------- role play scenes ---------- */
+  .sceneBox{background:#fff;border-radius:24px;padding:18px;box-shadow:0 10px 26px rgba(120,80,220,.14)}
+  .sceneHead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+  .sceneHead .title{font-weight:900;font-size:19px;color:#4a2d8f;text-align:center;flex:1}
+  .navBtn{width:52px;height:52px;border-radius:50%;border:2px solid #d9c8ff;background:#f6f0ff;
+    font-size:22px;font-weight:900;color:#7c4dff;flex:none}
+  .navBtn:disabled{opacity:.35}
+  .sceneCount{text-align:center;font-weight:900;color:#7c4dff;margin-top:12px;font-size:16px}
+  .dots{display:flex;justify-content:center;gap:7px;margin-top:7px}
+  .dots i{width:10px;height:10px;border-radius:50%;background:#e4d8ff}
+  .dots i.on{background:#7c4dff}
+  .lineRow{display:flex;margin:10px 0}
+  .lineRow.rohee{justify-content:flex-start}
+  .lineRow.guest{justify-content:flex-end}
+  .bubble{max-width:88%;border-radius:20px;padding:12px 16px 13px;position:relative}
+  .rohee .bubble{background:#efe7ff;border-bottom-left-radius:6px}
+  .guest .bubble{background:#ffe7f1;border-bottom-right-radius:6px;text-align:right}
+  .bubble .speaker{font-size:12.5px;font-weight:900;color:#8b5cf6}
+  .guest .bubble .speaker{color:#e0508a}
+  .bubble .text{font-size:21px;font-weight:900;color:#38235f;margin:2px 0 9px;line-height:1.3}
+  .bubble .listen{padding:0 16px;min-height:42px;font-size:14.5px}
+  /* ---------- price / payment ---------- */
+  .menu{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:13px}
+  .svc{background:#fff;border-radius:20px;padding:16px;text-align:center;border:3px solid transparent;
+    box-shadow:0 8px 22px rgba(120,80,220,.12)}
+  .svc.picked{border-color:#ffb020;background:#fffaf0}
+  .svc .icon{font-size:38px;line-height:1.15}
+  .svc .name{font-weight:900;font-size:18px;color:#38235f}
+  .svc .name span{color:#7a68a8;font-size:14px;font-weight:700}
+  .svc .price{font-weight:900;color:#e0508a;font-size:19px;margin:3px 0 11px}
+  .qty{display:flex;align-items:center;justify-content:center;gap:12px}
+  .qty button{width:44px;height:44px;border-radius:50%;border:2px solid #d9c8ff;background:#f6f0ff;
+    font-size:21px;font-weight:900;color:#7c4dff}
+  .qty .n{font-size:20px;font-weight:900;min-width:26px}
+  .payBar{margin-top:16px;background:#fff;border:2px solid #d9c8ff;border-radius:20px;padding:16px 18px;
+    display:flex;align-items:center;gap:12px;flex-wrap:wrap;box-shadow:0 8px 22px rgba(120,80,220,.12)}
+  .payBar .total{font-size:19px;font-weight:900;color:#4a2d8f;flex:1;min-width:150px}
+  .payBar .total b{color:#e0508a;font-size:25px}
+  .receiptBtn{background:linear-gradient(180deg,#ff8fb5,#ec4d84);color:#fff;border:0;border-radius:99px;
+    padding:0 26px;font-size:17px;font-weight:900;box-shadow:0 5px 0 #c23368}
+  .receiptBtn:active{transform:translateY(3px);box-shadow:0 2px 0 #c23368}
+  .resetBtn{background:#fff;border:2px solid #d9c8ff;border-radius:99px;padding:0 20px;font-size:15.5px;
+    font-weight:800;color:#7a68a8}
+  #payMsg{margin:10px 2px 0;color:#c23368;font-weight:800;min-height:22px}
+  #receipt{display:none;margin:18px auto 0;max-width:380px;background:#fffdf7;border-radius:6px;
+    padding:24px 26px 20px;box-shadow:0 14px 34px rgba(90,50,140,.25);position:relative;
+    font-family:"Courier New",monospace;color:#4a3a20}
+  #receipt.show{display:block;animation:receiptIn .5s ease}
+  @keyframes receiptIn{from{transform:translateY(-16px);opacity:0}to{transform:none;opacity:1}}
+  #receipt:before,#receipt:after{content:"";position:absolute;left:0;right:0;height:10px;
+    background:radial-gradient(circle at 8px 5px,transparent 6px,#fffdf7 7px);background-size:18px 10px}
+  #receipt:before{top:-9px;transform:rotate(180deg)}
+  #receipt:after{bottom:-9px}
+  #receipt h3{text-align:center;margin:0;font-size:23px}
+  #receipt .rsub{text-align:center;margin:3px 0 13px;font-size:13px;color:#9a855c}
+  #receipt .rline{display:flex;justify-content:space-between;font-size:16.5px;padding:5px 0;
+    border-bottom:1px dashed #e3d3ac}
+  #receipt .rtotal{display:flex;justify-content:space-between;font-size:20px;font-weight:bold;
+    padding:11px 0 4px}
+  #receipt .rthanks{text-align:center;margin:13px 0 2px;font-size:16px;font-weight:bold;color:#c23368}
+  /* ---------- bottom nav ---------- */
+  .bottomNav{position:fixed;left:50%;transform:translateX(-50%);z-index:20;
+    bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+    width:min(680px,94vw);background:rgba(255,255,255,.96);border-radius:99px;
+    box-shadow:0 12px 32px rgba(90,50,160,.28);display:flex;padding:7px}
+  .bottomNav a{flex:1;text-align:center;text-decoration:none;color:#6d5a99;font-size:11.5px;font-weight:800;
+    border-radius:99px;padding:6px 2px 5px;line-height:1.25;min-height:48px;display:flex;flex-direction:column;
+    align-items:center;justify-content:center}
+  .bottomNav a .ic{font-size:20px}
+  .bottomNav a.on{background:#e9defc;color:#5b34b8}
+  @media (max-width:480px){
+    .card .en{font-size:21px}.bubble .text{font-size:19px}
+    .bottomNav a{font-size:10.5px}
+  }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="kicker">오늘의 역할극</div>
+  <h1>미용실데이 · 교육자료</h1>
+  <p>로희는 미용사, 엄마 아빠는 손님!</p>
+  <div class="emojis">💇‍♀️ ✂️ 🪞 🎀</div>
+</header>
+<div class="scallop"></div>
+
+<main>
+  <!-- 1. 로희의 표현 -->
+  <section id="rohee">
+    <h2>💇 로희의 표현</h2>
+    <p class="sub">미용사 로희가 하는 말 11가지예요. 4단계로 나눠서 연습해요.</p>
+    <div class="progress">
+      <div class="row"><span class="label">연습 완료</span><span class="count" id="countRohee">0 / 11</span></div>
+      <div class="segments" id="segRohee"></div>
+      <p class="how">🔊 듣기로 먼저 들어 보고, 따라 말한 뒤 ⭐️ 연습 완료를 눌러요.</p>
+    </div>
+    <div id="roheeSteps"></div>
+  </section>
+
+  <!-- 2. 손님의 표현 -->
+  <section id="guest">
+    <h2>🙋 손님의 표현</h2>
+    <p class="sub">엄마·아빠가 하는 말이에요. 로희 대답을 끌어내 주세요.</p>
+    <div class="progress">
+      <div class="row"><span class="label">연습 완료</span><span class="count" id="countGuest">0 / 5</span></div>
+      <div class="segments" id="segGuest"></div>
+      <p class="how">손님 말도 같이 소리 내어 연습해 보세요.</p>
+    </div>
+    <div class="cards" id="guestCards" style="margin-top:16px"></div>
+  </section>
+
+  <!-- 3. 팁 -->
+  <section id="tips">
+    <h2>💡 손님이 막힐 때 도와주는 팁</h2>
+    <p class="sub">로희가 말을 고르는 동안, 엄마·아빠는 이렇게 도와주세요.</p>
+    <div class="tips" id="tipCards"></div>
+  </section>
+
+  <!-- 4. 실전 역할놀이 -->
+  <section id="play">
+    <h2>🎭 실전 역할놀이</h2>
+    <p class="sub">한 장면씩, 손님과 미용사가 주고받아요.</p>
+    <div class="sceneBox">
+      <div class="sceneHead">
+        <button class="navBtn" id="prevScene" aria-label="이전 장면">‹</button>
+        <div class="title" id="sceneTitle"></div>
+        <button class="navBtn" id="nextScene" aria-label="다음 장면">›</button>
+      </div>
+      <div id="sceneLines"></div>
+      <div class="sceneCount" id="sceneCount">1 / 4</div>
+      <div class="dots" id="sceneDots"></div>
+    </div>
+  </section>
+
+  <!-- 5. 가격표 · 결제 -->
+  <section id="pay">
+    <h2>💳 가격표 · 결제</h2>
+    <p class="sub">손님이 서비스를 고르면, 로희가 계산해 영수증을 줘요.</p>
+    <div class="menu" id="menu"></div>
+    <div class="payBar">
+      <div class="total">합계 <b id="totalPrice">$0</b></div>
+      <button class="resetBtn" id="resetOrder">다시 고르기</button>
+      <button class="receiptBtn" id="receiptBtn">🧾 영수증 받기</button>
+    </div>
+    <p id="payMsg" role="status"></p>
+    <div id="receipt" aria-live="polite"></div>
+  </section>
+</main>
+
+<nav class="bottomNav" id="bottomNav">
+  <a href="#rohee" class="on"><span class="ic">💇</span>로희 표현</a>
+  <a href="#guest"><span class="ic">🙋</span>손님 표현</a>
+  <a href="#tips"><span class="ic">💡</span>팁</a>
+  <a href="#play"><span class="ic">🎭</span>역할놀이</a>
+  <a href="#pay"><span class="ic">💳</span>가격표·결제</a>
+</nav>
+
+<script>
+"use strict";
+var $=function(id){return document.getElementById(id);};
+
+/* ================= data ================= */
+var ROHEE_STEPS=[
+ {step:"STEP 1",name:"인사 · 안내",items:[
+   {en:"Welcome to Roro Hair Shop!",ko:"로로 헤어샵에 오신 것을 환영합니다!",pron:"웰컴 투 로로 헤어 샵!"},
+   {en:"Sit down, please.",ko:"앉으세요.",pron:"싯 다운, 플리즈."}]},
+ {step:"STEP 2",name:"스타일 묻기",items:[
+   {en:"What do you want today?",ko:"오늘은 어떻게 해드릴까요?",pron:"왓 두 유 원트 투데이?"},
+   {en:"Long or short?",ko:"길게요, 짧게요?",pron:"롱 오어 쇼트?"},
+   {en:"What color do you like?",ko:"무슨 색을 좋아하세요?",pron:"왓 컬러 두 유 라이크?"}]},
+ {step:"STEP 3",name:"시술 중",items:[
+   {en:"Close your eyes, please.",ko:"눈을 감아 주세요.",pron:"클로즈 유어 아이즈, 플리즈."},
+   {en:"Is the water okay?",ko:"물 온도는 괜찮으세요?",pron:"이즈 더 워터 오케이?"},
+   {en:"Almost done!",ko:"거의 다 됐어요!",pron:"올모스트 던!"}]},
+ {step:"STEP 4",name:"마무리 · 결제",items:[
+   {en:"Look! You look so pretty!",ko:"보세요! 정말 예뻐요!",pron:"룩! 유 룩 쏘 프리티!"},
+   {en:"That's ten dollars.",ko:"10달러예요.",pron:"댓츠 텐 달러즈."},
+   {en:"Thank you! Come again!",ko:"감사합니다! 또 오세요!",pron:"땡큐! 컴 어게인!"}]}
+];
+var GUEST=[
+ {en:"Cut my hair, please.",ko:"머리 잘라 주세요.",pron:"컷 마이 헤어, 플리즈."},
+ {en:"Short, please.",ko:"짧게 해 주세요.",pron:"쇼트, 플리즈."},
+ {en:"I want pink hair.",ko:"분홍색 머리로 해 주세요.",pron:"아이 원트 핑크 헤어."},
+ {en:"I love it! Thank you.",ko:"너무 마음에 들어요! 감사합니다.",pron:"아이 러브 잇! 땡큐."},
+ {en:"Here you are.",ko:"여기 있어요. — 돈 건넬 때",pron:"히어 유 아."}
+];
+var TIPS=[
+ {h:"⏳ 3초를 기다려 주세요",p:"침묵은 아이가 말을 고르는 시간이에요. 대신 말해 주지 않기!"},
+ {h:"🔁 두 단어만 다시",p:"<span class='en2'>“Long or short?”</span> 하고 천천히 한 번 더 들려주세요."},
+ {h:"🙌 바로 칭찬",p:"<span class='en2'>“Great job!” “Perfect!”</span> 하이파이브로 용기를 주세요."},
+ {h:"🦜 고치지 말고 반복",p:"틀린 말은 넘어가고, 놓친 끝말만 한 번 같이 말해요."},
+ {h:"TIP. 🔄 중간에 역할을 바꿔 보세요",p:"엄마가 미용사, 로희가 손님! <span class='en2'>(Let's swap!)</span>"}
+];
+var SCENES=[
+ {title:"장면 1 · 인사 · 앉기",lines:[
+   ["rohee","Welcome to Roro Hair Shop!"],["guest","Hello!"],
+   ["rohee","Sit down, please."],["guest","Thank you."]]},
+ {title:"장면 2 · 스타일 고르기",lines:[
+   ["rohee","What do you want today?"],["guest","Cut my hair, please."],
+   ["rohee","Long or short?"],["guest","Short, please."],
+   ["rohee","What color do you like?"],["guest","I want pink hair."]]},
+ {title:"장면 3 · 머리 감기 · 자르기",lines:[
+   ["rohee","Close your eyes, please."],["rohee","Is the water okay?"],
+   ["guest","It's okay."],["rohee","Almost done!"]]},
+ {title:"장면 4 · 거울 · 결제 · 인사",lines:[
+   ["rohee","Look! You look so pretty!"],["guest","I love it! Thank you."],
+   ["rohee","That's ten dollars."],["guest","Here you are."],
+   ["rohee","Thank you! Come again!"]]}
+];
+var MENU=[
+ {id:"cut",icon:"✂️",en:"Cut",ko:"커트",price:10},
+ {id:"perm",icon:"🌀",en:"Perm",ko:"펌",price:20},
+ {id:"color",icon:"🎨",en:"Color",ko:"염색",price:15},
+ {id:"wash",icon:"🫧",en:"Wash",ko:"머리 감기",price:5},
+ {id:"ribbon",icon:"🎀",en:"Ribbon",ko:"리본 장식",price:3}
+];
+
+/* ================= TTS: one sentence at a time, never overlapping ================= */
+var voice=null, speakToken=0, speakingBtn=null;
+function chooseVoice(){
+  if(!("speechSynthesis" in window)) return;
+  var vs=speechSynthesis.getVoices().filter(function(v){return /^en([-_]US)?/i.test(v.lang);});
+  if(!vs.length) vs=speechSynthesis.getVoices();
+  var pref=["Google US English","Microsoft Aria","Microsoft Jenny","Samantha","Microsoft Zira","Karen","Moira","Tessa"];
+  for(var p=0;p<pref.length;p++)
+    for(var i=0;i<vs.length;i++)
+      if(vs[i].name.indexOf(pref[p])>-1){voice=vs[i];return;}
+  voice=vs[0]||null;
+}
+if("speechSynthesis" in window){chooseVoice();speechSynthesis.onvoiceschanged=chooseVoice;}
+function setSpeaking(btn,on){
+  if(speakingBtn&&speakingBtn!==btn) speakingBtn.classList.remove("speaking");
+  speakingBtn=on?btn:null;
+  if(btn) btn.classList.toggle("speaking",!!on);
+}
+function speak(text,btn){
+  if(!("speechSynthesis" in window)) return;
+  var token=++speakToken;
+  speechSynthesis.cancel();                 /* stop whatever was playing: no overlap */
+  setSpeaking(btn,true);
+  var sentences=text.match(/[^.!?]+[.!?]?/g).map(function(s){return s.trim();}).filter(Boolean);
+  var i=0;
+  function next(){
+    if(token!==speakToken){return;}
+    if(i>=sentences.length){setSpeaking(btn,false);return;}
+    var s=sentences[i++];
+    var u=new SpeechSynthesisUtterance(s);
+    if(voice)u.voice=voice;
+    u.lang="en-US";u.rate=0.85;
+    u.pitch=/\?$/.test(s)?1.15:(/!$/.test(s)?1.1:1.05);
+    var done=false;
+    function finish(){if(done)return;done=true;setTimeout(next,140);}
+    u.onend=finish;u.onerror=finish;
+    try{speechSynthesis.speak(u);}catch(e){finish();return;}
+    setTimeout(finish,1200+s.length*130);    /* safety so the queue never hangs */
+  }
+  next();
+}
+function listenBtn(text){
+  var b=document.createElement("button");
+  b.className="listen";b.type="button";b.textContent="🔊 듣기";
+  b.setAttribute("aria-label","듣기: "+text);
+  b.addEventListener("click",function(){speak(text,b);});
+  return b;
+}
+
+/* ================= expression cards + stars ================= */
+var done={rohee:{},guest:{}};
+function renderProgress(kind,total){
+  var n=Object.keys(done[kind]).filter(function(k){return done[kind][k];}).length;
+  $(kind==="rohee"?"countRohee":"countGuest").textContent=n+" / "+total;
+  var seg=$(kind==="rohee"?"segRohee":"segGuest");
+  seg.innerHTML="";
+  for(var i=0;i<total;i++){var s=document.createElement("i");if(i<n)s.className="on";seg.appendChild(s);}
+  return n;
+}
+function exprCard(item,num,kind,who){
+  var card=document.createElement("div");
+  card.className="card"+(kind==="guest"?" guest":"");
+  card.innerHTML='<div class="num">'+num+'</div><div class="who">'+who+'</div>'+
+    '<div class="en"></div><p class="ko"></p><span class="pron"></span>';
+  card.querySelector(".en").textContent=item.en;
+  card.querySelector(".ko").textContent=item.ko;
+  card.querySelector(".pron").textContent=item.pron;
+  var btns=document.createElement("div");btns.className="btns";
+  btns.appendChild(listenBtn(item.en));
+  var db=document.createElement("button");
+  db.className="doneBtn";db.type="button";db.textContent="⭐️ 연습 완료";
+  db.setAttribute("aria-pressed","false");
+  db.addEventListener("click",function(){
+    var key=item.en, on=!done[kind][key];
+    done[kind][key]=on;
+    db.classList.toggle("on",on);
+    db.setAttribute("aria-pressed",on?"true":"false");
+    db.textContent=on?"⭐ 연습 완료!":"⭐️ 연습 완료";
+    card.classList.toggle("done",on);
+    renderProgress(kind,kind==="rohee"?11:5);
+    if(on) popSound();
+  });
+  btns.appendChild(db);
+  card.appendChild(btns);
+  return card;
+}
+(function buildCards(){
+  var wrap=$("roheeSteps"),num=0;
+  ROHEE_STEPS.forEach(function(st){
+    var head=document.createElement("div");head.className="step";
+    head.innerHTML='<span class="pill"></span><span class="name"></span><span class="line"></span>';
+    head.querySelector(".pill").textContent=st.step;
+    head.querySelector(".name").textContent=st.name;
+    wrap.appendChild(head);
+    var grid=document.createElement("div");grid.className="cards";
+    st.items.forEach(function(item){num++;grid.appendChild(exprCard(item,num,"rohee","💇 미용사 · 로희"));});
+    wrap.appendChild(grid);
+  });
+  var g=$("guestCards");
+  GUEST.forEach(function(item,i){g.appendChild(exprCard(item,i+1,"guest","🙋 손님 · 엄마 아빠"));});
+  renderProgress("rohee",11);renderProgress("guest",5);
+})();
+
+/* ================= tips ================= */
+TIPS.forEach(function(t){
+  var d=document.createElement("div");d.className="tip";
+  d.innerHTML="<h3></h3><p></p>";
+  d.querySelector("h3").textContent=t.h;
+  d.querySelector("p").innerHTML=t.p;
+  $("tipCards").appendChild(d);
+});
+
+/* ================= role-play scenes ================= */
+var sceneIdx=0;
+function renderScene(){
+  var sc=SCENES[sceneIdx];
+  $("sceneTitle").textContent=sc.title;
+  $("sceneCount").textContent=(sceneIdx+1)+" / "+SCENES.length;
+  $("prevScene").disabled=sceneIdx===0;
+  $("nextScene").disabled=sceneIdx===SCENES.length-1;
+  var dots=$("sceneDots");dots.innerHTML="";
+  SCENES.forEach(function(_,i){var d=document.createElement("i");if(i===sceneIdx)d.className="on";dots.appendChild(d);});
+  var wrap=$("sceneLines");wrap.innerHTML="";
+  sc.lines.forEach(function(line){
+    var who=line[0],text=line[1];
+    var row=document.createElement("div");row.className="lineRow "+who;
+    var bub=document.createElement("div");bub.className="bubble";
+    bub.innerHTML='<div class="speaker">'+(who==="rohee"?"💇 미용사 로희":"🙋 손님")+'</div><div class="text"></div>';
+    bub.querySelector(".text").textContent=text;
+    bub.appendChild(listenBtn(text));
+    row.appendChild(bub);wrap.appendChild(row);
+  });
+}
+$("prevScene").addEventListener("click",function(){if(sceneIdx>0){sceneIdx--;renderScene();}});
+$("nextScene").addEventListener("click",function(){if(sceneIdx<SCENES.length-1){sceneIdx++;renderScene();}});
+renderScene();
+
+/* ================= sounds (WebAudio, synthesized) ================= */
+var AC=null;
+function audio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}
+  if(AC&&AC.state==="suspended")AC.resume();return AC;}
+function tone(freq,dur,type,gain,when){
+  var ac=audio();if(!ac)return;var t=ac.currentTime+(when||0);
+  var o=ac.createOscillator(),g=ac.createGain();
+  o.type=type||"sine";o.frequency.value=freq;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(gain||0.1,t+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+dur+0.05);
+}
+function popSound(){tone(740,0.16,"sine",0.09,0);tone(1108,0.22,"sine",0.08,0.07);}
+function coinSound(){tone(1568,0.16,"square",0.045,0);tone(2093,0.5,"square",0.045,0.11);
+  [1046,1318,1568].forEach(function(f,i){tone(f,0.6,"sine",0.07,0.22+i*0.12);});}
+
+/* ================= price menu + receipt ================= */
+var order={};MENU.forEach(function(m){order[m.id]=0;});
+function total(){return MENU.reduce(function(s,m){return s+m.price*order[m.id];},0);}
+function renderMenu(){
+  var wrap=$("menu");wrap.innerHTML="";
+  MENU.forEach(function(m){
+    var d=document.createElement("div");
+    d.className="svc"+(order[m.id]>0?" picked":"");
+    d.innerHTML='<div class="icon">'+m.icon+'</div><div class="name">'+m.en+
+      ' <span>'+m.ko+'</span></div><div class="price">$'+m.price+'</div>';
+    var qty=document.createElement("div");qty.className="qty";
+    var minus=document.createElement("button");minus.textContent="−";
+    minus.setAttribute("aria-label",m.en+" 줄이기");
+    var n=document.createElement("span");n.className="n";n.textContent=order[m.id];
+    var plus=document.createElement("button");plus.textContent="+";
+    plus.setAttribute("aria-label",m.en+" 더하기");
+    minus.addEventListener("click",function(){if(order[m.id]>0){order[m.id]--;renderMenu();}});
+    plus.addEventListener("click",function(){order[m.id]++;popSound();renderMenu();});
+    qty.appendChild(minus);qty.appendChild(n);qty.appendChild(plus);
+    d.appendChild(qty);wrap.appendChild(d);
+  });
+  $("totalPrice").textContent="$"+total();
+}
+renderMenu();
+$("resetOrder").addEventListener("click",function(){
+  MENU.forEach(function(m){order[m.id]=0;});
+  $("receipt").className="";$("receipt").innerHTML="";$("payMsg").textContent="";
+  renderMenu();
+});
+$("receiptBtn").addEventListener("click",function(){
+  var chosen=MENU.filter(function(m){return order[m.id]>0;});
+  if(!chosen.length){$("payMsg").textContent="서비스를 먼저 골라 주세요 ✂️";return;}
+  $("payMsg").textContent="";
+  var html="<h3>💇 미용실데이</h3><p class='rsub'>- - - RECEIPT - - -</p>";
+  chosen.forEach(function(m){
+    html+="<div class='rline'><span>"+m.en+" "+m.ko+" × "+order[m.id]+"</span><span>$"+
+      (m.price*order[m.id])+"</span></div>";
+  });
+  html+="<div class='rtotal'><span>TOTAL</span><span>$"+total()+"</span></div>"+
+        "<p class='rthanks'>Thank you! Come again!</p>";
+  var r=$("receipt");r.innerHTML=html;
+  r.className="";void r.offsetWidth;r.className="show";
+  coinSound();
+  r.scrollIntoView({behavior:"smooth",block:"center"});
+});
+
+/* ================= bottom nav highlight ================= */
+var navLinks=[].slice.call(document.querySelectorAll(".bottomNav a"));
+var sections=navLinks.map(function(a){return document.querySelector(a.getAttribute("href"));});
+function onScroll(){
+  var y=window.scrollY+window.innerHeight*0.35,cur=0;
+  sections.forEach(function(s,i){if(s&&s.offsetTop<=y)cur=i;});
+  navLinks.forEach(function(a,i){a.classList.toggle("on",i===cur);});
+}
+window.addEventListener("scroll",onScroll,{passive:true});onScroll();
+</script>
+</body>
+</html>
