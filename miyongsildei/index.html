@@ -387,6 +387,20 @@ function exprCard(item,num,kind,who){
     st.items.forEach(function(item){num++;grid.appendChild(exprCard(item,num,"rohee","💇 미용사 · 로희"));});
     wrap.appendChild(grid);
   });
+  /* bonus small-talk line: marked with *, not counted in the 11 */
+  var bHead=document.createElement("div");bHead.className="step";
+  bHead.innerHTML='<span class="pill">* 수다 한마디</span><span class="name">손님이랑 수다 떨 때</span><span class="line"></span>';
+  wrap.appendChild(bHead);
+  var bGrid=document.createElement("div");bGrid.className="cards";
+  var bCard=document.createElement("div");bCard.className="card";
+  bCard.innerHTML='<div class="num">*</div><div class="who">💇 미용사 · 로희</div>'+
+    '<div class="en">What grade are you in?</div><p class="ko">몇 학년이에요?</p>'+
+    '<span class="pron">왓 그레이드 아 유 인?</span>';
+  var bBtns=document.createElement("div");bBtns.className="btns";
+  bBtns.appendChild(listenBtn("What grade are you in?"));
+  bCard.appendChild(bBtns);
+  bGrid.appendChild(bCard);
+  wrap.appendChild(bGrid);
   var g=$("guestCards");
   GUEST.forEach(function(item,i){g.appendChild(exprCard(item,i+1,"guest","🙋 손님 · 엄마 아빠"));});
   renderProgress("rohee",11);renderProgress("guest",5);
