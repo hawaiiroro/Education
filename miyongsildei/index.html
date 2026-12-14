@@ -58,6 +58,9 @@
   .card .ko{margin:0 0 9px 44px;color:#7a68a8;font-size:14.5px}
   .card .pron{display:inline-block;margin:0 0 13px 44px;background:#efe7ff;color:#5b34b8;font-weight:800;
     font-size:13.5px;border-radius:99px;padding:4px 12px}
+  .card .answer{margin:11px 0 0 44px;background:#ffe7f1;color:#a83a6b;font-size:13.5px;font-weight:700;
+    border-radius:12px;padding:8px 12px;line-height:1.45}
+  .card .answer b{color:#e0508a;font-weight:900}
   .card .btns{display:flex;gap:9px;margin-left:44px;flex-wrap:wrap}
   .listen{background:linear-gradient(180deg,#ffd35c,#ffb020);border:0;border-radius:99px;padding:0 20px;
     font-size:15.5px;font-weight:900;color:#6b4300;box-shadow:0 4px 0 #d98e06}
@@ -392,14 +395,37 @@ function exprCard(item,num,kind,who){
   bHead.innerHTML='<span class="pill">* 수다 한마디</span><span class="name">손님이랑 수다 떨 때</span><span class="line"></span>';
   wrap.appendChild(bHead);
   var bGrid=document.createElement("div");bGrid.className="cards";
-  var bCard=document.createElement("div");bCard.className="card";
-  bCard.innerHTML='<div class="num">*</div><div class="who">💇 미용사 · 로희</div>'+
-    '<div class="en">What grade are you in?</div><p class="ko">몇 학년이에요?</p>'+
-    '<span class="pron">왓 그레이드 아 유 인?</span>';
-  var bBtns=document.createElement("div");bBtns.className="btns";
-  bBtns.appendChild(listenBtn("What grade are you in?"));
-  bCard.appendChild(bBtns);
-  bGrid.appendChild(bCard);
+  var BONUS=[
+    {en:"What grade are you in?",ko:"몇 학년이에요?",pron:"왓 그레이드 아 유 인?"},
+    {en:"Is it cold today?",ko:"오늘 춥죠?",pron:"이즈 잇 콜드 투데이?",
+     answer:"Yes, it's very cold today."},
+    {en:"What's your favorite color?",ko:"좋아하는 색이 뭐예요?",pron:"왓츠 유어 페이버릿 컬러?",
+     answer:"I like pink."},
+    {en:"Do you like cats?",ko:"고양이 좋아하세요?",pron:"두 유 라이크 캣츠?",
+     answer:"Yes, I love cats!"},
+    {en:"Do you want some water?",ko:"물 드릴까요?",pron:"두 유 원트 썸 워터?",
+     answer:"Yes, please. / No, thank you."},
+    {en:"How is your hair?",ko:"머리 어때요?",pron:"하우 이즈 유어 헤어?",
+     answer:"It's beautiful. Thank you!"}
+  ];
+  BONUS.forEach(function(item){
+    var bCard=document.createElement("div");bCard.className="card";
+    bCard.innerHTML='<div class="num">*</div><div class="who">💇 미용사 · 로희</div>'+
+      '<div class="en"></div><p class="ko"></p><span class="pron"></span>';
+    bCard.querySelector(".en").textContent=item.en;
+    bCard.querySelector(".ko").textContent=item.ko;
+    bCard.querySelector(".pron").textContent=item.pron;
+    var bBtns=document.createElement("div");bBtns.className="btns";
+    bBtns.appendChild(listenBtn(item.en));
+    bCard.appendChild(bBtns);
+    if(item.answer){
+      var ans=document.createElement("p");ans.className="answer";
+      ans.innerHTML="손님 대답 예시: <b></b>";
+      ans.querySelector("b").textContent=item.answer;
+      bCard.appendChild(ans);
+    }
+    bGrid.appendChild(bCard);
+  });
   wrap.appendChild(bGrid);
   var g=$("guestCards");
   GUEST.forEach(function(item,i){g.appendChild(exprCard(item,i+1,"guest","🙋 손님 · 엄마 아빠"));});
