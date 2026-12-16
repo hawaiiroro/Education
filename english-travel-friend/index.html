@@ -356,105 +356,41 @@ body.travel-mode .wrap{max-width:none;padding:0}
  .friend-stage img{height:min(58dvh,500px);max-width:62vw}
  .micbtn{width:72px;height:72px}
 }
-/* ===== v22 viseme lip-sync: the friend's mouth moves with her voice =====
-   The figure wraps the full-body photo so the jaw, skin patch, viseme
-   mouth and lip line ride along with the idle / walking / nod motion
-   instead of sliding off the face. --mx/--my/--mw locate this friend's
-   mouth in her photo (percent of the photo: centre-x, upper-lip line,
-   smile width), measured on her own picture; --skin/--lip are sampled
-   from that same photo. Every layer is positioned in % of the figure
-   box only — no px — so the mouth stays glued to the real mouth at any
-   size. The lip-sync driver (startLipSync) paints --open (0..1 jaw
-   opening), --mwid (width coefficient), --mrad (roundness), --teeth,
-   --tongue, --jaw, and the two fades --pop (skin patch) / --lipop
-   (closed-lip line). At rest every fade is 0 and her own smile shows;
-   while she speaks the opaque skin patch covers the photographed
-   smile and the viseme mouth — skin-toned base, lip-coloured rim,
-   dark inside, teeth, tongue — does the talking. No cartoon outline:
-   every colour comes from her photo. */
-.friend-figure{position:relative;display:inline-block;line-height:0;transform-origin:50% 100%;will-change:transform;animation:friendidle 2.6s ease-in-out infinite}
-.friend-stage img,.friend-stage.walking img,.friend-stage.jump img,.friend-stage.nod img{animation:none}
-.friend-stage.walking .friend-figure{animation:friendwalk .38s ease-in-out infinite alternate}
-.friend-stage.jump .friend-figure{animation:jump .55s ease}
-.friend-stage.nod .friend-figure{animation:friendnod .55s ease}
-.fcard img{animation:none}
-.fcard .friend-figure{display:inline-block;margin:0 0 2px;animation:friendidle 2.4s ease-in-out infinite}
-.fcard .friend-figure>img{margin:0}
-/* keep the figure box exactly the photo box: cap by max-height AND
-   max-width with auto width/height, so the aspect ratio is never
-   clamped into a letterbox that would shift the % coordinates —
-   checked down to a 320px-wide screen */
-.friend-figure>img{display:block;width:auto;height:auto}
-.friend-stage .friend-figure>img{max-height:min(68dvh,580px);max-width:58vw}
-.fcard .friend-figure>img{max-height:min(196px,27dvh);max-width:min(128px,36vw)}
-@media(max-width:640px){
- .friend-stage .friend-figure>img{max-height:min(58dvh,500px);max-width:62vw}
- .fcard .friend-figure>img{max-height:min(150px,23dvh)}
-}
-@media(max-height:700px){
- .friend-stage .friend-figure>img{max-height:min(44dvh,360px)}
- .fcard .friend-figure>img{max-height:min(128px,21dvh)}
-}
-.friend-figure .friend-jaw,.friend-figure .friend-patch,
-.friend-figure .friend-mouth,.friend-figure .friend-lips{margin:0}
-/* jaw: a second copy of the photo, masked to the chin below the lip
-   line (the mask's top edge never rises above --my toward the nose),
-   dropping with the same smoothed opening that drives the lips, so
-   the whole lower face moves — not just a painted hole */
-.friend-jaw{position:absolute;inset:0;pointer-events:none;will-change:transform;
- transform:translateY(calc(var(--jaw,0) * 0.85%));
- -webkit-mask-image:radial-gradient(ellipse calc(var(--mw,20%) * 0.9) calc(var(--mw,20%) * 0.24) at var(--mx,50%) calc(var(--my,16%) + var(--mw,20%) * 0.3),#000 54%,transparent 80%);
- mask-image:radial-gradient(ellipse calc(var(--mw,20%) * 0.9) calc(var(--mw,20%) * 0.24) at var(--mx,50%) calc(var(--my,16%) + var(--mw,20%) * 0.3),#000 54%,transparent 80%)}
-.friend-figure .friend-jaw img{width:100%;height:100%;max-width:none;margin:0;object-fit:contain;filter:none;animation:none}
-/* skin patch: while she speaks this opaque, feather-edged ellipse of
-   her own sampled skin tone completely covers the photographed smile,
-   so there is never a double mouth. Its opacity (--pop) fades in and
-   out on its own clock, separate from the opening, so the mouth never
-   pops into existence in one frame; at rest it is fully transparent
-   and her real smile is back. */
-.friend-patch{position:absolute;left:var(--mx,50%);
- top:calc(var(--my,16%) + var(--mw,20%) * 0.055);pointer-events:none;
- width:calc(var(--mw,20%) * 1.52);height:calc(var(--mw,20%) * 0.27);
- border-radius:50%;opacity:var(--pop,0);will-change:opacity;
- transform:translate(-50%,-50%);
- background:radial-gradient(ellipse 64% 60% at 42% 36%,var(--skin2,#e8b49c),transparent 72%),
-            radial-gradient(ellipse 50% 50% at 50% 50%,var(--skin,#dfa184) 0 60%,transparent 100%)}
-@supports(background:color-mix(in srgb,red 50%,transparent)){
- .friend-patch{background:radial-gradient(ellipse 64% 60% at 42% 36%,var(--skin2,#e8b49c),transparent 72%),
-            radial-gradient(ellipse 50% 50% at 50% 50%,var(--skin,#dfa184) 0 58%,color-mix(in srgb,var(--skin,#dfa184) 68%,transparent) 78%,transparent 100%)}
-}
-/* viseme mouth: top edge pinned to her upper-lip line, opening
-   downward only like a real jaw — never up on her nose. Height is the
-   measured mw*0.11 at full AA opening; scaleY is how open, scaleX the
-   viseme's width coefficient (wide EE, narrow round OO), border-radius
-   its roundness. Inside: dark mouth, lip-coloured rim sampled from
-   her photo, teeth and tongue as soft pseudo-element shapes whose
-   opacity the viseme sets (FV/TH/L show them, AA hides the teeth). */
-.friend-mouth{position:absolute;left:var(--mx,50%);top:var(--my,16%);pointer-events:none;
- width:calc(var(--mw,20%) * 0.98);height:calc(var(--mw,20%) * 0.11);
- border-radius:var(--mrad,50%);opacity:var(--pop,0);transform-origin:50% 0;
- will-change:transform,opacity;
- transform:translate(-50%,0) scale(var(--mwid,1),var(--open,0));
- background:radial-gradient(ellipse 100% 100% at 50% 50%,transparent 58%,var(--lip,#cf7f6d) 84%,transparent 100%),
-            radial-gradient(ellipse 100% 100% at 50% 38%,#66242e 0 50%,#7a3038 70%,var(--lipd,#9c5648) 92%,transparent 100%)}
-.friend-mouth::before{content:"";position:absolute;left:15%;top:1%;width:70%;height:54%;
- border-radius:0 0 48% 48%/0 0 92% 92%;opacity:var(--teeth,0);
- background:linear-gradient(180deg,#fffaf0,#ece1cf)}
-.friend-mouth::after{content:"";position:absolute;left:24%;bottom:-4%;width:52%;height:60%;
- border-radius:50%;opacity:var(--tongue,0);
- background:radial-gradient(ellipse 50% 50% at 50% 50%,var(--tonguec,#c96a6e) 0 62%,transparent 100%)}
-/* closed-lip line: REST / MBP while the patch is up — her lips pressed
-   together in her own lip colour, so a closed mouth still reads as a
-   mouth on the patch instead of bare skin. Fades out as the mouth
-   opens wide and the viseme rim takes over. */
-.friend-lips{position:absolute;left:var(--mx,50%);
- top:calc(var(--my,16%) + var(--mw,20%) * 0.038);pointer-events:none;
- width:calc(var(--mw,20%) * 0.94);height:calc(var(--mw,20%) * 0.07);
- border-radius:50%;opacity:var(--lipop,0);will-change:opacity,transform;
- transform:translate(-50%,0) scaleX(var(--mwid,1));
- background:radial-gradient(ellipse 50% 50% at 50% 50%,var(--lipd,#9c5648) 0 32%,var(--lip,#cf7f6d) 56%,transparent 82%)}
+/* ===== v25: the friend's body language, never a painted mouth =====
+   The friend is a real photo and stays exactly as photographed: no jaw
+   mask, no skin patch, no drawn lips. What she does instead is what a
+   person does in a conversation. While she speaks her whole body keeps a
+   small talking beat inside a warm ring; while the student speaks she
+   tilts her head toward her, leans a little closer and nods slowly
+   inside a cool ring; greetings and cheers move her whole body (a hand
+   wave, a little bounce, a jump). One place decides which of these is
+   on — setVoiceState — so nothing ever fights her walking, dancing or
+   photo pose. */
+.friend-aura{position:absolute;left:50%;bottom:3%;width:min(80%,330px);aspect-ratio:1;
+ transform:translateX(-50%) scale(.9);border-radius:50%;pointer-events:none;z-index:0;opacity:0;
+ background:radial-gradient(circle,rgba(255,255,255,.55) 0 30%,rgba(255,236,170,.30) 52%,rgba(255,255,255,0) 74%);
+ transition:opacity .45s ease,transform .6s ease;filter:blur(3px)}
+.friend-body{position:relative;z-index:1}
+.friend-stage.speaking .friend-aura{opacity:1;animation:talkRing 1.8s ease-in-out infinite}
+.friend-stage.listening .friend-aura{opacity:.9;
+ background:radial-gradient(circle,rgba(214,242,255,.6) 0 30%,rgba(120,205,255,.30) 54%,rgba(255,255,255,0) 76%);
+ animation:listenRing 2.8s ease-in-out infinite}
+@keyframes talkRing{0%,100%{transform:translateX(-50%) scale(.92);opacity:.6}
+ 50%{transform:translateX(-50%) scale(1.05);opacity:1}}
+@keyframes listenRing{0%,100%{transform:translateX(-50%) scale(.96)}50%{transform:translateX(-50%) scale(1.02)}}
+/* talking: a small beat in the body, as if her words carry it */
+.friend-stage.speaking .friend-figure{animation:friendtalk 1.05s ease-in-out infinite}
+@keyframes friendtalk{0%,100%{transform:translateY(0) rotate(-.7deg)}
+ 36%{transform:translateY(-4px) rotate(.9deg)}70%{transform:translateY(-1px) rotate(-.3deg)}}
+/* listening: head tilted toward the student, leaning a little closer,
+   with a slow nod — attention you can see */
+.friend-stage.listening .friend-figure{animation:friendlisten 2.4s ease-in-out infinite}
+@keyframes friendlisten{0%,100%{transform:rotate(-2.2deg) translate(2px,0)}
+ 45%{transform:rotate(2deg) translate(7px,-2px)}72%{transform:rotate(-1deg) translate(3px,1px)}}
 @media(prefers-reduced-motion:reduce){
  .friend-figure{animation:none!important}
+ .friend-stage.speaking .friend-figure,.friend-stage.listening .friend-figure{animation:none!important}
+ .friend-stage.speaking .friend-aura,.friend-stage.listening .friend-aura{animation:none!important}
 }
 /* ===== local people: the person you meet stands in the place, full body ===== */
 .local-stage{position:absolute;right:3%;bottom:104px;z-index:6;background:none;padding:0;
@@ -731,6 +667,7 @@ body.travel-mode .wrap{max-width:none;padding:0}
 #scr-level,#scr-teacher,#scr-passport,#scr-parent,#scr-notebook{overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch}
 .goalchip{position:absolute;left:12px;top:calc(66px + env(safe-area-inset-top,0px));z-index:8;display:inline-flex;align-items:center;gap:6px;background:rgba(10,35,70,.55);color:#fff;backdrop-filter:blur(4px);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:800;max-width:calc(100% - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:0}
 .goalchip b{font-family:"Jua";font-weight:400;font-size:14px}
+@media(max-width:640px){.goalchip .g-en{display:none}}
 .goalchip .g-grade{background:var(--sun);color:#6b4e00;border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:900;font-family:"Noto Sans KR"}
 .help-toggle{font-size:21px;line-height:1}
 .help-panel{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(170px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:min(92vw,560px);max-height:46%;overflow:auto;z-index:9;background:rgba(255,255,255,.97);border-radius:22px;padding:14px 16px;box-shadow:0 14px 30px rgba(0,40,90,.38);display:none}
@@ -796,6 +733,67 @@ body.travel-mode .wrap{max-width:none;padding:0}
 }
 @media(min-width:720px){
  .flow-steps{grid-template-columns:1fr 1fr}
+}
+
+/* ===== v25 UI: two tidy rows at the bottom, nothing ever overlaps =====
+   The bottom of the travel screen now has three clearly separated
+   places: the small tool row (도움말 · 쓰기) on its own line, the big mic
+   row under it, and the trip buttons (↺ · 🏁 left, ▶ right) on the
+   bottom line — so on a 360px phone the finish flag and the help
+   button are never on top of each other. */
+.talkbar .toolrow{display:flex;gap:8px;justify-content:center;align-items:center;margin:0 0 6px}
+.talkbar .toolrow .kbbtn{width:auto;flex:0 0 auto;white-space:nowrap;height:40px;border-radius:999px;padding:0 14px;
+ display:inline-flex;gap:6px;align-items:center;font-weight:900;font-size:12.5px;color:#fff;
+ background:rgba(255,255,255,.3);backdrop-filter:blur(5px);box-shadow:0 4px 14px rgba(0,40,90,.35)}
+.talkbar .toolrow .kbbtn b{font-family:"Jua";font-weight:400;font-size:13.5px;letter-spacing:.01em}
+.talkbar .toolrow .kbbtn em{font-style:normal;font-size:15px}
+.talkbar .toolrow .kbbtn[aria-pressed="true"]{background:rgba(255,201,60,.92);color:#6b4e00}
+.talkbar.open .toolrow{display:none}
+/* the help panel clears her face on a phone: it opens on the right side */
+@media(max-width:640px){
+@media(min-width:641px){
+ .help-panel{bottom:calc(198px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
+.help-panel .hp-ask{margin-top:10px;padding-top:9px;border-top:2px dashed #e2eefa}
+.help-panel .hp-ask-t{font-family:"Jua";font-size:14.5px;color:#174a7c;margin-bottom:6px}
+.help-panel .qr.ask{background:linear-gradient(180deg,#ffd9a8,#ffb84d);color:#6b3d00;
+ box-shadow:0 4px 0 #d98f2a;font-size:14px}
+/* the friend stands a little higher so the talk bar never hides her feet */
+.friend-stage{bottom:118px}
+@media(max-width:640px){.friend-stage{bottom:158px}}
+/* the globe pin shows the country name only, on a soft pill, so the
+   letters never smudge into a neighbour; badges stay on the cards */
+.marker .tag{background:rgba(12,48,96,.55);backdrop-filter:blur(3px);border-radius:999px;
+ padding:1px 8px;margin:3px auto 0;width:max-content;max-width:86px;font-size:12.5px;
+ line-height:1.45;overflow:hidden;text-overflow:ellipsis}
+.marker .badge{display:none}
+.ccard b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* the four voice buttons say what they are, and the two voice ones are
+   no longer the same speaker: 🔊 다시듣기 / 🐢 천천히 */
+.voice-tools .mini{position:relative}
+.voice-tools .mini .vtag{position:absolute;left:50%;top:calc(100% + 3px);transform:translateX(-50%);
+ font-size:9.5px;font-weight:900;white-space:nowrap;color:#fff;font-family:"Noto Sans KR";
+ letter-spacing:-.02em;pointer-events:none;background:rgba(10,35,70,.62);padding:1px 6px;border-radius:999px}
+.voice-tools .mini[aria-pressed="true"] .vtag{color:#5a3d00;background:rgba(255,201,60,.92)}
+/* the goal chip drops below those labels on a phone, so nothing is covered */
+@media(max-width:640px){.goalchip{top:calc(88px + env(safe-area-inset-top,0px))}}
+/* the help panel keeps clear of her face on a phone */
+@media(max-width:640px){
+ .help-panel{left:auto;right:6px;transform:none;width:min(60vw,330px);
+  bottom:calc(198px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));max-height:54%}
+}
+@media(max-width:430px){
+ .voice-tools{gap:5px}
+ .voice-tools .icononly{width:42px;height:42px}
+ .voice-tools .icononly svg{width:20px;height:20px}
+ .voice-tools .mini .vtag{font-size:9px}
+}
+/* a phone keeps the top menu to two tidy rows instead of three */
+@media(max-width:640px){
+ .topbar{flex-wrap:wrap;gap:5px;padding:2px 0 4px}
+ .logo{flex:1 1 auto;margin-right:0}
+ .topbar .pill{padding:7px 9px;font-size:12px;min-height:34px}
+ .topbar .pill[data-nav]{flex:1 1 0;justify-content:center;min-height:34px}
 }
 </style>
 <!-- viewctl:start -->
@@ -898,12 +896,13 @@ body.travel-mode .wrap{max-width:none;padding:0}
    <div class="bg" id="travelBg"></div>
    <div class="bg" id="travelBg2"></div>
    <div class="shade"></div>
-   <div class="goalchip" id="goalChip"><span class="g-grade" id="goalGrade">4학년</span> 🏁 오늘의 랜드마크 <b id="goalLandmark">자유의 여신상</b></div>
+   <div class="goalchip" id="goalChip"><span class="g-grade" id="goalGrade">4학년</span> 🏁 오늘의 랜드마크 <b id="goalLandmark">자유의 여신상</b><span class="g-en" id="goalEn"> · Statue of Liberty</span></div>
    <!-- scene = the real place + the friend only: no itinerary, no place text -->
    <div id="hotspots"></div>
    <button class="local-stage" id="localStage" aria-label="현지 사람에게 인사하기"><img id="localImg" alt=""><span class="shadow" style="display:block"></span><span class="local-name" id="localName"></span></button>
    <div class="friend-stage" id="friendStage" role="button" tabindex="0" aria-label="친구에게 말 걸기">
-    <div class="friend-body" id="friendBody"><span class="friend-figure" id="friendFigure" style="--mx:55%;--my:15.5%;--mw:16%"><img id="friendImg" src="assets/person-philippines-f1.webp" alt="여행 친구 전신" draggable="false"><span class="friend-jaw" aria-hidden="true"><img id="friendJawImg" src="assets/person-philippines-f1.webp" alt=""></span><span class="friend-patch" aria-hidden="true"></span><span class="friend-mouth" aria-hidden="true"></span><span class="friend-lips" aria-hidden="true"></span></span></div>
+    <span class="friend-aura" aria-hidden="true"></span>
+    <div class="friend-body" id="friendBody"><span class="friend-figure" id="friendFigure"><img id="friendImg" src="assets/person-philippines-f1.webp" alt="여행 친구 전신" draggable="false"></span></div>
     <div class="shadow"></div>
    </div>
    <!-- the country's transport pulls up here; the door really opens -->
@@ -919,18 +918,24 @@ body.travel-mode .wrap{max-width:none;padding:0}
    <!-- friend speaks by voice only: no speech-bubble text, no subtitles.
         Drag or tilt to look around the place, like standing there together. -->
    <button class="homebtn" id="homeBtn" aria-label="지구본으로 돌아가기"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l9 8h-3v9h-4v-6H10v6H6v-9H3l9-8z"/></svg></button>
+   <!-- four different things, never two identical speakers: 배경음 / 다시듣기
+        / 천천히(0.75배속) / 전체화면, each with its own icon and its own
+        little label underneath -->
    <div class="voice-tools">
-     <button class="mini icononly" id="ambBtn" aria-label="배경음 켜기 끄기" aria-pressed="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg></button>
-     <button class="mini icononly" id="replayBtn" aria-label="다시 듣기"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg></button>
-     <button class="mini icononly" id="tiltBtn" aria-label="기울여서 둘러보기" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5a7 7 0 1 1-6.3 4H3.5A9 9 0 1 0 12 3v3.2L16 2 12 5z" transform="rotate(90 12 12)"/></svg></button>
-     <button class="mini icononly" id="fsBtn" aria-label="전체 화면으로 보기"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h6v2H6v4H4V4zm10 0h6v6h-2V6h-4V4zM4 14h2v4h4v2H4v-6zm14 0h2v6h-6v-2h4v-4z"/></svg></button>
+     <button class="mini icononly" id="ambBtn" aria-label="배경음 켜기 끄기" aria-pressed="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3v10.6a3.4 3.4 0 1 0 2 3.1V7.3l6-1.4v7.1a3.4 3.4 0 1 0 2 3.1V3.4L12 5z"/></svg><span class="vtag">배경음</span></button>
+     <button class="mini icononly" id="replayBtn" aria-label="다시 듣기"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg><span class="vtag">다시듣기</span></button>
+     <button class="mini icononly" id="tiltBtn" aria-label="기울여서 둘러보기" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5a7 7 0 1 1-6.3 4H3.5A9 9 0 1 0 12 3v3.2L16 2 12 5z" transform="rotate(90 12 12)"/></svg><span class="vtag">둘러보기</span></button>
+     <button class="mini icononly" id="fsBtn" aria-label="전체 화면으로 보기"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h6v2H6v4H4V4zm10 0h6v6h-2V6h-4V4zM4 14h2v4h4v2H4v-6zm14 0h2v6h-6v-2h4v-4z"/></svg><span class="vtag">전체화면</span></button>
    </div>
    <div class="help-panel" id="helpPanel" role="dialog" aria-label="학년별 표현 도움말"></div>
    <div class="talkbar" id="talkBar">
     <div><span class="micnote" id="micNote">마이크를 누르고 말해줘</span></div>
+    <div class="toolrow">
+     <button class="kbbtn help-toggle" id="helpBtn" aria-label="학년별 표현 도움말" aria-pressed="false"><em>💡</em><b>도움말</b></button>
+     <button class="kbbtn" id="kbBtn" aria-label="써서 말하기"><em>⌨</em><b>쓰기</b></button>
+     <button class="kbbtn" id="slowBtn" aria-label="천천히 다시 듣기 0.75배속"><em>🐢</em><b>천천히</b></button>
+    </div>
     <div class="inputrow">
-     <button class="kbbtn help-toggle" id="helpBtn" aria-label="학년별 표현 도움말" aria-pressed="false">💡</button>
-     <button class="kbbtn" id="kbBtn" aria-label="써서 말하기"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6h18a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zm2 3v2h2V9H5zm4 0v2h2V9H9zm4 0v2h2V9h-2zm4 0v2h2V9h-2zM5 13v2h2v-2H5zm4 0v2h8v-2H9zm10 0v2h2v-2h-2z"/></svg></button>
      <button class="micbtn" id="micBtn" aria-label="마이크 켜기 끄기"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2z"/></svg></button>
      <input id="talkInput" placeholder="영어로 말해봐! (또는 💡 도움말)" autocomplete="off">
      <button class="sendbtn" id="sendBtn">말하기</button>
@@ -1043,7 +1048,7 @@ body.travel-mode .wrap{max-width:none;padding:0}
   </div>
  </section>
 
- <p class="footer-note">발음은 어느 나라 친구든 미국식 발음으로 또박또박 말해줘요 · 틀려도 지적하지 않고 예쁜 문장으로 다시 말해줘요 · 초3~6학년 교육과정 연계 · v24</p>
+ <p class="footer-note">발음은 어느 나라 친구든 미국식 발음으로 또박또박 말해줘요 · 틀려도 지적하지 않고 예쁜 문장으로 다시 말해줘요 · 초3~6학년 교육과정 연계 · v25</p>
 </div>
 
 <div class="overlay" id="overlay">
@@ -1330,11 +1335,11 @@ var GRADE_DATA={
    {en:"I like taking pictures.",ko:"사진 찍는 걸 좋아해.",fn:"취미 말하기"},
    {en:"I'm going to visit the tower tomorrow.",ko:"내일 탑에 갈 거야.",fn:"계획 말하기"},
    {en:"Where is the ticket office?",ko:"매표소가 어디에 있어?",fn:"장소 위치 묻기"}]},
- 6:{label:"6학년",level:9,age:12,title:"비교·경험·문화 소개",keywords:"비교 · 경험 · 문화 소개",
-  summary:"비교하기, 경험 말하기, 문화 소개하기",
-  desc:"The tower is taller than the statue. I have been to ~. This place is famous for ~. 처럼 비교하고, 겪은 일과 그 나라의 문화를 소개해 봐요.",
-  example:"The Eiffel Tower is taller than Big Ben. It is famous for its view.",
-  frames:["~ is -er than ~.","I have been to ~.","This place is famous for ~.","I think ~."],
+ 6:{label:"6학년",level:9,age:12,title:"비교·과거 경험·이유·문화 소개",keywords:"비교 · 과거 경험 · 이유 · 문화 소개",
+  summary:"비교하기, 겪은 일과 그 이유 말하기, 문화 소개하기",
+  desc:"The tower is taller than the statue. I went to ~ and I saw ~. Why? Because ~. 처럼 비교하고, 겪은 일과 그 이유를 말하고, 그 나라의 문화를 소개해 봐요.",
+  example:"I went to the beach last summer. I saw big waves. Why do I like it? Because it is fun!",
+  frames:["~ is -er than ~.","I went to ~ and I saw ~.","Why? Because ~.","This place is famous for ~.","I think ~."],
   maxWords:36,maxSent:3,
   standards:[
    "[6영01-05] 일상생활 주제에 관한 담화나 글의 중심 내용을 파악한다.",
@@ -1346,7 +1351,8 @@ var GRADE_DATA={
    "[6영02-07] 일상생활 주제에 관한 담화나 글의 세부 정보를 간단한 문장으로 묻거나 답한다."],
   core:[
    {en:"The tower is taller than the statue.",ko:"탑이 동상보다 더 높아.",fn:"비교해서 말하기"},
-   {en:"I have been to Busan.",ko:"나는 부산에 가 본 적이 있어.",fn:"경험 말하기"},
+   {en:"I went to Busan last year. I saw the sea.",ko:"작년에 부산에 갔었어. 바다를 봤어.",fn:"겪은 일 말하기"},
+   {en:"Why do you like it? — Because it is fun!",ko:"왜 좋아? — 재밌으니까!",fn:"이유 묻고 답하기"},
    {en:"This place is famous for its view.",ko:"이곳은 경치로 유명해.",fn:"문화·장소 소개하기"},
    {en:"Which do you like better, A or B?",ko:"A랑 B 중에 뭐가 더 좋아?",fn:"선호 비교하기"},
    {en:"I think it's more beautiful than the picture.",ko:"사진보다 더 아름다운 것 같아.",fn:"의견 말하기"},
@@ -1759,422 +1765,66 @@ function systemVoiceFor(opts){
   if(!used[voiceKey(cand)]){pick=cand;break}}
  voiceAssign[key]=voiceKey(pick);
  return pick}
-/* ---------- v22 viseme lip-sync ----------
-   The friend is a real photo, so her talking mouth is built from her
-   own photo: --mx/--my/--mw (centre-x %, upper-lip line %, smile
-   width % of the photo) measured on each of the 52 friend photos with
-   a grid enlargement, and --skin/--lip sampled from the same photo
-   (skin = median of forehead/cheek/chin points with hair and shadow
-   outliers rejected; lip = median of the reddest pixels in the mouth
-   box). While she speaks, an opaque feather-edged skin patch covers
-   the photographed smile and a viseme mouth in her colours does the
-   talking; at rest the patch fades away and her own smile returns.
-   The voice is speechSynthesis: it exposes no viseme timestamps and
-   no audio stream, so volume-based lip-sync is impossible in this
-   stack. Instead the sentence is turned into sounds (G2P rules plus a
-   ~200-word exception table), the sounds into a viseme timeline paced
-   by the utterance's real rate, and onboundary events re-anchor the
-   timeline to the voice whenever the phone provides them. */
-var MOUTH_Y={usa:[15.7,16.7,14.7,15],uk:[15.5,15.2,15.3,15.2],
- canada:[14.2,14.7,14,13.7],australia:[15.7,13.7,14.2,14.2],
- india:[15.2,14.2,14.2,14.7],japan:[15.7,15.7,16.2,18.7],
- vietnam:[15.2,14.7,15.2,15.2],philippines:[15.2,14.2,14.7,15.2],
- bali:[15.2,15.7,15.2,16.2],greece:[16.2,15.7,15.2,17.2],
- france:[16.7,16.7,15.2,14.2],brazil:[15.7,17.7,15.2,15.7],
- china:[15.7,14.2,14.7,16.2]};
-var MOUTH_W={usa:[18,15,19,17],uk:[16,15,19,17],
- canada:[16,15,18,16],australia:[16,18,17,18],
- india:[16,16,18,16],japan:[15,15,16,18],
- vietnam:[16,18,16,16],philippines:[16,16,18,17],
- bali:[16,18,16,18],greece:[15,16,18,19],
- france:[16,16,15,16],brazil:[16,18,16,16],
- china:[16,16,16,18]};
-/* only a few faces sit off-centre in their photo; the rest are at 50.
-   Centres checked on a grid overlay of the photos themselves: these
-   mouths sit right of centre, not left. */
-var MOUTH_X={"india-f1":55,"japan-f1":52.5,"philippines-f1":55,"usa-f2":52};
-/* [skin, lip] sampled from each friend's own photo, f1..f4 */
-var MOUTH_COLORS={
- usa:[["#e7a695","#d48774"],["#a46144","#95522c"],["#e2ae8d","#db9579"],["#dc9c7e","#d38775"]],
- uk:[["#e5b6a3","#d98385"],["#c58159","#b9724a"],["#e8beb6","#c17676"],["#a36b4e","#db877f"]],
- canada:[["#e3af9b","#ca7f7a"],["#dda684","#d88f73"],["#dfa284","#d38a71"],["#c98a66","#dd946b"]],
- australia:[["#de9885","#db8975"],["#a16038","#a35d37"],["#e3a68c","#ca7777"],["#dfa077","#d98e60"]],
- india:[["#de9b74","#d7875d"],["#de9b75","#bb724a"],["#d69068","#da9162"],["#d78f6f","#cf8257"]],
- japan:[["#dd9e7b","#e09571"],["#d99a7e","#e69f7e"],["#ce936f","#d5846c"],["#d39976","#c37958"]],
- vietnam:[["#d5946e","#d1855d"],["#d69978","#de877c"],["#e1a88b","#e18a88"],["#d89b7e","#e18e86"]],
- philippines:[["#d79570","#bc744c"],["#dd9c82","#c37651"],["#d99670","#d68763"],["#d39476","#c7825f"]],
- bali:[["#d49872","#c36e62"],["#cf9073","#c0714f"],["#dfa283","#d27974"],["#cd8966","#c97b56"]],
- greece:[["#dda490","#d98a84"],["#da9a7c","#e08886"],["#dba387","#e19185"],["#d18f73","#d58971"]],
- france:[["#e6b4a3","#b47862"],["#9c654a","#ac6a58"],["#eac2b1","#d58d88"],["#dfa488","#c77f74"]],
- brazil:[["#dd936e","#ce7c53"],["#ac6e4c","#c6786b"],["#e1a37c","#e09b69"],["#dca386","#e58b85"]],
- china:[["#e0a78a","#dc9379"],["#d29f80","#db857d"],["#eab79f","#ea9997"],["#d1937b","#e4a289"]]};
-function mixHex(a,b,t){ /* t=0 -> a, t=1 -> b */
- function ch(h,i){return parseInt(h.substr(i,2),16)}
- var r=Math.round(ch(a,1)+(ch(b,1)-ch(a,1))*t),
-     g=Math.round(ch(a,3)+(ch(b,3)-ch(a,3))*t),
-     bl=Math.round(ch(a,5)+(ch(b,5)-ch(a,5))*t);
- return "#"+[r,g,bl].map(function(v){
-  return ("0"+Math.max(0,Math.min(255,v)).toString(16)).slice(-2)}).join("")}
-function mouthVars(img){
- var m=/person-([a-z]+)-f([1-4])/.exec(img||"");
- var y=m&&MOUTH_Y[m[1]]?MOUTH_Y[m[1]][+m[2]-1]:16;
- var w=m&&MOUTH_W[m[1]]?MOUTH_W[m[1]][+m[2]-1]:20;
- var x=(m&&MOUTH_X[m[1]+"-f"+m[2]])||50;
- var cols=m&&MOUTH_COLORS[m[1]]?MOUTH_COLORS[m[1]][+m[2]-1]:["#dfa184","#cf7f6d"];
- var skin=cols[0],lip=cols[1];
- return "--mx:"+x+"%;--my:"+y+"%;--mw:"+w+"%"+
-  ";--skin:"+skin+";--skin2:"+mixHex(skin,"#ffffff",0.08)+
-  ";--lip:"+lip+";--lipd:"+mixHex(lip,"#571c25",0.42)+
-  ";--tonguec:"+mixHex(lip,"#c65b63",0.45)+
-  ";--open:0;--mwid:1;--mrad:50%;--teeth:0;--tongue:0;--jaw:0;--pop:0;--lipop:0"}
-/* The ten viseme shapes. open = jaw opening (1 = the full measured
-   mw*0.11 height), wid = width coefficient, rad = roundness
-   (border-radius), teeth/tongue = how much shows, jaw = how far the
-   chin drops with it. REST and MBP are both fully closed; MBP presses
-   the lips (narrower, lip line strong), REST is the neutral close. */
-var VISEMES={
- REST:{open:0,wid:0.96,rad:50,teeth:0,tongue:0,jaw:0},
- MBP:{open:0,wid:0.88,rad:50,teeth:0,tongue:0,jaw:0},
- FV:{open:0.22,wid:0.94,rad:46,teeth:1,tongue:0,jaw:0.08},
- AA:{open:1,wid:0.9,rad:48,teeth:0.35,tongue:0.8,jaw:1},
- EE:{open:0.42,wid:1.14,rad:42,teeth:0.95,tongue:0.12,jaw:0.3},
- OH:{open:0.72,wid:0.66,rad:50,teeth:0.1,tongue:0.3,jaw:0.8},
- OO:{open:0.42,wid:0.46,rad:50,teeth:0,tongue:0.08,jaw:0.42},
- TH:{open:0.32,wid:0.96,rad:46,teeth:0.95,tongue:0.95,jaw:0.18},
- L:{open:0.36,wid:0.94,rad:46,teeth:0.65,tongue:0.9,jaw:0.24},
- SMALL:{open:0.3,wid:0.9,rad:48,teeth:0.3,tongue:0.25,jaw:0.3}};
-/* Sound -> viseme + base duration (ms at rate 1.0). Vowels carry the
-   shape; most consonants are a brief SMALL or their signature shape. */
-var PHONEMES={
- AA:["AA",128],AE:["AA",118],AH:["AA",105],AO:["OH",122],AW:["AA",135],
- AY:["AA",135],EH:["EE",102],ER:["SMALL",112],EY:["EE",118],IH:["EE",88],
- IY:["EE",108],OW:["OH",128],OY:["OH",135],UH:["OO",95],UW:["OO",118],
- B:["MBP",82],P:["MBP",82],M:["MBP",95],F:["FV",92],V:["FV",92],
- TH:["TH",88],DH:["TH",78],L:["L",82],W:["OO",88],R:["SMALL",82],
- S:["EE",92],Z:["EE",88],SH:["OH",98],ZH:["OH",92],CH:["OH",95],
- JH:["OH",92],K:["SMALL",72],G:["SMALL",72],T:["SMALL",70],D:["SMALL",70],
- N:["SMALL",78],NG:["SMALL",85],HH:["SMALL",68],Y:["EE",72]};
-/* Exception table: the words this app actually says most, spelled the
-   way they sound. Everything else goes through the rules below. */
-var G2P_EXCEPTIONS={
- "the":"DH AH","you":"Y UW","your":"Y AO R","yours":"Y AO R Z",
- "i":"AY","my":"M AY","she":"SH IY","they":"DH EY",
- "there":"DH EH R","here":"HH IY R","where":"W EH R","who":"HH UW",
- "why":"W AY","how":"HH AW","could":"K UH D","do":"D UW",
- "does":"D AH Z","have":"HH AE V","would":"W UH D","should":"SH UH D",
- "no":"N OW","okay":"OW K EY","ok":"OW K EY","hi":"HH AY",
- "hello":"HH AH L OW","hey":"HH EY","bye":"B AY","sorry":"S AA R IY",
- "wow":"W AW","oh":"OW","ah":"AA","ooh":"UW",
- "shh":"SH","mmm":"M","likes":"L AY K S","love":"L AH V",
- "go":"G OW","goes":"G OW Z","come":"K AH M","comes":"K AH M Z",
- "know":"N OW","taste":"T EY S T","find":"F AY N D","walk":"W AO K",
- "hold":"HH OW L D","give":"G IH V","put":"P UH T","try":"T R AY",
- "one":"W AH N","two":"T UW","four":"F AO R","seven":"S EH V AH N",
- "eight":"EY T","together":"T AH G EH DH ER","little":"L IH T AH L","big":"B IH G",
- "small":"S M AO L","cute":"K Y UW T","cold":"K OW L D","warm":"W AO R M",
- "soft":"S AO F T","quiet":"K W AY AH T","sure":"SH UH R","to":"T UW",
- "off":"AO F","over":"OW V ER","very":"V EH R IY","so":"S OW",
- "now":"N AW","water":"W AO T ER","sky":"S K AY","dog":"D AO G",
- "koala":"K OW AA L AH","elephant":"EH L AH F AH N T","monkey":"M AH NG K IY","tiger":"T AY G ER",
- "lion":"L AY AH N","apple":"AE P AH L","mango":"M AE NG G OW","orange":"AO R AH N JH",
- "purple":"P ER P AH L","gold":"G OW L D","eye":"AY","eyes":"AY Z",
- "laugh":"L AE F","grandma":"G R AE N M AA","grandpa":"G R AE N P AA","baby":"B EY B IY",
- "school":"S K UW L","song":"S AO NG","picture":"P IH K CH ER","photo":"F OW T OW",
- "ferry":"F EH R IY","door":"D AO R","castle":"K AE S AH L","palace":"P AE L AH S",
- "temple":"T EH M P AH L","market":"M AA R K AH T","mountain":"M AW N T AH N","island":"AY L AH N D",
- "world":"W ER L D","travel":"T R AE V AH L","magic":"M AE JH IH K","secret":"S IY K R AH T",
- "special":"S P EH SH AH L","favorite":"F EY V ER IH T","beautiful":"B Y UW T AH F AH L","amazing":"AH M EY Z IH NG",
- "careful":"K EH R F AH L","slowly":"S L OW L IY","almost":"AO L M OW S T","always":"AO L W EY Z",
- "sometimes":"S AH M T AY M Z","maybe":"M EY B IY","into":"IH N T UW","behind":"B IH HH AY N D",
- "long":"L AO NG","tall":"T AO L","old":"OW L D","all":"AO L",
- "some":"S AH M","any":"EH N IY","many":"M EH N IY","own":"OW N",
- "only":"OW N L IY","even":"IY V AH N","also":"AO L S OW","away":"AH W EY",
- "around":"ER AW N D","through":"TH R UW","people":"P IY P AH L","children":"CH IH L D R AH N",
- "family":"F AE M AH L IY","doctor":"D AA K T ER","captain":"K AE P T AH N","goddess":"G AA D AH S",
- "poseidon":"P OW S AY D AH N","hades":"HH EY D IY Z","hera":"HH IH R AH","apollo":"AH P AA L OW",
- "artemis":"AA R T AH M IH S","ares":"EH R IY Z","aphrodite":"AE F R AH D AY T IY","olympus":"OW L IH M P AH S",
- "fuji":"F UW JH IY","boracay":"B AO R AH K AY","jeepney":"JH IY P N IY","sushi":"S UW SH IY",
- "halo":"HH AE L OW","croissant":"K R W AA S AA N","baguette":"B AE G EH T","eiffel":"AY F AH L",
- "vietnam":"V IY EH T N AA M","philippines":"F IH L AH P IY N Z","america":"AH M EH R AH K AH","australia":"AO S T R EY L Y AH",
- "china":"CH AY N AH","paris":"P EH R IH S","sydney":"S IH D N IY","kyoto":"K Y OW T OW",
- "jaipur":"JH AY P UH R","niagara":"N AY AE G ER AH","bondi":"B AA N D AY","kumusta":"K UW M UW S T AA",
- "namaste":"N AH M AH S T EY","bonjour":"B AA N ZH UH R","hola":"OW L AA","ciao":"CH AW",
- "aloha":"AH L OW HH AA","dong":"D AO NG"};
-/* G2P rules for words outside the exception table: digraphs first,
-   then vowel teams, magic-e, and single letters. Rough on purpose —
-   the mouth only needs the right shape at the right moment. */
-function g2pWord(word){
- var w=word.toLowerCase().replace(/[^a-z']/g,"");
- if(!w)return[];
- if(G2P_EXCEPTIONS[w])return G2P_EXCEPTIONS[w].split(" ");
- w=w.replace(/'s$/,"s").replace(/'re$/,"r").replace(/'ll$/,"l")
-    .replace(/'ve$/,"v").replace(/'d$/,"d").replace(/n't$/,"nt")
-    .replace(/'/g,"");
- var out=[],i=0,n=w.length;
- function peek(s){return w.substr(i,s.length)===s}
- while(i<n){
-  var c=w[i],c2=w.substr(i,2),c3=w.substr(i,3);
-  if(c3==="tch"){out.push("CH");i+=3;continue}
-  if(c3==="dge"){out.push("JH");i+=3;continue}
-  if(c3==="igh"){out.push("AY");i+=3;continue}
-  if(c3==="eau"){out.push("OW");i+=3;continue}
-  if(c2==="sh"){out.push("SH");i+=2;continue}
-  if(c2==="ch"){out.push("CH");i+=2;continue}
-  if(c2==="th"){out.push(/^(the|this|that|they|them|there|then|than|with)/.test(w)?"DH":"TH");i+=2;continue}
-  if(c2==="ph"){out.push("F");i+=2;continue}
-  if(c2==="wh"){out.push("W");i+=2;continue}
-  if(c2==="ck"){out.push("K");i+=2;continue}
-  if(c2==="ng"){out.push("NG");i+=2;continue}
-  if(c2==="qu"){out.push("K","W");i+=2;continue}
-  if(c2==="oo"){out.push(/^(book|look|good|foot|cook|took|wood|stood)/.test(w)?"UH":"UW");i+=2;continue}
-  if(c2==="ee"||c2==="ea"||c2==="ie"||c2==="ei"){out.push("IY");i+=2;continue}
-  if(c2==="ai"||c2==="ay"){out.push("EY");i+=2;continue}
-  if(c2==="oa"||c2==="ow"&&i===n-2){out.push("OW");i+=2;continue}
-  if(c2==="ou"||c2==="ow"){out.push("AW");i+=2;continue}
-  if(c2==="oi"||c2==="oy"){out.push("OY");i+=2;continue}
-  if(c2==="au"||c2==="aw"){out.push("AO");i+=2;continue}
-  if(c2==="eu"||c2==="ew"||c2==="ue"||c2==="ui"){out.push("UW");i+=2;continue}
-  if(c2==="er"||c2==="ir"||c2==="ur"){out.push("ER");i+=2;continue}
-  if(c2==="ar"){out.push("AA","R");i+=2;continue}
-  if(c2==="or"){out.push("AO","R");i+=2;continue}
-  if(c==="e"&&i===n-1&&n>2){i++;continue} /* silent final e */
-  if("aeiou".indexOf(c)>=0){
-   /* magic e: vowel + consonant + final e lengthens the vowel */
-   var magic=i+2===n-1&&w[n-1]==="e"&&"bcdfgklmnprstvz".indexOf(w[i+1])>=0;
-   if(c==="a")out.push(magic?"EY":(i===n-1?"AH":"AE"));
-   else if(c==="e")out.push(magic?"IY":"EH");
-   else if(c==="i")out.push(magic?"AY":"IH");
-   else if(c==="o")out.push(magic?"OW":"AA");
-   else out.push(magic?"UW":"AH");
-   i++;continue}
-  if(c==="y"){out.push(i===0?"Y":(i===n-1?"IY":"IH"));i++;continue}
-  if(c==="c")out.push(w[i+1]&&"eiy".indexOf(w[i+1])>=0?"S":"K");
-  else if(c==="g")out.push(w[i+1]&&"eiy".indexOf(w[i+1])>=0&&i>0?"JH":"G");
-  else if(c==="x")out.push("K","S");
-  else if(c==="j")out.push("JH");
-  else if(c==="h")out.push("HH");
-  else if(c==="q")out.push("K");
-  else out.push(c.toUpperCase());
-  i++;
-  /* doubled consonants sound once */
-  if(i<n&&w[i]===c&&"bcdfglmnprstz".indexOf(c)>=0)i++}
- return out.filter(function(p){return PHONEMES[p]})}
-/* Sentence -> viseme timeline. Frames carry their character index so
-   onboundary can re-anchor; pauses are REST; emphasis (exclamation,
-   ALL-CAPS, the last word) opens x1.15, quiet words x0.85 — the same
-   stress signals emotionAdjust() uses for the voice. Durations are
-   for rate 1.0; the driver scales them by the utterance rate. */
-function lipTimeline(text){
- var s=String(text||""),frames=[],t=0;
- var quiet=/\b(shh|quiet|sleep|rest|tired|sad|scared|sorry|slowly)\b/i.test(s);
- var excited=/!/.test(s)||/\b(yay|wow|hooray|ta-da|come on|let'?s go)\b/i.test(s);
- var question=/\?\s*$/.test(s.trim());
- var tokens=s.match(/[A-Za-z']+|[^A-Za-z']+/g)||[];
- var wordTotal=tokens.filter(function(tk){return/[A-Za-z]/.test(tk)}).length;
- var wordSeen=0,pos=0;
- var STOPWORD=/^(a|an|the|to|of|in|on|at|and|or|but|is|am|are|was|were|be|do|does|did|it|its|this|that|these|those|my|your|our|his|her|their|we|you|they|he|she|i|me|us|them|can|could|will|would|shall|should|with|for|from|by|as|so|than|then|there|here|have|has|had|up|out|over|into)$/i;
- var VOWEL=/^(AA|AE|AH|AO|AW|AY|EH|ER|EY|IH|IY|OW|OY|UH|UW)$/;
- var h=0;for(var si=0;si<s.length;si++)h=(h*31+s.charCodeAt(si))%997;
- var rhythmSeed=h%7;
- /* v24: the mouth follows the rhythm and stress of real speech —
-    content words open a little wider and hold a beat longer, function
-    words are lighter and quicker, the first and last stressed words
-    lift, vowels carry the peak while consonants stay softer, and every
-    word starts with a short rest so syllables bounce instead of sliding.
-    A small per-word wobble keeps no two words looking the same. */
- tokens.forEach(function(tk){
-  var at=pos;pos+=tk.length;
-  if(!/[A-Za-z]/.test(tk)){
-   var dur=0;
-   if(/[.!?]/.test(tk))dur=question?230:310;
-   else if(/[,;:]/.test(tk))dur=170;
-   else if(/\s/.test(tk))dur=42+((wordSeen+rhythmSeed)%3)*10;
-   if(dur){frames.push({t:t,vis:"REST",dur:dur,at:at,amp:1,kind:"pause"});t+=dur}
-   return}
-  wordSeen++;
-  var lw=tk.toLowerCase().replace(/'s$/,"").replace(/[^a-z]/g,"");
-  var content=!STOPWORD.test(lw)&&lw.length>=3;
-  var stressed=content&&(lw.length>=5||wordSeen===1||wordSeen===wordTotal||(tk.length>2&&tk===tk.toUpperCase()));
-  var stress=content?1.06:0.84;
-  if(stressed)stress=1.2;
-  if(excited)stress*=1.07;
-  else if(quiet)stress*=0.82;
-  if(wordSeen===wordTotal&&wordTotal>1)stress*=1.05;
-  var wob=(((wordSeen*37+rhythmSeed*11)%9)-4)*0.018;
-  var amp=Math.max(0.55,Math.min(1.3,stress+wob));
-  var phones=g2pWord(tk);
-  if(!phones.length)phones=["SMALL"];
-  var n=phones.length;
-  phones.forEach(function(ph,pi){
-   var spec=PHONEMES[ph]||["SMALL",80];
-   var isV= VOWEL.test(ph);
-   /* phrase-final words lengthen a touch; long words speak a hair faster */
-   var wordScale=(n>6?0.86:1)*(wordSeen===wordTotal?1.07:1);
-   var dur=spec[1]*wordScale*(isV?1.06:0.9)*((pi%2===0)?1.045:0.955);
-   var pAmp=amp*(isV?1.0:0.78)*(pi===Math.floor(n/2)?1.07:1.0);
-   frames.push({t:t,vis:spec[0],dur:dur,at:at+Math.floor(tk.length*pi/n),
-    amp:Math.max(0.45,Math.min(1.3,pAmp)),vowel:isV?1:0,stress:stressed?1:0});
-   t+=dur})});
- frames.push({t:t,vis:"REST",dur:110,at:s.length,amp:1,kind:"pause"});
- return{frames:frames,total:t+110}}
-/* ---------- voice state: one place decides who may move ----------
-   IDLE / LISTENING (the student's mic is on — the friend's mouth NEVER
-   moves) / THINKING (her answer is being made) / SPEAKING (friend or
-   local person; lip-sync runs only when the speaker is the friend) /
-   INTERRUPTED (a cut: cancel, clear, mouth eased to REST within
-   120ms, then IDLE or LISTENING). Every transition out of SPEAKING
-   stops the lip-sync here, in setVoiceState, and nowhere else. */
-var voiceState="IDLE",voiceSpeaker=null;
-var lipRaf=0,lipToken=0,lipEls=[],lipSyncCtl=null,speakSeq=0;
-var lipCur={open:0,wid:0.96,rad:50,teeth:0,tongue:0,jaw:0,pop:0},lipVel=0;
-function lipTargets(){var els=[],fig=$("#friendFigure");
- if(fig)els.push(fig);
- var card=document.querySelector(".fcard.sel .friend-figure");
- if(card)els.push(card);
- return els}
-function lipUnion(els){lipTargets().forEach(function(el){
- if(els.indexOf(el)<0)els.push(el)});return els}
-function lipPaint(){
- var open=Math.max(0,Math.min(1.08,lipCur.open));
- var pop=Math.max(0,Math.min(1,lipCur.pop));
- /* closed-lip line: strong when shut, yielding as the mouth opens */
- var lipop=pop*Math.max(0,Math.min(1,1.12-open*1.55));
- lipEls.forEach(function(el){
-  el.style.setProperty("--open",open.toFixed(3));
-  el.style.setProperty("--mwid",lipCur.wid.toFixed(3));
-  el.style.setProperty("--mrad",lipCur.rad.toFixed(1)+"%");
-  el.style.setProperty("--teeth",(lipCur.teeth*pop).toFixed(3));
-  el.style.setProperty("--tongue",(lipCur.tongue*pop).toFixed(3));
-  el.style.setProperty("--jaw",lipCur.jaw.toFixed(3));
-  el.style.setProperty("--pop",pop.toFixed(3));
-  el.style.setProperty("--lipop",lipop.toFixed(3))})}
-function lipReset(){ /* no afterimage: every layer back to her smile */
- lipCur={open:0,wid:0.96,rad:50,teeth:0,tongue:0,jaw:0,pop:0};lipVel=0;
- lipEls=lipUnion(lipEls);lipPaint()}
-/* Ease the mouth to REST over ~150ms (120ms on interrupt): opening
-   closes on the fast 40ms clock, the skin patch fades on its own
-   slower clock so her photographed smile returns gently. */
-function stopLipSync(fast){
- var token=++lipToken;lipSyncCtl=null;
- lipEls=lipUnion(lipEls);lipVel=0;
- if(lipRaf)cancelAnimationFrame(lipRaf);lipRaf=0;
- var last=performance.now(),fadeMs=fast?120:150;
- (function close(now){
-  if(token!==lipToken)return;
-  var dt=Math.min(100,Math.max(1,now-last));last=now;
-  var k=1-Math.exp(-dt/40);
-  lipCur.open+=(0-lipCur.open)*k;
-  lipCur.jaw+=(0-lipCur.jaw)*k;
-  lipCur.teeth+=(0-lipCur.teeth)*k;
-  lipCur.tongue+=(0-lipCur.tongue)*k;
-  lipCur.wid+=(0.96-lipCur.wid)*k;
-  lipCur.rad+=(50-lipCur.rad)*k;
-  lipCur.pop=Math.max(0,lipCur.pop-dt/fadeMs);
-  lipPaint();
-  if(lipCur.pop>0.01||lipCur.open>0.01)lipRaf=requestAnimationFrame(close);
-  else{lipRaf=0;lipReset()}})(performance.now())}
-/* Drive the mouth along the viseme timeline. Time-based smoothing:
-   closing is fast (~40ms), opening medium (~70ms), so MBP really
-   shuts and stays shut for its whole sound. The patch fades in over
-   ~90ms at the start (separate from the opening) and the sentence
-   begins with an 80ms closed-mouth preparation beat. onboundary
-   re-anchors by charIndex; drift over 250ms stretches or squeezes
-   the remaining timeline. If no boundary arrives within 600ms the
-   driver stays in wall-clock pacing (the timeline itself, scaled by
-   the utterance rate) — that is the honest fallback on phones whose
-   voices never fire boundary events. */
-function startLipSync(text,rate){
- var token=++lipToken;
- if(lipRaf)cancelAnimationFrame(lipRaf);lipRaf=0;
- lipEls=lipUnion(lipEls);lipVel=0;
- var tl=lipTimeline(text),frames=tl.frames;
- var scale=1/Math.max(0.45,Math.min(1.3,rate||0.85));
- var prep=80,started=performance.now(),last=started;
- var anchorT=0,anchorAt=started+prep,stretch=1,boundarySeen=false;
- var safety=tl.total*scale*2.4+2200;
- function frameAt(el){
-  var idx=0;
-  while(idx<frames.length-1&&frames[idx+1].t<=el)idx++;
-  return frames[idx]}
- lipSyncCtl={token:token,
-  resync:function(charIndex){
-   if(token!==lipToken||typeof charIndex!=="number")return;
-   boundarySeen=true;
-   var target=null;
-   for(var i=0;i<frames.length;i++)
-    if(frames[i].at>=charIndex){target=frames[i].t;break}
-   if(target===null)target=tl.total;
-   var now=performance.now();
-   var expected=anchorT+(now-anchorAt)/(scale*stretch);
-   var drift=(target-expected)*scale;
-   if(Math.abs(drift)>250){
-    /* stretch or squeeze what remains so the mouth lands with the
-       voice instead of jumping */
-    var remain=Math.max(1,tl.total-target);
-    var remainMs=Math.max(60,(tl.total-expected)*scale*stretch-drift);
-    stretch=Math.max(0.55,Math.min(1.9,remainMs/(remain*scale)))}
-   anchorT=target;anchorAt=now}};
- (function step(now){
-  if(token!==lipToken)return;
-  var dt=Math.min(100,Math.max(1,now-last));last=now;
-  var el=anchorT+(now-anchorAt)/(scale*stretch);
-  var f=el<0?{vis:"REST",amp:1}:frameAt(el);
-  var shape=VISEMES[f.vis]||VISEMES.SMALL;
-  var targetOpen=Math.min(1.05,shape.open*(f.amp||1));
-  if(f.vis==="MBP"||f.vis==="REST")targetOpen=0;
-  /* v24: MBP/REST still snap shut and hold (lips really meet), while
-     open shapes ease in on a soft spring with a tiny overshoot and
-     settle — like real lips — instead of a flat exponential slide.
-     The jaw follows and carries a small pulse per vowel so longer
-     words keep a visible rhythm. */
-  var tau=targetOpen<lipCur.open?36:62;
-  var k=1-Math.exp(-dt/tau);
-  if(f.vis==="MBP"||f.vis==="REST"){lipCur.open=0;lipCur.jaw=0;lipVel=0}
-  else{
-   var w=targetOpen>lipCur.open?17:24,zeta=targetOpen>lipCur.open?0.74:0.92;
-   var steps=Math.max(1,Math.ceil(dt/12)),hstep=dt/steps/1000;
-   for(var si2=0;si2<steps;si2++){
-    var acc=(targetOpen-lipCur.open)*w*w-2*zeta*w*lipVel;
-    lipVel+=acc*hstep;lipCur.open+=lipVel*hstep}
-   if(lipCur.open<0){lipCur.open=0;lipVel=0}
-   if(lipCur.open>1.1){lipCur.open=1.1;lipVel*=-0.2}
-   lipCur.jaw+=(shape.jaw*Math.min(1.2,f.amp||1)-lipCur.jaw)*k;
-   if(f.vowel)lipCur.jaw=Math.min(1,lipCur.jaw+Math.sin(el/95)*0.028*Math.max(0,Math.min(1,lipCur.open)))}
-  lipCur.wid+=(shape.wid-lipCur.wid)*k;
-  lipCur.rad+=(shape.rad-lipCur.rad)*k;
-  lipCur.teeth+=(shape.teeth-lipCur.teeth)*k;
-  lipCur.tongue+=(shape.tongue-lipCur.tongue)*k;
-  /* patch fade-in, its own clock, ahead of the first opening */
-  lipCur.pop=Math.min(1,lipCur.pop+dt/90);
-  lipPaint();
-  if(el<tl.total&&now-started<safety)lipRaf=requestAnimationFrame(step);
-  else{lipRaf=0;stopLipSync()}})(performance.now());
- return lipSyncCtl}
+/* ---------- v25: her body moves like a person, no painted mouth ----------
+   v22 drew a jaw mask, a skin patch and viseme lips on top of the friend's
+   photo. On a real face that always read as a mask, so all of it is gone:
+   the photo is used exactly as it was shot, at every size. What carries
+   "she is talking" and "she is listening" now is her whole body —
+   a small talking beat inside a warm ring while she speaks, and a head
+   tilt, a lean a little closer and slow nods inside a cool ring while the
+   student speaks. A greeting moves her hand (a wave), a cheer makes her
+   bounce: motion a real friend makes, never a drawn line. setVoiceState
+   is still the one place that decides which motion is on. */
+var motionToken=0,motionTimer=null;
+function startTalkMotion(){
+ var fs=$("#friendStage");
+ if(!fs)return{token:0,resync:function(){}};
+ var token=++motionToken;
+ clearTimeout(motionTimer);
+ fs.classList.remove("listening");fs.classList.add("speaking");
+ motionTimer=setTimeout(function(){
+  if(token===motionToken)fs.classList.remove("speaking")},12000);
+ return{token:token,resync:function(){}}}
+function stopTalkMotion(){
+ motionToken++;clearTimeout(motionTimer);
+ var fs=$("#friendStage");if(fs)fs.classList.remove("speaking","listening")}
+function startListenMotion(){
+ var fs=$("#friendStage");if(!fs)return;
+ motionToken++;clearTimeout(motionTimer);
+ fs.classList.remove("speaking");fs.classList.add("listening")}
+/* ---------- voice state: one place decides how her body moves ----------
+   IDLE / LISTENING (the student's mic is on — she tilts her head toward
+   her and nods) / THINKING (her answer is being made) / SPEAKING (friend
+   or local person; her body talks only when the speaker is the friend) /
+   INTERRUPTED (a cut: motion stops at once, then IDLE or LISTENING).
+   Every transition out of SPEAKING stops her talking motion here, in
+   setVoiceState, and nowhere else. */
+var voiceState="IDLE",voiceSpeaker=null,speakSeq=0;
 function setVoiceState(next,speaker){
  var prev=voiceState;
  voiceState=next;
  if(next==="SPEAKING")voiceSpeaker=speaker||null;
  if(next==="INTERRUPTED"){
-  /* a cut: mouth eased to REST within 120ms, local sway off */
-  voiceSpeaker=null;stopLipSync(true);
+  /* a cut: motion off at once, local sway off */
+  voiceSpeaker=null;stopTalkMotion();
   var ls=$("#localStage");if(ls)ls.classList.remove("speaking")}
  else if(prev==="SPEAKING"&&next!=="SPEAKING"){
-  /* leaving SPEAKING always stops the lip-sync, here only */
-  stopLipSync(false);
+  stopTalkMotion();
   var ls3=$("#localStage");if(ls3)ls3.classList.remove("speaking")}
- if(next==="LISTENING"||next==="THINKING"||next==="IDLE"){
+ if(next==="LISTENING"){
+  /* the student's turn: she listens with her whole body */
+  voiceSpeaker=null;startListenMotion()}
+ else if(next==="THINKING"||next==="IDLE"){
   voiceSpeaker=null;
-  if(prev!=="SPEAKING"&&prev!=="INTERRUPTED")stopLipSync()}
+  if(prev!=="SPEAKING"&&prev!=="INTERRUPTED")stopTalkMotion()}
  if(next==="SPEAKING"&&speaker==="local"){
-  /* a local person talks: friend listens, mouth at REST, and the
-     local person does the talking sway instead */
-  stopLipSync();
+  /* a local person talks: the friend listens — head tilted, nodding —
+     and the local person does the talking sway instead */
+  startListenMotion();
   var ls2=$("#localStage");
   if(ls2&&$("#scr-travel").classList.contains("on"))
    ls2.classList.add("speaking")}
  return voiceState}
-$("#friendFigure").style.cssText=mouthVars("person-philippines-f1");
-
 /* ---------- one sentence at a time, never overlapping ----------
    The friend used to talk over herself: a new line called cancel() and
    spoke immediately, and on phones the cancelled sentence kept playing
@@ -2197,9 +1847,9 @@ function splitSentences(text){
  return parts.map(function(p){return p.replace(/\u0001/g,".").trim()})
   .filter(function(p){return /[A-Za-z0-9]/.test(p)})}
 function stopSpeech(){
- /* INTERRUPTED: cancel the voice, clear the queue, kill the lip-sync
-    rAF and ease the mouth to REST within 120ms with no afterimage,
-    then settle to LISTENING if the student's mic is on, else IDLE */
+ /* INTERRUPTED: cancel the voice, clear the queue, stop her talking
+    motion at once, then settle to LISTENING if the student's mic is
+    on, else IDLE */
  setVoiceState("INTERRUPTED");
  speakSeq++;speechQueue=[];speechBusy=false;
  clearTimeout(speechTimer);clearTimeout(speechWatchdog);
@@ -2267,7 +1917,7 @@ function emotionAdjust(text){
 function pumpSpeech(){
  if(speechBusy||!speechQueue.length)return;
  /* never talk over the student: while her mic is on (LISTENING) the friend
-    waits, mouth at REST, and the sentence goes out after her turn */
+    listens with her head tilted, and the sentence goes out after her turn */
  if(typeof micOn!=="undefined"&&micOn){
   clearTimeout(speechTimer);speechTimer=setTimeout(pumpSpeech,600);return}
  var item=speechQueue.shift(),who=item.who,seq=++speakSeq;
@@ -2282,21 +1932,20 @@ function pumpSpeech(){
  window.__currentUtterance=u;
  if(v)u.voice=v;
  u.rate=prof.rate;u.pitch=prof.pitch;
- /* only the chosen friend's mouth moves: when a local person (shop
-    owner, grandma…) talks, the friend listens with her mouth closed
-    and the local person does the talking animation instead */
+ /* only the chosen friend's body talks: when a local person (shop
+    owner, grandma…) talks, the friend listens with a head tilt and
+    the local person does the talking animation instead */
  var friendVoice=!who.adult&&who.name===state.friend;
- /* SPEAKING begins here; lip-sync is armed only for the friend, a
-    local speaker gets the sway and the friend's mouth stays at REST */
+ /* SPEAKING begins here; the talking motion is armed only for the
+    friend, a local speaker gets the sway and the friend listens */
  setVoiceState("SPEAKING",friendVoice?"friend":"local");
  var lipStarted=false,ended=false,voiceStarted=false;
  var beginLip=function(){voiceStarted=true;
   if(friendVoice&&!lipStarted&&!ended&&seq===speakSeq){
-  lipStarted=true;startLipSync(item.text,prof.rate)}};
+  lipStarted=true;startTalkMotion()}};
  u.onstart=beginLip;
- u.onboundary=function(e){beginLip();
-  if(lipSyncCtl&&typeof e.charIndex==="number")lipSyncCtl.resync(e.charIndex)};
- /* some voices never fire onstart: don't leave her mouth still */
+ u.onboundary=function(e){beginLip()};
+ /* some voices never fire onstart: her body still answers the sound */
  setTimeout(beginLip,400);
  var startedAt=Date.now();
  var wordCount=item.text.split(/\s+/).filter(Boolean).length;
@@ -2317,8 +1966,8 @@ function pumpSpeech(){
   ended=true;
   clearTimeout(speechWatchdog);speechWatchdog=null;
   speechBusy=false;
-  /* sentence done: timeline stops with the voice, mouth eases to
-     REST; THINKING for the breath before the next sentence */
+  /* sentence done: her talking motion stops with the voice;
+     THINKING for the breath before the next sentence */
   setVoiceState(speechQueue.length?"THINKING":"IDLE");
   if(speechQueue.length){
    /* one sentence has fully ended — a little breath, then the next */
@@ -2419,6 +2068,17 @@ function captureMyExpression(text){
   t+=(/^(what|where|when|who|why|how|can|do|does|is|are)\b/i.test(t)?"?":".");
  addNote(t,"내가 직접 말한 표현이야!","mine","내가 한 말")}
 /* ---------- globe ---------- */
+/* v25: one tidy line per country — 인도네시아(발리) is shown as 발리 on the
+   pin and on the card, with 인도네시아 underneath on the card only, so the
+   name never wraps into two broken lines */
+function countryShort(c){
+ if(!c)return "";
+ return c.id==="bali"?"발리":String(c.ko).replace("인도네시아(발리)","발리");
+}
+function countrySub(c){
+ if(!c)return "";
+ return c.id==="bali"?"인도네시아":c.landKo;
+}
 var stage=$("#globeStage"),canvas=$("#globe"),ctx=canvas.getContext("2d");
 var rotLon=105,rotLat=22,vel=0.06,dragging=false,lastX=0,lastY=0,moved=0;
 var LAND=[[-168,66],[-140,70],[-125,72],[-110,68],[-95,80],[-85,70],[-80,62],[-65,50],[-55,47],[-70,42],[-75,35],[-80,26],[-90,21],[-97,16],[-105,20],[-117,33],[-125,40],[-130,55],[-152,60],[-168,66],
@@ -2432,8 +2092,10 @@ function project(lat,lon){var la=lat*Math.PI/180,lo=(lon-rotLon)*Math.PI/180,phi
  return{x:x,y:y,z:z}}
 var markers=[];
 COUNTRIES.forEach(function(c){var b=document.createElement("button");b.className="marker";b.setAttribute("aria-label",c.ko+" 여행하기");
- var badge=c.visited?'<span class="badge visited">가봤어!</span>':(c.want?'<span class="badge want">가고 싶어!</span>':"");
- b.innerHTML=(c.visited?"":'<span class="spark"></span>')+'<img class="thumb" src="assets/'+c.id+'.jpg" alt="'+esc(c.landKo)+'">'+badge+'<span class="tag">'+esc(c.ko.replace("인도네시아(발리)","발리"))+"</span>";
+ /* v25: the pin carries the country name only — no 가봤어/가고 싶어
+    badge on top of it, so nothing smudges. The badge lives on the card. */
+ b.innerHTML=(c.visited?"":'<span class="spark"></span>')+'<img class="thumb" src="assets/'+c.id+'.jpg" alt="'+esc(c.landKo)+'">'+
+  '<span class="tag">'+esc(countryShort(c))+"</span>";
  b.addEventListener("click",function(){selectCountry(c)});stage.appendChild(b);markers.push({c:c,el:b})});
 function drawGlobe(){var W=canvas.width,H=canvas.height,cx=W/2,cy=H/2,R=W*0.42;
  ctx.clearRect(0,0,W,H);
@@ -2475,7 +2137,7 @@ requestAnimationFrame(tick);
 $("#countryGrid").innerHTML=COUNTRIES.map(function(c){
  return '<button class="ccard" data-country="'+c.id+'"><img src="assets/'+c.id+'.jpg" alt="'+esc(c.landKo)+' 사진">'+
  (c.visited?'<span class="flag">가봤어!</span>':c.want?'<span class="flag">가고 싶어!</span>':"")+
- "<b>"+esc(c.ko)+"</b><span>"+esc(c.landKo)+"</span></button>"}).join("");
+ "<b>"+esc(countryShort(c))+"</b><span>"+esc(countrySub(c))+"</span></button>"}).join("");
 document.querySelectorAll("[data-country]").forEach(function(b){b.addEventListener("click",function(){
  selectCountry(COUNTRIES.filter(function(c){return c.id===b.getAttribute("data-country")})[0])})});
 /* Every country has its OWN people, photographed for that country only:
@@ -2532,11 +2194,7 @@ function selectCountry(c){state.country=c;
    '" data-img="'+img+'" data-gender="'+gender+'" data-idx="'+i+
    '" aria-label="'+esc(name)+' 친구 고르기">'+
    (i===featured?'<span class="today-badge">오늘 먼저 온 친구</span>':"")+
-   '<span class="friend-figure" style="'+mouthVars(img)+'"><img src="assets/'+img+'.webp" alt="'+esc(name)+' 친구 전신" draggable="false">'+
-   '<span class="friend-jaw" aria-hidden="true"><img src="assets/'+img+'.webp" alt=""></span>'+
-   '<span class="friend-patch" aria-hidden="true"></span>'+
-   '<span class="friend-mouth" aria-hidden="true"></span>'+
-   '<span class="friend-lips" aria-hidden="true"></span></span><b>'+esc(name)+'</b>'+
+   '<span class="friend-figure"><img src="assets/'+img+'.webp" alt="'+esc(name)+' 친구 전신" draggable="false"></span><b>'+esc(name)+'</b>'+
    '<span>'+friendAge()+'살 · '+esc(c.ko)+' 친구</span>'+
    '<span class="go">Hi! I\'m '+esc(name)+'!</span></button>'}).join("");
  /* Tapping a friend talks WITH that friend, right here, in that
@@ -2652,8 +2310,6 @@ function startTrip(){state.stop=0;state.visitedStops={};if(!state.startedAt)stat
  if(typeof ambStart==="function")ambStart();
  /* this country's own friend, in this country's clothing */
  $("#friendImg").src="assets/"+state.friendImg+".webp";
- $("#friendJawImg").src="assets/"+state.friendImg+".webp";
- $("#friendFigure").style.cssText=mouthVars(state.friendImg);
  $("#friendStage").setAttribute("aria-label",state.friend+" 친구에게 말 걸기");
  state.lastFriendIdx[state.country.id]=state.friendIdx;
  preloadPlaces(state.country); /* every stop's own photo, ready before we walk there */
@@ -3000,7 +2656,7 @@ function enterStop(first,deferIntro,how){var c=state.country,s=stopData();state.
    $("#scr-travel").classList.contains("on"))showParkedVehicle()},1100)}
  var thing=s[2];
  /* tappable sparkles + a local person to greet — pictures only, no text on the scene */
- var spots=[[50,23],[84,50],[26,31]];
+ var spots=[[50,23],[84,50],[38,66]];
  $("#hotspots").innerHTML=spots.map(function(h,i){
   return '<button class="hotspot" data-hot="'+i+'" aria-label="'+esc(thing)+' 가까이 보기" style="left:'+h[0]+"%;top:"+h[1]+'%"></button>'}).join("");
  document.querySelectorAll("[data-hot]").forEach(function(b){b.addEventListener("click",function(){hotspot(+b.getAttribute("data-hot"))})});
@@ -6056,7 +5712,7 @@ function doAction(a){
  return false}
 var thinkTimer=null;
 function studentSays(text){text=(text||"").trim();if(!text||traveling)return;
- /* her turn is over; the friend is making the answer (mouth at REST)
+ /* her turn is over; the friend is thinking the answer
     until pumpSpeech moves to SPEAKING */
  setVoiceState("THINKING");
  clearTimeout(thinkTimer);
@@ -6277,7 +5933,7 @@ function startMic(){
   micOn=false;recog=null;setVoiceState("IDLE");
   if(typeof ambMicDuck==="function")ambMicDuck(false);
   micNote("귀가 잠깐 막혔어! 마이크를 한 번 더 눌러줘. 천천히 해도 돼!");return}
- /* LISTENING: the student is speaking — the friend's mouth never moves */
+ /* LISTENING: the student is speaking — she tilts her head and listens */
  setVoiceState("LISTENING");
  $("#micBtn").classList.add("live");
  micNote("듣고 있어! 천천히 생각하고 말해도 돼. 작게 말해도, 단어 하나만 말해도 알아들어!");
@@ -6649,11 +6305,11 @@ function gradeModelLine(c,s){
   line=t5[seed%t5.length];
  }else{
   var t6=[
-   {en:"The "+c.landmark+" is more famous than I thought. Have you been here before?",ko:c.landKo+"는 생각보다 더 유명해. 여기 와 본 적 있어?"},
-   {en:"I have been to "+c.en+" before, and "+place+" is the most amazing place.",ko:"나는 "+c.ko+"에 와 본 적이 있어. "+place+"가 제일 멋져."},
+   {en:"The "+c.landmark+" is more famous than I thought. Where did you go last summer?",ko:c.landKo+"는 생각보다 더 유명해. 지난 여름에 어디 갔었어?"},
+   {en:"I went to "+c.en+" last year, and I saw "+place+". I loved it.",ko:"작년에 "+c.ko+"에 갔고 "+place+"를 봤어. 정말 좋았어."},
    {en:(function(){var cen=c.en.charAt(0).toUpperCase()+c.en.slice(1);return cen+" is famous for "+((co.food||"its beautiful places").replace(/\.$/,""))+". What food do you want to try?"})(),ko:c.ko+"은 "+(co.food||"아름다운 풍경")+"(으)로 유명해. 무슨 음식을 먹어 보고 싶어?"},
-   {en:"I think "+place+" is more beautiful than the pictures. What do you think?",ko:place+"가 사진보다 더 아름다운 것 같아. 너는 어떻게 생각해?"},
-   {en:"People here usually eat "+((co.food||"local food").replace(/\.$/,""))+". It is a local favorite.",ko:"이곳 사람들은 보통 "+(co.food||"현지 음식")+"을 먹어. 현지인들이 제일 좋아하는 음식이야."}];
+   {en:"I think "+place+" is more beautiful than the pictures. Why do you like it?",ko:place+"가 사진보다 더 아름다운 것 같아. 너는 왜 좋아?"},
+   {en:"People here usually eat "+((co.food||"local food").replace(/\.$/,""))+". I ate it yesterday. It was yummy!",ko:"이곳 사람들은 보통 "+(co.food||"현지 음식")+"을 먹어. 나는 어제 먹어 봤는데 맛있었어!"}];
   line=t6[seed%t6.length];
  }
  state.gmNow=line.en;
@@ -6704,7 +6360,8 @@ function gradeQuestions(c,s,d){
   "I'm going to take a photo of the "+thing+". What are you going to do?"];
  return[
   "Which is bigger, the "+thing+" or the "+c.landmark+"?",
-  "Have you been to "+c.en+" before?",
+  "Where did you go last summer?",
+  "Why do you like it?",
   "What is "+c.en+" famous for?",
   "Which do you like better, "+d.choiceA+" or "+d.choiceB+"?",
   "What do people in "+c.en+" usually eat?",
@@ -6726,7 +6383,9 @@ function gradeOwn(q){
  if(/going to do/.test(q))return "I'm going to travel more with you.";
  if(/where is the /.test(q))return "It's over there, next to us.";
  if(/which is bigger/.test(q))return "The "+c.landmark+" is bigger, I think.";
- if(/have you been to /.test(q))return "No, this is my first time here with you!";
+ if(/have you been to /.test(q))return "I went there last year with my family!";
+ if(/where did you go last/.test(q))return "I went to the beach last summer. I saw big waves!";
+ if(/^why do you like it/.test(q))return "Because it is beautiful and fun!";
  if(/famous for/.test(q))return c.en+" is famous for "+((COUNTRY_FACTS[c.id]||{}).food||"its beautiful places")+".";
  if(/which do you like better/.test(q))return "I like both. Being here with you is best!";
  if(/what do people .* usually eat/.test(q))return "They usually eat "+((COUNTRY_FACTS[c.id]||{}).food||"local food")+".";
@@ -6785,6 +6444,16 @@ function gradeAnswer(q,t,yes,no){
  if(/have you been to /.test(q)){
   if(/\b(no|nope|never|first|아니|처음)\b/.test(t)||/first time/.test(t))return{en:"Me too! This is my first time here too. Let's enjoy it!",praise:"brave"};
   if(yes||/\b(yes|been|before|가봤)\b/.test(t))return{en:"Wow, you have been there before! You are a real traveler!",praise:"brave"};}
+ if(/where did you go last/.test(q)){
+  var went=null,m2=t.match(/i went to ([a-z ]{2,20})/);
+  if(m2)went=m2[1].trim();
+  if(went)return{en:"You went to "+went+"? Cool! I went to the beach last summer. What did you see there?",praise:"plan"};
+  if(findNoun(t)||/\b(went|beach|park|grandma|school|sea|mountain|부산|바다|학교)\b/.test(t))
+   return{en:"That sounds like a fun trip! I went to the beach last summer.",praise:"plan"};
+  return{en:"I went to the beach last summer. I saw big waves!",praise:"effort"};}
+ if(/^why do you like it|^why\b/.test(q)){
+  if(/because/.test(t))return{en:"Because! You used 'because'! I like that. I like it because it is fun.",praise:"because"};
+  return{en:"I like it because it is fun and pretty. Why do you like it?",praise:"effort"};}
  if(/famous for/.test(q)){
   var n5=findNoun(t);
   if(n5||/food|view|nature|beach|mountain|tower|nail|커리|음식/.test(t))
@@ -6927,7 +6596,8 @@ function currentQuickReplies(){
  else if(/how can i get to|where is the/.test(pq))O=["Go straight and turn left.","It's over there!","Let's ask "+ (s?s[5]:"a friend") +"!"];
  else if(/like doing on weekends/.test(pq))O=["I like drawing!","I like playing soccer!","I like singing!"];
  else if(/going to do|what are you going/.test(pq))O=["I'm going to travel!","I'm going to play!","I'm going to read."];
- else if(/have you been|been to/.test(pq))O=["Yes, I have!","No, it's my first time!","I have been there!"];
+ else if(/where did you go|last summer|last weekend/.test(pq))O=["I went to the beach!","I went to my grandma's house.","I saw a big park!"];
+ else if(/^why|cause|까|왜/.test(pq))O=["Because it's fun!","Because it's pretty!","Because I like it!"];
  else if(/famous for/.test(pq))O=["It's famous for its food!","It's famous for the view!"];
  else if(/which is bigger|which do you like better/.test(pq))O=["The "+ ((c.landmark||"").toLowerCase()) +" is bigger!","I like both!"];
  else if(/what do you think|more interesting/.test(pq))O=["I think it's beautiful!","I think it's amazing!"];
@@ -6937,7 +6607,7 @@ function currentQuickReplies(){
  else if(g<=3)O=["Hello!","I like it!","It's pretty!","Wow!"];
  else if(g===4)O=["It's sunny today!","Let's go!","I want to try it.","Good idea!"];
  else if(g===5)O=["How much is it?","How can I get there?","I like taking pictures.","I'm going to visit here."];
- else O=["I think it's beautiful!","I have been here before.","It's bigger than I thought!","I like it better."];
+ else O=["I think it's beautiful!","I went to the beach last year.","I saw a big statue.","It's bigger than I thought!"];
  return O.slice(0,4);
 }
 var helpOpen=false;
@@ -6968,7 +6638,8 @@ function updateGoalChip(){
  if(!c){el.style.display="none";return}
  el.style.display="";
  var gg=$("#goalGrade");if(gg)gg.textContent=gradeLabel();
- var gl=$("#goalLandmark");if(gl)gl.textContent=c.landKo+" · "+c.landmark;
+ var gl=$("#goalLandmark");if(gl)gl.textContent=c.landKo;
+ var ge=$("#goalEn");if(ge)ge.textContent=" · "+c.landmark;
  el.title="오늘 "+state.friend+"와 함께 "+c.landKo+"까지!";
 }
 
@@ -7089,6 +6760,342 @@ function renderRecordList(){
   if(id==="level")renderGrades();
  };
 })();
+/* =====================================================================
+   v25: a friend to chat with, and a trip with little surprises
+   Everything here is laid over the v24 brain as a thin wrapper, so the
+   rules already in place — a question is never asked twice, every offer
+   really happens, praise never repeats, noise is handled gently — keep
+   working exactly as they did. What is new:
+     1. the friend says something about herself before she asks
+        ("I love yellow taxis! How about you?")
+     2. a short backchannel on what the student just said ("Me too!")
+     3. a sentence bridge when she says just one word ("Oh, apple!
+        Try 'I like apples!'")
+     4. the student asking the friend questions, answered with delight
+     5. little travel happenings (a snack to choose, "1, 2, 3, cheese!")
+        with their own sounds
+     6. the word she said at an early stop comes back at the last one
+     7. each grade's own textbook expressions once in the middle of the
+        trip, plus the 6th grade past tense / Because
+   ===================================================================== */
+state.kidWords=state.kidWords||[];
+state.v25={beat:false,hap:{}};
+/* pickFresh works on strings; these pools are little objects, so they
+   keep their own "which one did I just use" memory */
+function v25Pick(key,arr){
+ var slot="obj-"+key,last=state.freshMemory[slot]||"";
+ var fresh=arr.filter(function(x){return x.en!==last});
+ var pick=fresh.length?fresh[Math.floor(Math.random()*fresh.length)]:arr[0];
+ state.freshMemory[slot]=pick?pick.en:"";
+ return pick;
+}
+
+/* ---------- 1. the friend shares something of her own ---------- */
+function v25Share(){
+ var c=state.country,s=c?stopData():null;
+ if(!c||!s)return null;
+ var thing=s[2],an=grObj(thing),place=s[1],life=friendLife();
+ var food=(COUNTRY_FACTS[c.id]||{}).food||thing;
+ var colKo=(typeof GR_COLOR!=="undefined"&&GR_COLOR[life.color])?GR_COLOR[life.color][1]:life.color;
+ var pool=[
+  {en:"I love "+an+"! I look at it every day.",ko:"나는 "+s[3]+"가 정말 좋아! 매일 봐."},
+  {en:"This is my first time here too. I feel excited!",ko:"나도 여기 처음 와 봤어. 신나!"},
+  {en:"I came here with my family last year.",ko:"작년에 우리 가족이랑 여기 왔었어."},
+  {en:"My favorite color is "+life.color+". That is why I like this place.",ko:"내가 제일 좋아하는 색은 "+colKo+"이야. 그래서 여기가 좋아."},
+  {en:"I am a little hungry. I want "+aNoun(food)+"!",ko:"나 조금 배고파. "+(food)+" 먹고 싶어!"},
+  {en:"My best friend loves this place too.",ko:"내 제일 친한 친구도 여기를 좋아해."},
+  {en:"I keep a small notebook of my trips.",ko:"나는 여행 다닐 때 작은 공책에 적어."}];
+ return v25Pick("share-"+c.id+"-"+state.stop,pool);
+}
+/* v24 mixed its grade questions in as bare strings, so nextQuestion could
+   hand back a single letter ("W") instead of a sentence. Every pool entry
+   is made a proper [english, korean, key] tuple here. */
+var _questionPoolV24=questionPool;
+questionPool=function(){
+ var p=_questionPoolV24();
+ function fix(list){return (list||[]).map(function(q){
+  return Array.isArray(q)?q:[String(q),"",qIntent(String(q))]})}
+ p.place=fix(p.place);p.personal=fix(p.personal);
+ return p;
+};
+var _nextQuestionV24=nextQuestion;
+nextQuestion=function(){
+ var q=_nextQuestionV24();
+ if(!q||!q[0])return q;
+ /* every other question starts with the friend's own little story, so
+    the turn is a chat, not an interview */
+ if(state.talkCount%2===0||Math.random()<0.45){
+  var sh=v25Share();
+  if(sh)q=[sh.en+" "+q[0],((sh.ko||"")+" "+(q[1]||"")).trim(),q[2]];
+ }
+ return q;
+};
+
+/* ---------- 2. a short backchannel on her words ---------- */
+var V25_BCH={
+ like:{en:["Me too!","Really? Cool!","Oh, I like that too!","Same here!","Nice! Me too!"],ko:"나도!"},
+ happy:{en:["Haha! Fun!","Whoa, that sounds fun!","Yay! I feel the same!","Hee hee! Same!"],ko:"히히, 나도 그래!"},
+ no:{en:["Oh, okay!","That's okay, really.","Hmm, got it!"],ko:"아, 그래!"},
+ sad:{en:["Oh no.","Aww, come here."],ko:"어어, 괜찮아."}};
+function v25Backchannel(t,reply){
+ if(!reply||!reply.en||reply.echo)return null;
+ var en=String(reply.en);
+ if(/^(me too|i like that too|same here|really\?|oh, i like|haha|whoa|yay|oh no|i see|got it|okay!)/i.test(en))return null;
+ if(/me too|we are the same|same here/i.test(en))return null;
+ var kind="";
+ if(/i (really )?(like|love)\b|좋아해|사랑해|좋아!|최고야/.test(t))kind="like";
+ else if(/\b(happy|fun|excited|yay)\b|신나|재밌|행복/.test(t))kind="happy";
+ else if(/^(no|nope)\b|아니|싫어/.test(t))kind="no";
+ else if(/\b(sad|tired|scared|sick)\b|슬퍼|피곤|무서|아파/.test(t))kind="sad";
+ if(!kind)return null;
+ var b=V25_BCH[kind];
+ return{en:pickFresh("v25-bch-"+kind,b.en),ko:b.ko};
+}
+
+/* ---------- 3. one word from her, one sentence bridge ---------- */
+function v25LooksLikeAnswer(t){
+ var pq=state.pendingQ?String(state.pendingQ.q).toLowerCase():"";
+ if(!pq)return false;
+ if(/what color/.test(pq)&&(colorIn(t)||/색/.test(t)))return true;
+ if(/how many|count/.test(pq)&&(numberIn(t)!==null||/하나|둘|셋|넷|다섯/.test(t)))return true;
+ if(/happy or|how do you feel|how are you/.test(pq)&&/(happy|tired|excited|행복|피곤|신나)/.test(t))return true;
+ if(/do you like|like it|big or small|sunny or rainy/.test(pq)&&(isYes(t)||isNo(t)))return true;
+ return false;
+}
+function v25Bridge(t,reply){
+ var words=String(t||"").replace(/[^A-Za-z가-힣0-9' ]/g," ").split(/\s+/).filter(Boolean);
+ if(!words.length||words.length>2)return null;
+ if(/^(yes|no|ok|okay|hi|hello|hey|bye|thanks|thank you|응|네|아니|안녕|고마워|좋아)$/i.test(String(t).trim()))return null;
+ if(v25LooksLikeAnswer(t))return null;
+ var named=thingSheNamed(t);
+ var noun=named?(typeof named==="string"?named:named.name):findNoun(t);
+ if(!noun)return null;
+ var said=words.join(" "),g=state.grade||4,model,ko;
+ if(g<=3){model="I like "+plural(noun)+"!";ko="나는 "+said+" 좋아!"}
+ else if(g===4){model="I want "+aNoun(noun)+"!";ko=said+" 먹고 싶어!"}
+ else if(g===5){model="I like "+plural(noun)+". Can I see it?";ko="나는 "+said+" 좋아. 볼 수 있어?"}
+ else{model="I saw "+aNoun(noun)+" yesterday.";ko="어제 "+said+"를 봤어."}
+ return{en:"Oh, "+noun+"! Try '"+model+"'",
+  ko:"아, "+said+"! '"+model+"'라고 말해봐!",note:[model,ko],bridge:true};
+}
+
+/* ---------- 4. she asks the friend, and the friend loves it ---------- */
+function v25KidQuestion(t){
+ var j=String(t||"").toLowerCase().trim();
+ if(!j)return null;
+ if(/what about you|how about you|and you\b|너는\b|너도\b|너는 어때/.test(j)){
+  var a="";
+  try{a=ownAnswer()}catch(e){a=""}
+  if(!a||/We can just look around together/.test(a))a="I like it here very much!";
+  return{en:"Me? "+a,ko:"나? 나도 그래!",excited:true};
+ }
+ if(/^(do|did) you (like|love) (it|this|that|here)|do you like it here|do you like this place/.test(j))
+  return{en:pickFresh("v25-you-like",[
+   "I love it! It makes me want to dance!",
+   "I really like it. It feels like a holiday!",
+   "Yes! I like it more every minute. Hee hee!"]),
+   ko:"응, 정말 좋아! 같이 있어서 더 좋아!",excited:true};
+ if(/^(what'?s|what is) (that|this)\b|^(저게|이게) 뭐/.test(j)){
+  var s=stopData();
+  return{en:"That is "+grObj(s?s[2]:"it")+"! I read a story about it. Do you like it?",
+   ko:"저건 "+(s?s[3]:"그거")+"야! 그거 이야기를 읽은 적 있어.",excited:true};
+ }
+ if(/^why\b|^왜\b/.test(j))
+  return{en:pickFresh("v25-why",[
+   "Because it is beautiful and fun!",
+   "Because I am here with you. Hee hee!",
+   "Because my grandma told me a happy story about this place."]),
+   ko:"왜냐하면 예쁘고 재밌으니까!",excited:true};
+ return null;
+}
+
+/* ---------- little sounds the place makes, all WebAudio ---------- */
+function v25Sfx(kind){
+ if(typeof amb==="undefined"||!amb.ctx||!amb.on)return;
+ if(kind==="shutter"){ambTone(2600,900,0.05,0.05,"square",0);ambTone(1500,600,0.07,0.03,"square",0.07)}
+ else if(kind==="bell"){ambTone(1568,1568,0.5,0.03,"sine",0);ambTone(2093,2093,0.4,0.017,"sine",0.18)}
+ else if(kind==="pop"){ambTone(520,900,0.09,0.03,"triangle",0)}
+ else if(kind==="cheer"){ambTone(784,1046,0.12,0.03,"triangle",0);ambTone(1046,1318,0.14,0.03,"triangle",0.12)}
+ else if(kind==="wind"){ambTone(700,300,0.45,0.016,"sine",0)}
+ else if(kind==="horn"){ambTone(392,392,0.14,0.032,"square",0);ambTone(494,494,0.14,0.028,"square",0);
+  ambTone(392,392,0.17,0.032,"square",0.22);ambTone(494,494,0.17,0.028,"square",0.22)}
+}
+
+/* ---------- 5. travel happenings ---------- */
+function v25Happening(){
+ var c=state.country,s=c?stopData():null;
+ if(!c||!s)return null;
+ var d=placeDetail(c,state.stop),thing=s[2],an=grObj(thing);
+ var pool=[
+  {key:"snack",en:"Ooh, snack time! "+cap(d.choiceA)+" or "+d.choiceB+"? Pick one!",ko:"간식 시간! "+d.choiceA+" 아니면 "+d.choiceB+"? 골라봐!",act:"eat",sfx:"pop"},
+  {key:"photo",en:"Let's take a photo here! One, two, three, cheese!",ko:"여기서 사진 찍자! 하나, 둘, 셋, 치즈!",act:"photo",sfx:"shutter"},
+  {key:"cart",en:"Listen! Ding dong! An ice cream cart is coming!",ko:"들려? 딩동! 아이스크림 수레가 와!",act:"bounce",sfx:"bell"},
+  {key:"hat",en:"Whoa! My hat flew away! Haha! Can you catch it?",ko:"우와! 내 모자가 날아갔어! 하하! 잡아볼래?",act:"jump",sfx:"wind"},
+  {key:"shoe",en:"Haha! I almost tripped on a stone. My shoes are okay!",ko:"하하! 돌에 걸릴 뻔했어. 신발은 괜찮아!",act:"bounce",sfx:"pop"},
+  {key:"beep",en:"Beep beep! A little car is coming. Let's wait here!",ko:"빵빵! 작은 차가 와. 여기서 기다리자!",act:"wave",sfx:"horn"}];
+ var pick=v25Pick("hap-"+c.id+"-"+state.stop,pool);
+ if(an&&/taxi|bus|train/.test(thing)&&Math.random()<0.5)
+  pick={key:"horn",en:"Beep beep! Listen to that "+thing+"!",ko:"빵빵! "+s[3]+" 소리 들려!",act:"wave",sfx:"horn"};
+ return pick;
+}
+function v25SaySoon(en,ko,delay,tries,onSay){
+ var left=tries==null?8:tries;
+ setTimeout(function go(){
+  if(!state.country||!$("#scr-travel").classList.contains("on"))return;
+  if(traveling||walking||micOn)return;
+  if(speechBusy||speechQueue.length){
+   if(left-->0)setTimeout(go,2400);
+   return}
+  friendSay(en,ko);
+  if(onSay)onSay();
+ },delay==null?1400:delay);
+}
+
+/* ---------- 6. the word she said early comes back at the last stop ---------- */
+function v25RememberWords(text){
+ if(!state.country)return;
+ var t=String(text||"").toLowerCase().trim();
+ if(!t||t.split(/\s+/).length>8)return;
+ var found=[];
+ var named=thingSheNamed(t);
+ var n=named?(typeof named==="string"?named:named.name):findNoun(t);
+ if(n)found.push(n);
+ var skip=/^(this|that|with|have|like|love|want|really|very|just|then|when|what|where|there|here|today|yesterday|tomorrow|because|about|would|could|should|going|gonna|friend|thank|hello|nice|cute|good|great|pretty|happy|tired|excited|beautiful|big|small|yummy|delicious)$/;
+ (t.match(/[a-z]{4,}/g)||[]).forEach(function(w){
+  if(skip.test(w))return;
+  if(found.indexOf(w)>=0)return;
+  if(state.kidWords.some(function(x){return x.en===w}))return;
+  found.push(w)});
+ found.slice(0,2).forEach(function(w){
+  if(state.kidWords.some(function(x){return x.en===w}))return;
+  state.kidWords.push({en:w,stop:state.stop,country:state.country.id})});
+ if(state.kidWords.length>12)state.kidWords.splice(0,state.kidWords.length-12);
+}
+function v25RecallLater(){
+ var words=state.kidWords.filter(function(w){return w.en});
+ if(!words.length)return;
+ var w=words[Math.floor(Math.random()*words.length)];
+ var food=/apple|mango|pizza|ice cream|cake|burger|sushi|noodle|rice|banana|candy|cookie|bread|juice|milk|curry|pho|croissant|fries|chicken|chocolate|water/;
+ var en=food.test(w.en)
+  ?"Remember? You said '"+w.en+"'! Next time, let's eat "+w.en+" together!"
+  :"Remember? You said '"+w.en+"'! Next time, let's look at it together!";
+ v25SaySoon(en,"기억나? 너가 말한 '"+w.en+"'! 다음엔 같이 해보자!",5200,10);
+}
+
+/* ---------- 7. this grade's own expressions, in the middle of the trip ---------- */
+function v25GradeBeat(){
+ var c=state.country,s=c?stopData():null;
+ if(!c||!s)return null;
+ var g=state.grade||4,thing=s[2],an=grObj(thing),place=s[1],idx=state.stop;
+ var co=COUNTRY_FACTS[c.id]||{},price=grPrice(c,idx),col=grColor(thing);
+ if(g===3)return{en:"Look! One, two, three "+grPlural(thing)+"! It's "+col[0]+". I'm happy!",
+  ko:"봐! "+s[3]+"가 하나, 둘, 셋! "+col[1]+"이야. 나 행복해!"};
+ if(g===4){
+  var clk=["nine o'clock","twelve o'clock","three o'clock","six o'clock","ten o'clock"][idx%5];
+  var wx=["sunny","sunny","cloudy","windy","sunny"][idx%5];
+  var food4=co.food||thing;
+  return{en:"It's "+clk+". It's "+wx+" today. I want "+food4+". Let's eat together!",
+   ko:"지금 "+clk+"이야. 오늘 날씨는 "+wx+"! "+food4+" 먹고 싶어. 같이 먹자!"};
+ }
+ if(g===5)return{en:"How much is "+an+"? It's "+price+" dollars. I like taking pictures here!",
+  ko:s[3]+"는 얼마야? "+PRICE_KO[price]+"달러야. 나는 여기서 사진 찍는 게 좋아!"};
+ return{en:"Last year I went to "+c.landKo+" and saw "+an+". It was bigger than I thought! Why do you like it?",
+  ko:"작년에 "+c.landKo+"에 갔었어. "+s[3]+"를 봤어. 생각보다 더 컸어! 너는 왜 좋아?"};
+}
+
+/* ---------- one assistant that fires these at the right moment ---------- */
+function v25TurnCoach(){
+ if(!state.country||traveling)return;
+ if(!$("#scr-travel").classList.contains("on"))return;
+ var key=state.country.id+"-"+state.stop;
+ /* the grade's own expression once, in the middle of the trip */
+ if(!state.v25.beat&&state.talkCount>=3&&state.talksAtStop>=2){
+  state.v25.beat=true;
+  var b=v25GradeBeat();
+  if(b)v25SaySoon(b.en,b.ko,2600,10);
+  return}
+ /* a happening once per place, after a couple of real answers */
+ if(!state.v25.hap[key]&&state.talksAtStop>=3&&Math.random()<0.5){
+  var h=v25Happening();
+  if(!h)return;
+  state.v25.hap[key]=true;
+  v25SaySoon(h.en,h.ko,1200,6,function(){
+   if(h.sfx)v25Sfx(h.sfx);
+   if(h.act)setTimeout(function(){friendAct(h.act,3200)},900);
+   if(h.key==="photo")setTimeout(function(){photoPose()},2400)})}
+}
+
+/* ---------- hooks into the v24 flow ---------- */
+(function hookV25(){
+ /* her turn: remember what she said, then let the trip surprise her */
+ var _studentSays=studentSays;
+ studentSays=function(text){
+  v25RememberWords(text);
+  _studentSays(text);
+  setTimeout(v25TurnCoach,900);
+ };
+ /* a short reaction of hers first, then the answer; a one-word answer
+    gets a sentence to try, in her grade's pattern */
+ var _buildReply=buildReply;
+ buildReply=function(text){
+  var t=String(text||"").toLowerCase();
+  var kidQ=v25KidQuestion(text);
+  if(kidQ)return kidQ;
+  var r=_buildReply(text)||{en:""};
+  var br=v25Bridge(text,r);
+  if(br)return br;
+  var b=v25Backchannel(t,r);
+  if(b){r.en=b.en+" "+(r.en||"");r.ko=((r.ko?b.ko+" ":"")+(r.ko||"")).trim()}
+  return r;
+ };
+ /* greetings move her hand, and the last place brings back her own word */
+ var _enterStop=enterStop;
+ enterStop=function(first,deferIntro,how){
+  _enterStop(first,deferIntro,how);
+  if(state.country&&state.stop===state.country.stops.length-1)v25RecallLater();
+ };
+ /* the help panel offers questions the student can ask the friend */
+ var _renderHelp=renderHelp;
+ renderHelp=function(){
+  _renderHelp();
+  var p=$("#helpPanel");if(!p||p.getAttribute("data-ask-ready"))return;
+  var box=document.createElement("div");
+  box.className="hp-ask";
+  box.innerHTML='<div class="hp-ask-t">🙋 친구에게 물어보기</div><div class="hp-quick">'+
+   [["What about you?","너는 어때?"],["Do you like it here?","여기 좋아?"],
+    ["What is that?","저게 뭐야?"],["Why do you like it?","왜 좋아?"]]
+    .map(function(a){return '<button type="button" class="qr ask" data-ask="'+esc(a[0])+'" title="'+esc(a[1])+'">'+esc(a[0])+'</button>'}).join("")+
+   '</div>';
+  p.appendChild(box);
+  p.setAttribute("data-ask-ready","1");
+  box.querySelectorAll("[data-ask]").forEach(function(b){
+   b.addEventListener("click",function(){
+    var v=b.getAttribute("data-ask");toggleHelp(false);studentSays(v)})});
+ };
+ /* a greeting is a wave, not just a voice */
+ var _friendSay=friendSay;
+ friendSay=function(en,ko,who){
+  var out=_friendSay(en,ko,who);
+  var fs=$("#friendStage");
+  if(fs&&(!who||who===state.friend)&&!walking&&!traveling&&
+     /^(hi|hello|hey)\b/i.test(String(en||"")))
+   friendAct("wave",2400);
+  return out;
+ };
+})();
+
+/* the slow voice button: the same line at 0.75 speed */
+(function(){
+ var b=$("#slowBtn");if(!b)return;
+ b.addEventListener("click",function(){
+  if(!state.lastSay)return;
+  var v=Object.assign({},state.lastVoice,{interrupt:true,rateMul:0.75});
+  speak(state.lastSay,v);
+  v25Sfx("pop");
+  micNote("천천히 다시 들려줄게! 같이 따라 말해봐.");
+ });
+})();
+
 loadProgress();
 initGrade();
 var _helpBtnInit=$("#helpBtn");if(_helpBtnInit)_helpBtnInit.addEventListener("click",function(){toggleHelp()});
