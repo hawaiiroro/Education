@@ -18,6 +18,7 @@
   var W = parseInt(q.get('w') || '1280', 10), H = parseInt(q.get('h') || '800', 10);
   var f = document.getElementById('app');
   f.width = W; f.height = H;
+  f.src = './index.html?qa=' + Date.now();
   window.__qa = { errors: [] };
   window.addEventListener('error', function(e){ window.__qa.errors.push('parent:' + e.message); });
   f.addEventListener('load', function(){
