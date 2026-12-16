@@ -6317,7 +6317,7 @@ function gradeModelLine(c,s){
    {en:"The "+c.landmark+" is more famous than I thought. Where did you go last summer?",ko:c.landKo+"는 생각보다 더 유명해. 지난 여름에 어디 갔었어?"},
    {en:"I went to "+c.en+" last year, and I saw "+place+". I loved it.",ko:"작년에 "+c.ko+"에 갔고 "+place+"를 봤어. 정말 좋았어."},
    {en:(function(){var cen=c.en.charAt(0).toUpperCase()+c.en.slice(1);return cen+" is famous for "+((co.food||"its beautiful places").replace(/\.$/,""))+". What food do you want to try?"})(),ko:c.ko+"은 "+(co.food||"아름다운 풍경")+"(으)로 유명해. 무슨 음식을 먹어 보고 싶어?"},
-   {en:"I think "+place+" is more beautiful than the pictures. Why do you like it?",ko:place+"가 사진보다 더 아름다운 것 같아. 너는 왜 좋아?"},
+   {en:"I think the "+thing+" here is more beautiful than the pictures. Why do you like it?",ko:s[3]+"가 사진보다 더 아름다운 것 같아. 너는 왜 좋아?"},
    {en:"People here usually eat "+((co.food||"local food").replace(/\.$/,""))+". I ate it yesterday. It was yummy!",ko:"이곳 사람들은 보통 "+(co.food||"현지 음식")+"을 먹어. 나는 어제 먹어 봤는데 맛있었어!"}];
   line=t6[seed%t6.length];
  }
