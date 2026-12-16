@@ -6890,7 +6890,12 @@ function v25KidQuestion(t){
  if(/what about you|how about you|and you\b|너는\b|너도\b|너는 어때/.test(j)){
   var a="";
   try{a=ownAnswer()}catch(e){a=""}
-  if(!a||/We can just look around together/.test(a))a="I like it here very much!";
+  if(!a||/We can just look around together|let'?s|^yes\b|^no\b|^okay|^sure|together/i.test(a))
+   a=pickFresh("v25-me-line",[
+    "I like it here very much!",
+    "I love this place! It makes me happy.",
+    "I like the food here the most. Hee hee!",
+    "I'm happy, because I'm here with you."]);
   return{en:"Me? "+a,ko:"나? 나도 그래!",excited:true};
  }
  if(/^(do|did) you (like|love) (it|this|that|here)|do you like it here|do you like this place/.test(j))
@@ -7035,8 +7040,17 @@ function v25TurnCoach(){
  var _studentSays=studentSays;
  studentSays=function(text){
   v25RememberWords(text);
+  var beforeLine=state.lastSay;
   _studentSays(text);
   setTimeout(v25TurnCoach,900);
+  /* if her one word turned into an action ("banana" -> "Yummy! Let's eat
+     together!") and no model sentence came with it, the bridge follows
+     right after, so she still hears the sentence to try */
+  var words=String(text||"").trim().split(/\s+/).filter(Boolean);
+  if(words.length&&words.length<=2&&state.lastSay!==beforeLine&&!/Try '/.test(String(state.lastSay))){
+   var br=v25Bridge(text,null);
+   if(br)v25SaySoon(br.en,br.ko,2600,4);
+  }
  };
  /* a short reaction of hers first, then the answer; a one-word answer
     gets a sentence to try, in her grade's pattern */
@@ -7049,7 +7063,7 @@ function v25TurnCoach(){
   var br=v25Bridge(text,r);
   if(br)return br;
   var b=v25Backchannel(t,r);
-  if(b){r.en=b.en+" "+(r.en||"");r.ko=((r.ko?b.ko+" ":"")+(r.ko||"")).trim()}
+  if(b){r.en=b.en+" "+(r.en||"");r.ko=(b.ko+" "+(r.ko||"")).replace(/\s+$/,"")}
   return r;
  };
  /* greetings move her hand, and the last place brings back her own word */
