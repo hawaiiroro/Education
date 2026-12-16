@@ -479,6 +479,104 @@
 </style>
 <script>(function(){var v="wide";try{v=localStorage.getItem("pickle.view")||"wide";}catch(e){}document.documentElement.setAttribute("data-view",v==="narrow"?"narrow":"wide");})();</script>
 <!-- viewctl:end -->
+<style>
+  /* ===== 투트랙 모드: 🏫 교실(전자칠판) · 🏠 가정(부모님과) ===== */
+  html[data-track] #legacyMain{display:none}
+  .track-switch{padding-top:10px;padding-bottom:2px}
+  .ts-btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .ts-btn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;border:3px solid var(--line);background:var(--card);border-radius:22px;padding:12px 8px;cursor:pointer;min-height:86px;box-shadow:0 4px 0 rgba(0,0,0,.07);font-weight:800;transition:transform .12s ease, box-shadow .12s ease;color:var(--ink)}
+  .ts-btn:active{transform:scale(.98)}
+  .ts-btn .ts-ic{font-size:30px;line-height:1}
+  .ts-btn .ts-t{font-family:'Jua','Noto Sans KR',sans-serif;font-size:clamp(17px,2.2vw,23px);line-height:1.15}
+  .ts-btn .ts-s{font-size:11.5px;color:var(--sub);font-weight:800;word-break:keep-all;text-align:center;line-height:1.25}
+  .ts-btn[aria-pressed="true"]{border-color:transparent;color:#fff}
+  .ts-btn[data-track="class"][aria-pressed="true"]{background:linear-gradient(160deg,#2FB268,#1B7443);box-shadow:0 5px 0 rgba(20,100,55,.3)}
+  .ts-btn[data-track="home"][aria-pressed="true"]{background:linear-gradient(160deg,#F2A03E,#DE6A2C);box-shadow:0 5px 0 rgba(150,70,20,.3)}
+  .ts-btn[aria-pressed="true"] .ts-s{color:rgba(255,255,255,.92)}
+  .ts-hint{margin:8px 4px 4px;font-size:12.5px;font-weight:700;color:var(--sub);text-align:center;word-break:keep-all;line-height:1.45}
+  .track-view{padding-bottom:8px}
+  .step-rail{display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;padding:6px 2px 10px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+  .step-chip{flex:0 0 auto;display:inline-flex;align-items:center;gap:6px;border:2px solid var(--line);background:var(--card);border-radius:999px;padding:8px 12px;font-weight:800;font-size:13px;cursor:pointer;min-height:44px;white-space:nowrap;color:var(--ink)}
+  .step-chip .sc-n{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;border-radius:50%;background:var(--bg-soft);border:1px solid var(--line);font-size:11.5px;padding:0 3px}
+  .step-chip.on{color:#fff;border-color:transparent;background:linear-gradient(135deg,#1B7443,#2FB268);box-shadow:0 3px 10px rgba(0,0,0,.14)}
+  .step-chip.on .sc-n{background:rgba(255,255,255,.26);border-color:transparent;color:#fff}
+  html[data-track="home"] .step-chip.on{background:linear-gradient(135deg,#DE6A2C,#F2A03E)}
+  .step-chip.done .sc-n{background:var(--green-l);border-color:var(--green);color:var(--green-d)}
+  .step-panel{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:14px;box-shadow:var(--shadow);margin-top:2px}
+  .step-head{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+  .step-badge{flex:0 0 auto;width:52px;height:52px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:26px;background:linear-gradient(160deg,#DDF4E4,#BDE8CF);box-shadow:inset 0 -2px 0 rgba(30,120,60,.15)}
+  html[data-track="home"] .step-badge{background:linear-gradient(160deg,#FFE6CF,#FFD1A8);box-shadow:inset 0 -2px 0 rgba(160,80,20,.15)}
+  .step-titlewrap{flex:1 1 200px;min-width:0}
+  .step-title{margin:0;font-size:clamp(19px,3vw,26px);line-height:1.2;color:var(--green-d);word-break:keep-all}
+  html[data-track="home"] .step-title{color:#B4531D}
+  .step-sub{margin:2px 0 0;font-size:13px;font-weight:700;color:var(--sub);word-break:keep-all}
+  .step-say{flex:0 0 auto}
+  .step-body{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);margin-top:4px}
+  @media (min-width:760px){.step-body{grid-template-columns:repeat(2,minmax(0,1fr))} .step-body>.span2{grid-column:1 / -1}}
+  .step-body>.card{box-shadow:none;background:var(--bg-soft)}
+  .step-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;flex-wrap:wrap}
+  .step-nav .sn-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:52px;padding:10px 18px;border-radius:16px;border:2px solid var(--line);background:var(--bg-soft);font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.08);color:var(--ink)}
+  .step-nav .sn-btn.primary{background:linear-gradient(160deg,#2FB268,#1B7443);color:#fff;border-color:transparent}
+  html[data-track="home"] .step-nav .sn-btn.primary{background:linear-gradient(160deg,#F2A03E,#DE6A2C)}
+  .step-nav .sn-btn[disabled]{opacity:.4;cursor:default}
+  .step-pos{font-size:12.5px;font-weight:800;color:var(--sub);white-space:nowrap}
+  .step-flow{display:flex;gap:6px;flex-wrap:wrap;margin:2px 2px 8px}
+  .step-flow button{border:2px dashed var(--line);background:transparent;border-radius:999px;padding:5px 10px;font-size:11.5px;font-weight:800;color:var(--sub);cursor:pointer;min-height:34px}
+  .habit-list{display:grid;gap:8px;margin:0;padding:0;list-style:none}
+  .habit-list li{display:flex;align-items:center;gap:10px;background:var(--card);border:2px solid var(--line);border-radius:16px;padding:10px 12px;font-weight:800;font-size:15px;word-break:keep-all;line-height:1.35}
+  .habit-list .hb-em{font-size:26px;line-height:1;flex:0 0 auto}
+  .habit-list .hb-t{flex:1 1 auto}
+  .habit-list .hb-t small{display:block;font-size:12px;font-weight:700;color:var(--sub)}
+  .hh-item{border:2px solid var(--line);border-radius:16px;padding:10px 12px;background:var(--card);margin-bottom:8px}
+  .hh-when{margin:0 0 2px;font-size:11.5px;font-weight:800;color:var(--sub)}
+  .hh-ko{margin:0 0 6px;font-family:'Jua','Noto Sans KR',sans-serif;font-size:17px;color:var(--green-d);word-break:keep-all;line-height:1.35}
+  html[data-track="home"] .hh-ko{color:#B4531D}
+  /* 전자칠판: 글씨·그림 크게 */
+  html[data-track="class"] .ts-btn{min-height:94px}
+  html[data-track="class"] .ts-btn .ts-ic{font-size:34px}
+  html[data-track="class"] .step-panel{padding:18px;border-radius:30px}
+  html[data-track="class"] .step-body .card{padding:16px 18px}
+  html[data-track="class"] .step-body .card-head h3{font-size:clamp(20px,1.9vw,27px)}
+  html[data-track="class"] .step-body .card-note{font-size:clamp(14px,1.1vw,17px)}
+  html[data-track="class"] .step-sub{font-size:clamp(13px,1.05vw,16px)}
+  html[data-track="class"] .big-btn{min-height:64px;font-size:clamp(16px,1.25vw,21px)}
+  html[data-track="class"] .mood{min-height:152px}
+  html[data-track="class"] .mood .mood-ic{font-size:clamp(44px,4.6vw,72px)}
+  html[data-track="class"] .mood .mood-name{font-size:clamp(20px,2vw,28px)}
+  html[data-track="class"] .mood .mood-desc{font-size:clamp(12px,1vw,15px)}
+  html[data-track="class"] .station-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  @media (min-width:900px){html[data-track="class"] .station-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+  html[data-track="class"] .station-btn{min-height:142px}
+  html[data-track="class"] .station-btn span{font-size:clamp(36px,4vw,56px)}
+  html[data-track="class"] .station-btn b{font-size:clamp(18px,1.7vw,24px)}
+  html[data-track="class"] .signal-tile{min-height:132px}
+  html[data-track="class"] .signal-tile .sig-ic{font-size:clamp(34px,3.6vw,48px)}
+  html[data-track="class"] .signal-tile b{font-size:clamp(15px,1.3vw,19px)}
+  html[data-track="class"] .vol-btns button{min-height:94px}
+  html[data-track="class"] .vol-btns button span{font-size:clamp(22px,2.2vw,30px)}
+  html[data-track="class"] .vol-btns button small{font-size:clamp(11px,.95vw,14px)}
+  html[data-track="class"] .check-item,
+  html[data-track="class"] .mission-item{min-height:62px;font-size:clamp(14px,1.2vw,17px)}
+  html[data-track="class"] .chip{font-size:clamp(14px,1.1vw,17px);min-height:48px}
+  html[data-track="class"] .choice{font-size:clamp(15px,1.2vw,18px);min-height:60px}
+  html[data-track="class"] .theater-face{font-size:clamp(64px,6vw,96px)}
+  html[data-track="class"] .theater-scene-text{font-size:clamp(16px,1.4vw,21px)}
+  html[data-track="class"] .tv-text{font-size:clamp(15px,1.3vw,19px)}
+  html[data-track="class"] .timer-time{font-size:clamp(34px,3.4vw,52px)}
+  html[data-track="class"] .nvc-story,
+  html[data-track="class"] .nvc-final-text{font-size:clamp(16px,1.3vw,20px)}
+  html[data-track="class"] .week-card h4{font-size:clamp(16px,1.3vw,20px)}
+  html[data-track="class"] .map-row b{font-size:clamp(15px,1.2vw,18px)}
+  /* 가정: 폰에서 편하게 */
+  html[data-track="home"] .step-panel{padding:12px;border-radius:22px}
+  html[data-track="home"] .step-body{gap:10px}
+  html[data-track="home"] .step-body .card{padding:12px}
+  @media (max-width:430px){
+    .ts-btn{min-height:80px;padding:10px 6px}
+    .ts-btn .ts-s{font-size:10.5px}
+    .step-panel{padding:12px}
+  }
+</style>
 </head>
 <body>
 <!-- viewctl-bar:start -->
@@ -504,17 +602,57 @@
   <button class="tts-main" id="ttsMain" type="button" title="이 화면을 한국어로 읽어 줘요">🔊 읽어 줘</button>
 </header>
 
-<nav class="tabs-wrap wrap" aria-label="앱 메뉴">
-  <div class="tabs" role="tablist">
-    <button class="tab on" data-tab="morning" role="tab" aria-selected="true" type="button"><span>☀️</span> 아침 열기</button>
-    <button class="tab" data-tab="deul" role="tab" aria-selected="false" type="button"><span>👂</span> 들</button>
-    <button class="tab" data-tab="eo" role="tab" aria-selected="false" type="button"><span>💛</span> 어</button>
-    <button class="tab" data-tab="bom" role="tab" aria-selected="false" type="button"><span>🌸</span> 봄</button>
-    <button class="tab" data-tab="teacher" role="tab" aria-selected="false" type="button"><span>👩‍🏫</span> 선생님 자료</button>
+<section class="track-switch wrap" id="trackSwitch" aria-label="사용 모드 선택">
+  <div class="ts-btns" role="group" aria-label="교실 모드와 가정 모드">
+    <button type="button" class="ts-btn" data-track="class" aria-pressed="false">
+      <span class="ts-ic" aria-hidden="true">🏫</span>
+      <span class="ts-t">교실에서</span>
+      <span class="ts-s">선생님 전자칠판 · 손으로 참여</span>
+    </button>
+    <button type="button" class="ts-btn" data-track="home" aria-pressed="false">
+      <span class="ts-ic" aria-hidden="true">🏠</span>
+      <span class="ts-t">집에서</span>
+      <span class="ts-s">엄마·아빠랑 · 폰으로 3~5분</span>
+    </button>
   </div>
-</nav>
+  <p class="ts-hint" id="tsHint">선생님은 앞 큰 화면에 띄워 두고, 아이들은 기기 없이 실물 카드·몸놀이·손 신호로 참여해요.</p>
+</section>
 
-<main class="wrap">
+<section class="track-view wrap" id="trackView" aria-label="수업 흐름" hidden>
+  <div class="step-rail" id="stepRail" role="tablist" aria-label="단계 선택"></div>
+  <article class="step-panel" id="stepPanel">
+    <div class="step-head">
+      <div class="step-badge" id="stepBadge" aria-hidden="true">☀️</div>
+      <div class="step-titlewrap">
+        <h2 class="step-title" id="stepTitle">아침 열기</h2>
+        <p class="step-sub" id="stepSub"></p>
+      </div>
+      <button type="button" class="tts-main step-say" id="stepSay">🔊 읽어 주기</button>
+    </div>
+    <div class="step-body" id="stepBody"></div>
+    <div class="step-nav">
+      <button type="button" class="sn-btn" id="stepPrev">◀ 이전</button>
+      <span class="step-pos" id="stepPos">1 / 6</span>
+      <button type="button" class="sn-btn primary" id="stepNext">다음 단계 ▶</button>
+    </div>
+  </article>
+</section>
+
+<div id="extraCards" hidden>
+  <div class="card span2" id="card-habits" data-say="오늘의 습관. 오늘 함께 연습할 습관 세 가지예요. 선생님이 하나씩 읽고, 아이들은 몸으로 따라 해요.">
+    <div class="card-head"><h3>🌟 오늘의 습관</h3><button class="speak" type="button" aria-label="읽어 주기">🔊</button></div>
+    <p class="card-note" id="habitNote">오늘 함께 연습할 습관 세 가지예요. 하나씩 읽고, 몸으로 따라 해 봐요.</p>
+    <ul class="habit-list" id="habitList"></ul>
+    <div class="row-btns"><button class="big-btn green-btn" id="habitSpeak" type="button">🔊 오늘의 습관 읽어 주기</button></div>
+  </div>
+  <div class="card span2" id="card-homehelp" data-say="다국어 학교생활 도움 말. 부모님이 선생님께 전하고 싶은 말을 한국어, 영어, 베트남어, 중국어로 들을 수 있어요.">
+    <div class="card-head"><h3>🗣️ 다국어 학교생활 도움 말</h3><button class="speak" type="button" aria-label="읽어 주기">🔊</button></div>
+    <p class="card-note">부모님이 선생님께 전하고 싶은 말이에요. 언어를 누르면 그 나라 말로 바로 읽어 줘요.</p>
+    <div id="homeHelpList"></div>
+  </div>
+</div>
+
+<main class="wrap" id="legacyMain">
 
   <!-- ================= ☀️ 아침 열기 ================= -->
   <section id="tab-morning" class="tab-panel on" role="tabpanel" data-say="아침 열기. 오늘 등교할 때 기분은 어떤가요? 햇살, 구름, 비, 번개 중에서 오늘 마음 날씨를 골라 보세요. 비나 번개를 고르면 일분 숨 고르기 풍선이 저절로 열려요.">
@@ -1299,17 +1437,14 @@
     if(id === 'balloonOverlay') pauseBalloon(true);
   }
 
-  /* ===== 탭 & 해시(QR/NFC) ===== */
+  /* ===== 탭(옛 QR 주소) → 투트랙 단계 연결 ===== */
   var TABS = ['morning', 'deul', 'eo', 'bom', 'teacher'];
   var currentTab = 'morning';
+  var TAB_TRACK = { morning:['class', 1], deul:['class', 2], eo:['class', 3], bom:['class', 5], teacher:['class', 6] };
   function switchTab(id, opts){
-    if(TABS.indexOf(id) < 0) id = 'morning';
-    $$('.tab-panel').forEach(function(p){ p.classList.toggle('on', p.id === 'tab-' + id); });
-    $$('.tab').forEach(function(b){ var on = b.getAttribute('data-tab') === id; b.classList.toggle('on', on); b.setAttribute('aria-selected', on ? 'true' : 'false'); });
-    currentTab = id;
-    if(!opts || !opts.noHash){ try{ history.replaceState(null, '', '#tab=' + id); }catch(e){} }
-    if(!opts || !opts.keepScroll){ try{ window.scrollTo(0, 0); }catch(e){} }
-    if(id === 'bom'){ setTimeout(layoutWheel, 60); }
+    var m = TAB_TRACK[id] || ['class', 1];
+    goTrack(m[0], m[1] - 1, { noHash: !!(opts && opts.noHash), keepScroll: !!(opts && opts.keepScroll) });
+    currentTab = (TABS.indexOf(id) >= 0) ? id : 'morning';
   }
   function focusCard(id){
     var el = document.getElementById(id); if(!el) return;
@@ -1327,7 +1462,7 @@
     if(closeBtn){
       var oid = closeBtn.getAttribute('data-close');
       closeOverlay(oid);
-      if(oid === 'stationOverlay'){ try{ history.replaceState(null, '', '#tab=deul'); }catch(err){} }
+      if(oid === 'stationOverlay'){ try{ history.replaceState(null, '', '#mode=class&step=2'); }catch(err){} }
       return;
     }
     var sp = t.closest('.speak');
@@ -1340,7 +1475,11 @@
     if(langRow){ speak(langRow.getAttribute('data-say-text'), langRow.getAttribute('data-say-lang'), {rate:0.92}); return; }
   });
   var ttsMain = $('#ttsMain');
-  if(ttsMain){ ttsMain.addEventListener('click', function(){ var p = document.getElementById('tab-' + currentTab); if(p) speak(p.getAttribute('data-say')); }); }
+  if(ttsMain){ ttsMain.addEventListener('click', function(){
+    var s = (TRACKS[trackState.mode] && TRACKS[trackState.mode].steps[trackState.idx]) || null;
+    if(s){ speak(s.say); return; }
+    var p = document.getElementById('tab-' + currentTab); if(p) speak(p.getAttribute('data-say'));
+  }); }
   document.addEventListener('keydown', function(e){
     if(e.key === 'Escape'){ $$('.overlay.open').forEach(function(o){ closeOverlay(o.id); }); }
   });
@@ -2187,15 +2326,15 @@
 
   /* ===== 선생님 자료: QR 링크 · 전자칠판 · 칠판 모드 ===== */
   var QR_LINKS = [
-    {h:'#station=morning', label:'☀️ 아침 열기'},
+    {h:'#mode=class&step=1', label:'☀️ 아침 열기 (교실)'},
     {h:'#station=toilet', label:'🚻 화장실'},
     {h:'#station=lunch', label:'🍚 급식실'},
-    {h:'#station=desk', label:'🪑 책상 정리'},
-    {h:'#station=closing', label:'🎒 하교 가방'},
-    {h:'#tab=deul', label:'👂 들'},
-    {h:'#tab=eo', label:'💛 어'},
-    {h:'#tab=bom', label:'🌸 봄'},
-    {h:'#tab=teacher', label:'👩‍🏫 선생님 자료'}
+    {h:'#station=clinic', label:'🩹 보건실'},
+    {h:'#station=hall', label:'🚶 복도'},
+    {h:'#mode=class&step=4', label:'⏱️ 쉬는 시간 타이머'},
+    {h:'#mode=home&step=1', label:'🏠 집에서 모드'},
+    {h:'#mode=home&step=2', label:'🎒 내일 가방 싸기'},
+    {h:'#mode=class&step=6', label:'👩‍🏫 선생님 자료'}
   ];
   function baseUrl(){ return location.href.split('#')[0]; }
   function renderQR(){
@@ -2236,11 +2375,11 @@
     try{ var p = req.call(el); if(p && p.catch) p.catch(function(){}); }catch(e){}
   }
   $('#boardMorning').addEventListener('click', function(){
-    switchTab('morning'); setTimeout(function(){ focusCard('moodGrid'); goFull(); }, 60);
+    goTrack('class', 0, {keepScroll:true}); setTimeout(function(){ focusCard('card-moodwrap'); goFull(); }, 60);
     speak('좋은 아침이에요! 오늘 마음 날씨를 골라 볼까요?');
   });
   $('#boardClosing').addEventListener('click', function(){
-    switchTab('deul'); setTimeout(function(){ focusCard('card-closing'); goFull(); }, 60);
+    goTrack('home', 1, {keepScroll:true}); setTimeout(function(){ focusCard('card-closing'); goFull(); }, 60);
     speak('오늘 하루 수고했어요! 가방을 챙기고, 내일 또 만나요!');
   });
   var boardCanvasEl = $('#boardCanvas'), bCtx = null, bDrawing = false, bColor = '#FFFFFF';
@@ -2270,28 +2409,236 @@
     if(g) switchTab(g.getAttribute('data-goto-tab'));
   });
 
-  /* ===== QR / NFC 해시 라우팅 ===== */
+  /* ===== 투트랙: 🏫 교실(선생님 전자칠판) · 🏠 가정(부모님과 함께) ===== */
+  var TRACKS = {
+    class: {
+      label:'교실에서',
+      hint:'선생님은 앞 큰 화면(전자칠판·TV)에 띄워 두고, 아이들은 기기 없이 실물 카드·몸놀이·손 신호로 참여해요. 위 단계를 차례로 누르면 한 차시 수업이 그대로 흐릅니다.',
+      steps:[
+        { id:'morning', ic:'☀️', short:'아침', title:'아침 열기', sub:'등교 마음 날씨 · 오늘의 습관',
+          say:'아침 열기. 오늘 등교할 때 기분은 어떤 날씨인가요? 햇살, 구름, 비, 번개 중에서 골라 보세요. 오늘의 습관 세 가지도 함께 읽어요.',
+          cards:['card-moodwrap','card-habits','card-balloon','card-hideout'] },
+        { id:'rules', ic:'👂', short:'교실 약속', title:'교실 약속 · 습관', sub:'소리 볼륨 0~3단계 · 조용한 손 신호 · 학교 공간 약속 · 반짝 허리',
+          say:'교실 약속과 습관. 소리 볼륨 영단계부터 삼단계까지, 조용한 손 신호, 화장실·급식실·보건실·복도 약속, 반짝 허리를 함께 익혀요.',
+          cards:['card-volume','card-signals','card-stations','card-posture'] },
+        { id:'heart', ic:'💛', short:'마음 통역', title:'마음 통역 · 갈등 룰렛 · 공감 극장', sub:'비언어 공감 극장 · NVC 마음 통역 · 갈등 해결 룰렛',
+          say:'마음 통역. 친구 표정과 몸짓을 읽는 공감 극장, 줄서기·연필·쉬는 시간 갈등을 다정한 부탁 말로 바꾸는 마음 통역, 갈등 해결 룰렛을 해 봐요.',
+          cards:['card-theater','card-nvc','card-roulette'] },
+        { id:'break', ic:'⏱️', short:'쉬는 시간', title:'쉬는 시간 10분 타이머', sub:'앞 3분 화장실·물 · 중간 6분 친구랑 놀이 · 마지막 1분 자리 정돈',
+          say:'쉬는 시간 십분 타이머. 앞 삼분은 화장실과 물 마시기, 중간 육분은 친구랑 놀기, 마지막 일분은 자리 정돈과 준비물 챙기기예요.',
+          cards:['card-timer'] },
+        { id:'closing', ic:'🌸', short:'하교', title:'하교 스마일 뉴스 & 꽃밭', sub:'오늘의 스마일 뉴스 방송국 · 우리 반 꽃밭 미션',
+          say:'하교 시간. 오늘 고마운 친구와 이유를 골라 스마일 뉴스를 틀고, 오늘 해낸 미션으로 꽃밭에 꽃을 피워요.',
+          cards:['card-news','card-garden'] },
+        { id:'board', ic:'🖍️', short:'선생님 자료', title:'칠판 판서 · 3월 로드맵 · 22개정 연계표', sub:'전자칠판 원클릭 · 교실 QR · 입학초기적응 1~4주 · 『학교』 연계표',
+          say:'선생님 자료. 전자칠판 원클릭과 칠판 판서, 삼월 입학초기적응 사주 로드맵, 이천이십이 개정 학교 교과 연계표, 교실 QR 링크가 있어요.',
+          cards:['card-board','card-roadmap','card-map','card-qr'] }
+      ]
+    },
+    home: {
+      label:'집에서',
+      hint:'하교 후 부모님이 폰으로 켜서 아이와 3~5분 대화하며 복습해요. 아이 손에 폰을 쥐여 주기보다 함께 보고 함께 눌러 주세요.',
+      steps:[
+        { id:'mood', ic:'①', short:'마음', title:'오늘 학교 마음 어땠어?', sub:'마음 날씨 · 1분 숨 고르기 풍선 · 비밀 아지트',
+          say:'오늘 학교에서 마음이 어땠는지 물어봐 주세요. 마음 날씨를 함께 고르고, 답답했다면 일분 숨 고르기 풍선을 같이 불어 봐요.',
+          cards:['card-moodwrap','card-balloon','card-hideout'] },
+        { id:'bag', ic:'②', short:'가방 싸기', title:'내일 가방 싸기 & 준비물 3총사', sub:'책·연필·지우개 · 하교 1분 가방 싸기 · 책상 정리',
+          say:'내일 가방 싸기. 책, 연필, 지우개 세 총사와 물통·알림장을 함께 확인하고, 책상과 사물함도 쓱싹 정리해요.',
+          cards:['card-supplies','card-closing','card-cleanup'] },
+        { id:'praise', ic:'③', short:'칭찬 도장', title:'오늘의 집 칭찬 도장판 & 스마일 꽃밭', sub:'집에서 잘한 일 별 도장 · 스마일 꽃밭',
+          say:'오늘 집에서 잘한 일에 별 도장을 찍어 주세요. 스마일 미션을 해내면 우리 반 꽃밭에 꽃이 한 송이 피어요.',
+          cards:['card-home','card-garden'] },
+        { id:'play', ic:'④', short:'놀이 복습', title:'엄마랑 놀이 복습', sub:'말풍선 기다리기 · 비언어 공감 퀴즈 · 마법 지우개 · 짝꿍 마주 보기',
+          say:'엄마랑 놀이 복습. 말풍선 기다리기 놀이로 끼어들지 않기를, 공감 극장으로 친구 마음 읽기를, 마법 지우개로 실수해도 괜찮음을 함께 해 봐요.',
+          cards:['card-listen','card-theater','card-eraser','card-pair'] },
+        { id:'lang', ic:'⑤', short:'다국어', title:'다국어 학교생활 도움 말', sub:'한국어 · English · Tiếng Việt · 中文 음성',
+          say:'다국어 학교생활 도움 말. 선생님께 전하고 싶은 말을 한국어, 영어, 베트남어, 중국어로 들을 수 있어요.',
+          cards:['card-homehelp'] }
+      ]
+    }
+  };
+  var trackState = { mode:'class', idx:0 };
+  var CARD_IDS = ['card-moodwrap','card-habits','card-homehelp','card-hideout','card-balloon',
+    'card-volume','card-listen','card-signals','card-stations','card-cleanup','card-supplies','card-posture','card-closing',
+    'card-theater','card-nvc','card-pair','card-roulette','card-eraser',
+    'card-garden','card-news','card-timer','card-home',
+    'card-board','card-qr','card-roadmap','card-map'];
+  var cardPool = null;
+
+  function ensureMoodCard(){
+    if(document.getElementById('card-moodwrap')) return;
+    var grid = document.getElementById('moodGrid');
+    if(!grid || !grid.parentNode) return;
+    var wrap = document.createElement('div');
+    wrap.className = 'card span2';
+    wrap.id = 'card-moodwrap';
+    wrap.setAttribute('data-say', '오늘 등교 마음 날씨. 햇살, 구름, 비, 번개 중에서 오늘 마음 날씨를 골라 보세요. 비나 번개를 고르면 일분 숨 고르기 풍선이 저절로 열려요.');
+    wrap.innerHTML = '<div class="card-head"><h3>☀️ 오늘 등교 마음 날씨</h3><button class="speak" type="button" aria-label="읽어 주기">🔊</button></div>'
+      + '<p class="card-note">오늘 학교에 오는 길, 내 마음은 어떤 날씨인가요? 그림을 눌러 보세요.</p>';
+    grid.parentNode.insertBefore(wrap, grid);
+    wrap.appendChild(grid);
+    var res = document.getElementById('moodResult');
+    if(res) wrap.appendChild(res);
+  }
+
+  /* 오늘의 습관 (날짜마다 세 가지) */
+  var HABIT_SETS = [
+    [['👋','먼저 인사해요','눈을 보고 "안녕하세요"'],['🚶','줄을 차례차례 서요','앞 친구와 한 팔 간격'],['🧹','쓴 것은 제자리에','연필은 필통, 책은 책꽂이']],
+    [['🙋','말하고 싶으면 손을 들어요','끼어들지 않고 기다려요'],['👂','친구 말을 끝까지 들어요','고개를 끄덕이며 들어요'],['🧼','화장실 다녀오면 손 씻기','비누로 삼십 초']],
+    [['🎒','준비물 세 총사','책·연필·지우개'],['🪑','반짝 허리로 앉아요','등은 곧게, 발은 바닥에'],['💛','다정한 말로 부탁해요','"이렇게 해 주면 좋겠어"']],
+    [['😊','울고 있는 친구를 위로해요','"괜찮아?" 한마디'],['🍚','급식실 약속을 지켜요','한 팔 간격, 감사 인사'],['📚','책 읽을 땐 0단계','숨소리만 들릴 만큼']],
+    [['🤝','"같이 놀래?" 하고 말 걸어요','먼저 손 내밀기'],['🧽','실수해도 괜찮아요','"다시 해 볼래!"'],['👟','복도에서는 천천히 걸어요','오른쪽으로 조용히']]
+  ];
+  var habitCur = [];
+  function renderHabits(){
+    var list = document.getElementById('habitList'); if(!list) return;
+    var d = new Date();
+    var day = Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000);
+    habitCur = HABIT_SETS[day % HABIT_SETS.length];
+    list.innerHTML = habitCur.map(function(h){
+      return '<li><span class="hb-em" aria-hidden="true">' + h[0] + '</span><span class="hb-t">' + esc(h[1]) + '<small>' + esc(h[2]) + '</small></span></li>';
+    }).join('');
+  }
+  var habitBtn = document.getElementById('habitSpeak');
+  if(habitBtn){ habitBtn.addEventListener('click', function(){ speak('오늘의 습관. ' + habitCur.map(function(h){ return h[1] + ', ' + h[2]; }).join('. ') + '.'); }); }
+
+  /* 가정: 다국어 학교생활 도움 말 */
+  var HOME_HELP = [
+    { when:'아침 등교', ko:'안녕하세요, 선생님. 오늘도 잘 부탁드립니다.', en:'Good morning, teacher. Thank you for looking after my child today.', vi:'Chào thầy cô ạ. Hôm nay mong thầy cô giúp đỡ cháu ạ.', zh:'老师，早上好。今天也拜托您了。' },
+    { when:'아이가 아플 때', ko:'아이가 몸이 아파서 오늘은 집에서 쉽니다.', en:'My child is sick and will rest at home today.', vi:'Cháu bị ốm nên hôm nay cháu nghỉ ở nhà ạ.', zh:'孩子身体不舒服，今天在家休息。' },
+    { when:'준비물 확인', ko:'내일 가방에 무엇을 챙겨야 하나요?', en:'What should my child bring to school tomorrow?', vi:'Ngày mai cháu cần mang gì đến trường ạ?', zh:'明天孩子需要带什么东西去学校？' },
+    { when:'상담 부탁', ko:'아이 이야기로 잠깐 상담드리고 싶어요.', en:'I would like to have a short talk about my child.', vi:'Tôi muốn trao đổi một chút về con ạ.', zh:'我想和您聊一聊孩子的情况。' }
+  ];
+  function renderHomeHelp(){
+    var box = document.getElementById('homeHelpList'); if(!box) return;
+    box.innerHTML = HOME_HELP.map(function(h, i){
+      return '<div class="hh-item"><p class="hh-when">' + esc(h.when) + '</p><p class="hh-ko">' + esc(h.ko) + '</p><div class="lang-list" id="hhLangs' + i + '"></div></div>';
+    }).join('');
+    HOME_HELP.forEach(function(h, i){ renderLangRows(document.getElementById('hhLangs' + i), h, 'ko'); });
+  }
+
+  function buildRail(){
+    var rail = document.getElementById('stepRail'); if(!rail) return;
+    var track = TRACKS[trackState.mode];
+    rail.innerHTML = track.steps.map(function(s, i){
+      var on = i === trackState.idx;
+      return '<button type="button" class="step-chip' + (on ? ' on' : '') + (i < trackState.idx ? ' done' : '') + '" role="tab" aria-selected="' + (on ? 'true' : 'false') + '" data-step="' + i + '"><span class="sc-n">' + (i + 1) + '</span>' + s.ic + ' ' + esc(s.short || s.title) + '</button>';
+    }).join('');
+    var cur = rail.querySelector('.step-chip.on');
+    if(cur && rail.scrollWidth > rail.clientWidth){ try{ rail.scrollLeft = Math.max(0, cur.offsetLeft - 12); }catch(e){} }
+  }
+
+  function placeStep(mode, idx){
+    var track = TRACKS[mode]; if(!track) return;
+    var step = track.steps[idx]; if(!step) return;
+    var body = document.getElementById('stepBody'); if(!body) return;
+    if(!cardPool){
+      cardPool = document.createElement('div');
+      cardPool.id = 'cardPool';
+      cardPool.hidden = true;
+      document.body.appendChild(cardPool);
+    }
+    CARD_IDS.forEach(function(id){
+      var el = document.getElementById(id);
+      if(el && el.parentNode !== cardPool) cardPool.appendChild(el);
+    });
+    body.innerHTML = '';
+    step.cards.forEach(function(id){
+      var el = document.getElementById(id);
+      if(el) body.appendChild(el);
+    });
+    var badge = document.getElementById('stepBadge'); if(badge) badge.textContent = step.ic;
+    var t = document.getElementById('stepTitle'); if(t) t.textContent = step.ic + ' ' + step.title;
+    var s = document.getElementById('stepSub'); if(s) s.textContent = step.sub;
+    var pos = document.getElementById('stepPos'); if(pos) pos.textContent = (idx + 1) + ' / ' + track.steps.length;
+    var prev = document.getElementById('stepPrev'), next = document.getElementById('stepNext');
+    if(prev) prev.disabled = idx === 0;
+    if(next){ next.disabled = idx >= track.steps.length - 1; next.textContent = idx >= track.steps.length - 1 ? '마지막 단계' : '다음 단계 ▶'; }
+    if(document.getElementById('wheel') && body.contains(document.getElementById('wheel'))){ setTimeout(layoutWheel, 60); }
+  }
+
+  function goTrack(mode, idx, opts){
+    if(!TRACKS[mode]) mode = 'class';
+    var view = document.getElementById('trackView');
+    if(!view) return;
+    ensureMoodCard();
+    var len = TRACKS[mode].steps.length;
+    idx = Math.max(0, Math.min(len - 1, parseInt(idx, 10) || 0));
+    trackState.mode = mode; trackState.idx = idx;
+    document.documentElement.setAttribute('data-track', mode);
+    view.hidden = false;
+    var btns = document.querySelectorAll('.ts-btn');
+    for(var i = 0; i < btns.length; i++){
+      btns[i].setAttribute('aria-pressed', btns[i].getAttribute('data-track') === mode ? 'true' : 'false');
+    }
+    var hint = document.getElementById('tsHint'); if(hint) hint.textContent = TRACKS[mode].hint;
+    placeStep(mode, idx);
+    buildRail();
+    if(!opts || !opts.noHash){ try{ history.replaceState(null, '', '#mode=' + mode + '&step=' + (idx + 1)); }catch(e){} }
+    if(!opts || !opts.keepScroll){ try{ window.scrollTo(0, 0); }catch(e){} }
+  }
+
+  var tsBtns = document.querySelectorAll('.ts-btn');
+  for(var tbi = 0; tbi < tsBtns.length; tbi++){
+    tsBtns[tbi].addEventListener('click', function(){
+      var m = this.getAttribute('data-track');
+      goTrack(m, 0);
+      speak(TRACKS[m].hint);
+    });
+  }
+  var railEl = document.getElementById('stepRail');
+  if(railEl){ railEl.addEventListener('click', function(e){
+    var b = e.target.closest ? e.target.closest('[data-step]') : null;
+    if(!b) return;
+    goTrack(trackState.mode, parseInt(b.getAttribute('data-step'), 10) || 0);
+  }); }
+  var prevEl = document.getElementById('stepPrev'), nextEl = document.getElementById('stepNext');
+  if(prevEl) prevEl.addEventListener('click', function(){ goTrack(trackState.mode, trackState.idx - 1); });
+  if(nextEl) nextEl.addEventListener('click', function(){ goTrack(trackState.mode, trackState.idx + 1); });
+  var stepSayEl = document.getElementById('stepSay');
+  if(stepSayEl) stepSayEl.addEventListener('click', function(){
+    var st = TRACKS[trackState.mode].steps[trackState.idx]; if(st) speak(st.say);
+  });
+  document.addEventListener('keydown', function(e){
+    if(e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    if(document.querySelector('.overlay.open')) return;
+    var tag = (e.target && e.target.tagName || '').toLowerCase();
+    if(tag === 'input' || tag === 'textarea' || (e.target && e.target.isContentEditable)) return;
+    goTrack(trackState.mode, trackState.idx + (e.key === 'ArrowRight' ? 1 : -1));
+  });
+
+  /* ===== QR / NFC 해시 라우팅 (#mode= / #step= / #station= / #tab= 호환) ===== */
   function applyHash(){
     var raw = location.hash.replace(/^#/, '');
     if(!raw) return false;
     var p = new URLSearchParams(raw);
-    var tab = p.get('tab'), station = p.get('station');
+    var mode = p.get('mode'), step = p.get('step'), tab = p.get('tab'), station = p.get('station');
     var handled = false;
     ['stationOverlay', 'helpOverlay', 'boardOverlay', 'hideoutOverlay'].forEach(function(oid){ var o = document.getElementById(oid); if(o && o.classList.contains('open')) o.classList.remove('open'); });
-    if(tab && TABS.indexOf(tab) >= 0){ switchTab(tab, {noHash:true}); handled = true; }
+    if(mode === 'class' || mode === 'home'){
+      goTrack(mode, (parseInt(step, 10) || 1) - 1, {noHash:true, keepScroll:true});
+      handled = true;
+    } else if(tab && TAB_TRACK[tab]){
+      var m = TAB_TRACK[tab];
+      goTrack(m[0], m[1] - 1, {noHash:true, keepScroll:true});
+      handled = true;
+    }
     if(station){
       handled = true;
-      if(STATIONS[station]){ switchTab('deul', {noHash:true}); openStation(station, true); }
-      else if(station === 'morning'){ switchTab('morning', {noHash:true}); setTimeout(function(){ focusCard('moodGrid'); }, 80); }
-      else if(station === 'desk'){ switchTab('deul', {noHash:true}); setTimeout(function(){ focusCard('card-cleanup'); }, 80); }
-      else if(station === 'closing'){ switchTab('deul', {noHash:true}); setTimeout(function(){ focusCard('card-closing'); }, 80); }
-      else { switchTab('deul', {noHash:true}); }
+      if(STATIONS[station]){ goTrack('class', 1, {noHash:true, keepScroll:true}); openStation(station, true); }
+      else if(station === 'morning'){ goTrack('class', 0, {noHash:true, keepScroll:true}); setTimeout(function(){ focusCard('card-moodwrap'); }, 80); }
+      else if(station === 'desk'){ goTrack('home', 1, {noHash:true, keepScroll:true}); setTimeout(function(){ focusCard('card-cleanup'); }, 80); }
+      else if(station === 'closing'){ goTrack('home', 1, {noHash:true, keepScroll:true}); setTimeout(function(){ focusCard('card-closing'); }, 80); }
+      else { goTrack('class', 1, {noHash:true, keepScroll:true}); }
     }
     return handled;
   }
   window.addEventListener('hashchange', applyHash);
 
   /* ===== 시작 ===== */
+  ensureMoodCard();
+  renderHabits();
+  renderHomeHelp();
   renderGarden(false);
   renderClean();
   renderTheater();
@@ -2302,11 +2649,12 @@
   layoutWheel();
   var sv = load('mood', null);
   if(sv && sv.date === todayKey() && MOODS[sv.mood]) showMood(sv.mood, true);
-  if(!applyHash()) switchTab('morning', {noHash:true, keepScroll:true});
+  if(!applyHash()) goTrack('class', 0, {noHash:true, keepScroll:true});
 
   /* 검증용 최소 상태 훅 (개인정보 없음) */
   window.__deul = {
-    state: function(){ return { tab: currentTab, garden: garden.length, view: document.documentElement.getAttribute('data-view'), modal: $$('.overlay.open').map(function(o){ return o.id; }) }; }
+    state: function(){ return { mode: trackState.mode, step: trackState.idx + 1, steps: TRACKS[trackState.mode].steps.length, cards: $$('#stepBody > *').map(function(el){ return el.id; }), garden: garden.length, view: document.documentElement.getAttribute('data-view'), modal: $$('.overlay.open').map(function(o){ return o.id; }) }; },
+    go: function(m, i){ goTrack(m, i); }
   };
 })();
 </script>
