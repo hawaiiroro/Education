@@ -366,18 +366,23 @@ body.travel-mode .wrap{max-width:none;padding:0}
    wave, a little bounce, a jump). One place decides which of these is
    on — setVoiceState — so nothing ever fights her walking, dancing or
    photo pose. */
-.friend-aura{position:absolute;left:50%;bottom:3%;width:min(80%,330px);aspect-ratio:1;
- transform:translateX(-50%) scale(.9);border-radius:50%;pointer-events:none;z-index:0;opacity:0;
- background:radial-gradient(circle,rgba(255,255,255,.55) 0 30%,rgba(255,236,170,.30) 52%,rgba(255,255,255,0) 74%);
- transition:opacity .45s ease,transform .6s ease;filter:blur(3px)}
+/* a soft light under her feet plus a glow that follows her photographed
+   silhouette (drop-shadow follows the cut-out PNG's alpha), so "she is
+   talking" / "she is listening" reads at a glance on any background —
+   no shape is ever drawn over her face */
+.friend-aura{position:absolute;left:-12%;right:-12%;top:74%;bottom:-8%;
+ border-radius:50%;pointer-events:none;z-index:0;opacity:0;filter:blur(6px);
+ background:radial-gradient(ellipse at 50% 60%,rgba(255,255,255,.75) 0%,rgba(255,214,110,.35) 45%,rgba(255,255,255,0) 82%);
+ transition:opacity .45s ease}
 .friend-body{position:relative;z-index:1}
-.friend-stage.speaking .friend-aura{opacity:1;animation:talkRing 1.8s ease-in-out infinite}
-.friend-stage.listening .friend-aura{opacity:.9;
- background:radial-gradient(circle,rgba(214,242,255,.6) 0 30%,rgba(120,205,255,.30) 54%,rgba(255,255,255,0) 76%);
- animation:listenRing 2.8s ease-in-out infinite}
-@keyframes talkRing{0%,100%{transform:translateX(-50%) scale(.92);opacity:.6}
- 50%{transform:translateX(-50%) scale(1.05);opacity:1}}
-@keyframes listenRing{0%,100%{transform:translateX(-50%) scale(.96)}50%{transform:translateX(-50%) scale(1.02)}}
+.friend-figure{transition:filter .45s ease}
+.friend-stage.speaking .friend-aura{opacity:.95}
+.friend-stage.listening .friend-aura{opacity:.8;
+ background:radial-gradient(ellipse at 50% 60%,rgba(255,255,255,.75) 0%,rgba(120,205,255,.38) 45%,rgba(255,255,255,0) 82%)}
+.friend-stage.speaking .friend-figure{
+ filter:drop-shadow(0 0 3px rgba(255,255,255,1)) drop-shadow(0 0 12px rgba(255,255,255,.9)) drop-shadow(0 0 32px rgba(255,150,40,.95))}
+.friend-stage.listening .friend-figure{
+ filter:drop-shadow(0 0 4px rgba(255,255,255,.95)) drop-shadow(0 0 18px rgba(30,168,255,1)) drop-shadow(0 0 40px rgba(150,225,255,.8))}
 /* talking: a small beat in the body, as if her words carry it */
 .friend-stage.speaking .friend-figure{animation:friendtalk 1.05s ease-in-out infinite}
 @keyframes friendtalk{0%,100%{transform:translateY(0) rotate(-.7deg)}
