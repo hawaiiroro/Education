@@ -824,7 +824,13 @@ body.travel-mode .wrap{max-width:none;padding:0}
   html[data-view="narrow"] .teacher-grid{grid-template-columns:1fr}
   html[data-view="narrow"] .flow-steps{grid-template-columns:1fr}
   body.travel-mode .viewbar{display:none}
-  @media (max-width:640px){.viewbar:before{font-size:12.5px}.vb-btn{font-size:11.5px;padding:6px 9px}}
+  .pill{white-space:nowrap}
+  @media (max-width:640px){
+   .viewbar:before{font-size:12.5px}.vb-btn{font-size:11.5px;padding:6px 9px}
+   .topbar{flex-wrap:wrap;row-gap:5px}
+   .topbar .pill{padding:7px 10px;font-size:12.5px}
+   .topbar .logo{height:36px;align-items:center}
+  }
 
 </style>
 <script>(function(){var v="wide";try{v=localStorage.getItem("pickle.view")||"wide";}catch(e){}document.documentElement.setAttribute("data-view",v==="narrow"?"narrow":"wide");})();</script>
