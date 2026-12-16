@@ -520,6 +520,9 @@
   .step-body{display:grid;gap:12px;grid-template-columns:minmax(0,1fr);margin-top:4px}
   @media (min-width:760px){.step-body{grid-template-columns:repeat(2,minmax(0,1fr))} .step-body>.span2{grid-column:1 / -1}}
   .step-body>.card{box-shadow:none;background:var(--bg-soft)}
+  .step-body>.card:only-child{grid-column:1 / -1}
+  html[data-track="home"] .step-body{grid-template-columns:minmax(0,1fr)}
+  html[data-track="home"] .step-body>.card{grid-column:1 / -1}
   .step-nav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px;flex-wrap:wrap}
   .step-nav .sn-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:52px;padding:10px 18px;border-radius:16px;border:2px solid var(--line);background:var(--bg-soft);font-weight:800;font-size:15px;cursor:pointer;box-shadow:0 3px 0 rgba(0,0,0,.08);color:var(--ink)}
   .step-nav .sn-btn.primary{background:linear-gradient(160deg,#2FB268,#1B7443);color:#fff;border-color:transparent}
@@ -2435,10 +2438,10 @@
           cards:['card-timer'] },
         { id:'closing', ic:'🌸', short:'하교', title:'하교 스마일 뉴스 & 꽃밭', sub:'오늘의 스마일 뉴스 방송국 · 우리 반 꽃밭 미션',
           say:'하교 시간. 오늘 고마운 친구와 이유를 골라 스마일 뉴스를 틀고, 오늘 해낸 미션으로 꽃밭에 꽃을 피워요.',
-          cards:['card-news','card-garden'] },
+          cards:['card-garden','card-news'] },
         { id:'board', ic:'🖍️', short:'선생님 자료', title:'칠판 판서 · 3월 로드맵 · 22개정 연계표', sub:'전자칠판 원클릭 · 교실 QR · 입학초기적응 1~4주 · 『학교』 연계표',
           say:'선생님 자료. 전자칠판 원클릭과 칠판 판서, 삼월 입학초기적응 사주 로드맵, 이천이십이 개정 학교 교과 연계표, 교실 QR 링크가 있어요.',
-          cards:['card-board','card-roadmap','card-map','card-qr'] }
+          cards:['card-roadmap','card-map','card-board','card-qr'] }
       ]
     },
     home: {
