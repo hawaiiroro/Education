@@ -2584,6 +2584,7 @@
     placeStep(mode, idx);
     buildRail();
     if(!opts || !opts.noHash){ try{ history.replaceState(null, '', '#mode=' + mode + '&step=' + (idx + 1)); }catch(e){} }
+    try{ localStorage.setItem(PK + 'track', mode); }catch(e){}
     if(!opts || !opts.keepScroll){ try{ window.scrollTo(0, 0); }catch(e){} }
   }
 
@@ -2658,7 +2659,11 @@
   layoutWheel();
   var sv = load('mood', null);
   if(sv && sv.date === todayKey() && MOODS[sv.mood]) showMood(sv.mood, true);
-  if(!applyHash()) goTrack('class', 0, {noHash:true, keepScroll:true});
+  if(!applyHash()){
+    var lastTrack = null;
+    try{ lastTrack = localStorage.getItem(PK + 'track'); }catch(e){}
+    goTrack(lastTrack === 'home' ? 'home' : 'class', 0, {noHash:true, keepScroll:true});
+  }
 
   /* 검증용 최소 상태 훅 (개인정보 없음) */
   window.__deul = {
