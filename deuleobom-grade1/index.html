@@ -504,6 +504,9 @@
   html[data-track="home"] .step-chip.on{background:linear-gradient(135deg,#DE6A2C,#F2A03E)}
   html[data-track="home"] .step-chip .sc-n{display:none}
   html[data-track="home"] .step-chip{padding:8px 14px}
+  /* 읽는 중 표시가 제목을 가리지 않게 도움 요청 바 위로 */
+  .tts-live{top:auto;bottom:calc(92px + env(safe-area-inset-bottom))}
+  .vb-toast{bottom:calc(146px + env(safe-area-inset-bottom))}
   .step-chip.done .sc-n{background:var(--green-l);border-color:var(--green);color:var(--green-d)}
   .step-panel{background:var(--card);border:1px solid var(--line);border-radius:26px;padding:14px;box-shadow:var(--shadow);margin-top:2px}
   .step-head{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap;margin-bottom:10px}
