@@ -4,8 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light">
+<meta name="description" content="초등 3~6학년 영어 교과서 핵심 표현으로 세계 현지 친구와 랜드마크를 함께 여행하며 말하는 영어 대화 웹앱">
 <link rel="icon" href="data:,">
-<title>로희 영어 여행 친구</title>
+<title>🌍 여행친구 — 초3~6학년 영어 여행 대화</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -313,6 +314,7 @@ body{padding-bottom:0}
    (drag / tilt / fullscreen), depth parallax, and the photoreal full-body
    friend walking in it with almost no UI on top. */
 body.travel-mode .topbar{display:none}
+body.travel-mode{overflow:hidden;height:100dvh}
 body.travel-mode .wrap{max-width:none;padding:0}
 #scr-travel .travel{border-radius:0;height:100dvh;box-shadow:none}
 .travel .bg{inset:-7%}
@@ -612,7 +614,7 @@ body.travel-mode .wrap{max-width:none;padding:0}
 .voice-preview{flex:none;background:var(--soft);color:#2b5d94;font-weight:900;
  border-radius:999px;padding:10px 14px;font-size:13.5px}
 .voice-note{font-size:12.5px;font-weight:700;color:#7a90b2;margin:9px 0 0;line-height:1.45}
-/* ===== the friend DOES what Rohee says: dance, swim, jump, wave,
+/* ===== the friend DOES what the student says: dance, swim, jump, wave,
    rock like a boat, pose for a photo, rest — her body answers too,
    not just her voice. Each act is a class on the friend stage. ===== */
 .friend-stage.act-dance .friend-figure{animation:actdance .42s ease-in-out infinite alternate}
@@ -639,7 +641,7 @@ body.travel-mode .wrap{max-width:none;padding:0}
 @keyframes acteat{from{transform:translateY(0) rotate(-2deg)}to{transform:translateY(6px) rotate(2deg)}}
 .friend-stage.act-look .friend-figure{animation:actlook 1.1s ease-in-out infinite alternate}
 @keyframes actlook{from{transform:translateX(-7px) rotate(-2.4deg)}to{transform:translateX(7px) rotate(2.4deg)}}
-/* guiding Rohee around the place: she walks ahead into the scene while
+/* guiding the student around the place: she walks ahead into the scene while
    the background drifts past, then stops and looks back at what she
    is showing her — a walk-through scene change, never a cut */
 .friend-stage.guiding .shadow{animation:shadowwalk .38s ease-in-out infinite alternate}
@@ -723,22 +725,139 @@ body.travel-mode .wrap{max-width:none;padding:0}
  .note-privacy{display:none}
 }
 </style>
+<style>
+/* ===== v24: 학년·도움말·랜드마크 목표·선생님 자료 ===== */
+#scr-level,#scr-teacher,#scr-passport,#scr-parent,#scr-notebook{overflow-y:auto;min-height:0;-webkit-overflow-scrolling:touch}
+.goalchip{position:absolute;left:12px;top:calc(66px + env(safe-area-inset-top,0px));z-index:8;display:inline-flex;align-items:center;gap:6px;background:rgba(10,35,70,.55);color:#fff;backdrop-filter:blur(4px);border-radius:999px;padding:6px 12px;font-size:12.5px;font-weight:800;max-width:calc(100% - 24px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:0}
+.goalchip b{font-family:"Jua";font-weight:400;font-size:14px}
+.goalchip .g-grade{background:var(--sun);color:#6b4e00;border-radius:999px;padding:1px 8px;font-size:11.5px;font-weight:900;font-family:"Noto Sans KR"}
+.help-toggle{font-size:21px;line-height:1}
+.help-panel{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(170px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));width:min(92vw,560px);max-height:46%;overflow:auto;z-index:9;background:rgba(255,255,255,.97);border-radius:22px;padding:14px 16px;box-shadow:0 14px 30px rgba(0,40,90,.38);display:none}
+.help-panel.on{display:block}
+.help-panel h4{margin:0 24px 4px 0;font-family:"Jua";font-size:17px;color:#174a7c;font-weight:400;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.help-panel .hp-grade{background:#eaf6ff;color:#1d5fa8;border-radius:999px;font-size:12px;font-weight:900;padding:3px 10px;font-family:"Noto Sans KR"}
+.help-panel .hp-model{background:#fff7d6;border-radius:14px;padding:9px 12px;margin:6px 0}
+.help-panel .hp-model b{display:block;font-size:17px;font-weight:900;color:#1d3f6e;line-height:1.35}
+.help-panel .hp-model span{font-size:13px;color:#7a6a2a;font-weight:700}
+.help-panel .hp-core{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 4px}
+.hp-chip{display:inline-block;background:#eef6ff;border-radius:12px;padding:6px 10px;font-size:13px;font-weight:800;color:#24466f;box-shadow:0 2px 0 #d7e6f7;line-height:1.35}
+.hp-chip small{display:block;font-weight:700;color:#7a90b2;font-size:11px}
+.help-panel .hp-quick{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.help-panel .qr{background:linear-gradient(180deg,#5fc6ff,#2b93e8);color:#fff;font-weight:900;font-size:14.5px;padding:10px 14px;border-radius:999px;box-shadow:0 4px 0 #1c6fb8;font-family:"Jua";letter-spacing:.01em}
+.help-panel .qr:active{transform:translateY(3px);box-shadow:0 1px 0 #1c6fb8}
+.help-close{position:absolute;right:10px;top:8px;background:#eef6ff;color:#2b5d94;font-weight:900;border-radius:999px;padding:6px 12px;font-size:12.5px;min-height:32px}
+/* 학년 선택 화면 */
+.grade-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:920px;margin:6px auto 0}
+.grade-card{background:#fff;border-radius:24px;padding:14px 10px 12px;text-align:center;box-shadow:0 7px 0 #d7e6f7,0 16px 28px rgba(50,110,180,.16);border:3px solid transparent;transition:transform .15s;min-height:44px}
+.grade-card:active{transform:scale(.97)}
+.grade-card.sel{border-color:var(--sun);box-shadow:0 7px 0 #f0d98a,0 16px 28px rgba(180,140,0,.25)}
+.grade-card .gbadge{display:inline-grid;place-items:center;width:54px;height:54px;border-radius:50%;font-family:"Jua";font-size:24px;color:#fff;background:linear-gradient(180deg,#5fc6ff,#2b93e8);box-shadow:0 5px 0 #1c6fb8}
+.grade-card:nth-child(2) .gbadge{background:linear-gradient(180deg,#5fe3bb,#25b98a);box-shadow:0 5px 0 #189a6e}
+.grade-card:nth-child(3) .gbadge{background:linear-gradient(180deg,#ffb84d,#ff8a3c);box-shadow:0 5px 0 #d96a1e}
+.grade-card:nth-child(4) .gbadge{background:linear-gradient(180deg,#b39bff,#8b7cf6);box-shadow:0 5px 0 #6a5bd6}
+.grade-card b{display:block;font-family:"Jua";font-size:22px;margin-top:8px;font-weight:400}
+.grade-card span{display:block;font-size:11.5px;font-weight:800;color:#6b83a5;margin-top:2px;line-height:1.3;word-break:keep-all}
+.grade-detail{max-width:920px;margin:14px auto 0;background:#fff;border-radius:24px;padding:16px 18px;box-shadow:0 7px 0 #d7e6f7,0 16px 28px rgba(50,110,180,.15)}
+.grade-detail .gd-head,.tcard .gd-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.grade-detail .gd-head b,.tcard .gd-head b{font-family:"Jua";font-size:24px;color:#174a7c;font-weight:400}
+.grade-detail .gd-head span,.tcard .gd-head span{font-weight:800;color:#5b759c;font-size:14px}
+.grade-detail .gd-cols{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:10px}
+.grade-detail h5{margin:0 0 6px;font-size:13.5px;font-weight:900;color:#1d5fa8}
+.grade-detail .gd-ex,.tcard .gd-ex{margin-top:10px;font-weight:800;color:#1d3f6e;background:#fff7d6;border-radius:14px;padding:9px 12px;font-size:14px}
+.grade-detail .gd-std,.tcard .gd-std{font-size:11.5px;color:#7a90b2;font-weight:700;line-height:1.55;margin-top:8px}
+/* 선생님 자료 화면 */
+.teacher-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.tcard{background:#fff;border-radius:22px;padding:14px 16px;box-shadow:0 7px 0 #d7e6f7,0 14px 22px rgba(50,110,180,.12)}
+.tcard h4{margin:0 0 8px;font-family:"Jua";font-size:20px;color:#174a7c;font-weight:400}
+.tcard ul{margin:0;padding-left:18px;font-weight:700;font-size:13px;color:#3f5e86;line-height:1.62}
+.tcard p{margin:4px 0;font-weight:700;font-size:13px;color:#3f5e86;line-height:1.6}
+.grade-tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+.grade-tabs button{background:#eef6ff;color:#2b5d94;font-weight:900;border-radius:999px;padding:9px 16px;font-size:14px}
+.grade-tabs button.on{background:#2b93e8;color:#fff;box-shadow:0 4px 0 #1c6fb8}
+.cur-table-wrap{overflow-x:auto;max-width:100%}
+.cur-table{width:100%;border-collapse:collapse;min-width:480px;font-size:13px}
+.cur-table th,.cur-table td{border-bottom:1px solid #dbe9f7;padding:8px 10px;text-align:left;vertical-align:top}
+.cur-table th{color:#1d5fa8;font-weight:900;font-size:12.5px;white-space:nowrap}
+.cur-table td b{font-weight:900;color:#1d3f6e}
+.cur-table td span{display:block;color:#7a90b2;font-weight:700;font-size:12px}
+.flow-steps{display:grid;grid-template-columns:1fr;gap:10px;margin-top:8px}
+.flow-step{background:#f3f9ff;border-radius:16px;padding:10px 12px}
+.flow-step b{display:block;font-family:"Jua";color:#174a7c;font-size:16px;font-weight:400}
+.flow-step span{display:block;font-size:12px;font-weight:700;color:#4a6a94;line-height:1.5;margin-top:3px}
+.record-list{display:flex;flex-direction:column;gap:8px}
+.record-item{background:#f3f9ff;border-radius:14px;padding:10px 12px;font-weight:800;font-size:13px;color:#2b4d78;word-break:keep-all}
+.record-item small{display:block;color:#7a90b2;font-weight:700;font-size:11.5px;margin-top:3px;line-height:1.5}
+@media(max-width:640px){
+ .grade-grid{grid-template-columns:repeat(2,1fr);gap:10px}
+ .grade-detail .gd-cols{grid-template-columns:1fr}
+ .goalchip{top:calc(62px + env(safe-area-inset-top,0px));font-size:11.5px;padding:5px 10px}
+ .help-panel{bottom:calc(160px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));max-height:52%}
+}
+@media(min-width:720px){
+ .flow-steps{grid-template-columns:1fr 1fr}
+}
+</style>
+<!-- viewctl:start -->
+<style>
+
+  /* ===== 화면 폭·전체화면 조절 (viewctl · 여행친구) ===== */
+  :root{--page-max:100%;--vb-bg:linear-gradient(180deg,#2b93e8,#1c6fb8);--vb-ink:#ffffff;--vb-line:rgba(255,255,255,.28);--vb-on-bg:#ffffff;--vb-on-ink:#1c6fb8}
+  html[data-view="narrow"]{--page-max:560px}
+  .viewbar{position:sticky;top:0;z-index:90;display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;background:var(--vb-bg);color:var(--vb-ink);border-bottom:1px solid var(--vb-line);box-shadow:0 2px 12px rgba(20,60,110,.18);font-size:12px;font-family:"Noto Sans KR",system-ui,sans-serif}
+  .viewbar:before{content:"🌍 여행친구 · 초3~6학년 영어 여행";margin-right:auto;font-family:"Jua","Noto Sans KR",sans-serif;font-size:14px;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+  .vb-group{display:inline-flex;padding:2px;gap:2px;border-radius:999px;background:rgba(0,0,0,.16)}
+  .vb-btn{border:1px solid transparent;background:transparent;color:inherit;font:inherit;font-weight:800;font-size:12px;line-height:1;padding:7px 11px;border-radius:999px;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap;min-height:28px}
+  .vb-btn[aria-pressed="true"]{background:var(--vb-on-bg);color:var(--vb-on-ink);border-color:var(--vb-on-bg);box-shadow:0 2px 0 rgba(0,0,0,.14)}
+  .vb-btn:hover{background:rgba(255,255,255,.16)}
+  .vb-btn[aria-pressed="true"]:hover{background:var(--vb-on-bg)}
+  .vb-fs{border-color:var(--vb-line);background:rgba(255,255,255,.10);font-weight:700}
+  .vb-toast{position:fixed;left:50%;bottom:calc(94px + env(safe-area-inset-bottom));transform:translate(-50%,12px);background:rgba(16,36,64,.94);color:#fff;font-size:12.5px;font-weight:700;padding:10px 16px;border-radius:999px;max-width:calc(100% - 40px);text-align:center;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;z-index:99}
+  .vb-toast.on{opacity:1;transform:translate(-50%,0)}
+  .wrap{max-width:var(--page-max)}
+  .wrap{height:calc(100dvh - 41px)}
+  html[data-view] body.travel-mode .wrap{max-width:none;height:100dvh}
+  html[data-view="narrow"] .wrap{max-width:min(560px,100%)}
+  html[data-view="narrow"] .grade-grid{grid-template-columns:repeat(2,1fr)}
+  html[data-view="narrow"] .grade-detail .gd-cols{grid-template-columns:1fr}
+  html[data-view="narrow"] .friend-grid{grid-template-columns:1fr 1fr}
+  html[data-view="narrow"] .country-grid{grid-template-columns:repeat(4,1fr)}
+  html[data-view="narrow"] .teacher-grid{grid-template-columns:1fr}
+  html[data-view="narrow"] .flow-steps{grid-template-columns:1fr}
+  body.travel-mode .viewbar{display:none}
+  @media (max-width:640px){.viewbar:before{font-size:12.5px}.vb-btn{font-size:11.5px;padding:6px 9px}}
+
+</style>
+<script>(function(){var v="wide";try{v=localStorage.getItem("pickle.view")||"wide";}catch(e){}document.documentElement.setAttribute("data-view",v==="narrow"?"narrow":"wide");})();</script>
+<!-- viewctl:end -->
 </head>
 <body>
+<!-- viewctl-bar:start -->
+<div class="viewbar" role="group" aria-label="화면 보기 설정">
+  <div class="vb-group" role="group" aria-label="화면 폭">
+    <button type="button" class="vb-btn" data-view-set="wide" aria-pressed="true" title="화면 폭에 꽉 차게 보기">🖥️ 꽉차게</button>
+    <button type="button" class="vb-btn" data-view-set="narrow" aria-pressed="false" title="휴대폰 폭으로 좁게 보기">📱 기본폭</button>
+  </div>
+  <button type="button" class="vb-btn vb-fs" id="vbFull" aria-pressed="false" title="브라우저 안내줄까지 숨기고 전체화면">⛶ 전체화면</button>
+</div>
+<div class="vb-toast" id="vbToast" role="status" aria-live="polite"></div>
+<!-- viewctl-bar:end -->
+
 <div class="wrap">
  <div class="topbar">
-  <div class="logo"><span class="ball"></span><span class="logo-text">로희 영어 여행</span></div>
+  <div class="logo"><span class="ball"></span><span class="logo-text">🌍 여행친구 영어 여행</span></div>
+  <button class="pill" id="gradePill" data-nav="level" aria-label="학년 고르기">🎓 <span id="gradePillText">4학년</span></button>
   <button class="pill starpill" id="starPill" aria-label="모은 별">★ <span id="starCount">0</span></button>
   <button class="pill" data-nav="passport">여권</button>
   <button class="pill" data-nav="notebook">정리노트</button>
-  <button class="pill" data-nav="parent">부모 화면</button>
+  <button class="pill" data-nav="teacher">선생님 자료</button>
+  <button class="pill" data-nav="parent">학부모</button>
  </div>
 
  <!-- 0 globe -->
  <section class="screen on" id="scr-globe">
   <div class="hero">
    <h1>어디로 여행 갈까?</h1>
-   <p>지구본을 돌려서 가고 싶은 나라를 눌러봐!</p>
+   <p>지구본을 돌려서 가고 싶은 나라를 눌러봐! 학년을 고르면 내 수준에 맞는 영어로 여행해!</p>
   </div>
   <div class="globe-stage" id="globeStage">
    <canvas id="globe" width="900" height="900" aria-label="돌릴 수 있는 3D 지구본"></canvas>
@@ -751,24 +870,19 @@ body.travel-mode .wrap{max-width:none;padding:0}
  <section class="screen" id="scr-friend">
   <button class="backbtn" data-nav="globe">← 지구본으로</button>
   <h2 class="section-title" id="friendTitle">친구를 골라봐!</h2>
-  <p class="section-sub">모두 7살 친구야. 친구를 누르면 그 친구가 인사해줘. 다른 친구를 누르면 그 친구랑 얘기해!</p>
+  <p class="section-sub">모두 너랑 비슷한 나이의 현지 친구야. 친구를 누르면 그 친구가 인사해줘. 다른 친구를 누르면 그 친구랑 얘기해!</p>
   <div class="friend-grid" id="friendGrid"></div>
   <button class="bigcta" id="friendGoBtn">이 친구랑 여행 출발!</button>
  </section>
 
- <!-- level -->
+ <!-- grade (v24: 3~6학년 선택) -->
  <section class="screen" id="scr-level">
   <button class="backbtn" data-nav="friend">← 친구 다시 고르기</button>
-  <h2 class="section-title">별을 골라봐!</h2>
-  <p class="section-sub">별이 많을수록 문장이 조금 길어져. 단어는 계속 쉬워!</p>
-  <div class="stars-row" id="starsRow"></div>
-  <div class="level-card">
-   <div class="big" id="levelName">4단계 · Good!</div>
-   <p id="levelDesc"></p>
-   <p id="levelEx" style="color:#1d5fa8"></p>
-   <label class="lockrow"><input type="checkbox" id="levelLock"> 부모 잠금 (단계 고정하기)</label>
-  </div>
-  <button class="bigcta" id="startTrip">여행 출발!</button>
+  <h2 class="section-title">학년을 골라봐!</h2>
+  <p class="section-sub">학년마다 대화 난이도·문장 길이·어휘·도움말 표현이 달라져. 영어 교과서 핵심 표현으로 여행해!</p>
+  <div class="grade-grid" id="gradeGrid"></div>
+  <div class="grade-detail" id="gradeDetail"></div>
+  <button class="bigcta" id="startTrip">이 학년으로 여행 출발!</button>
  </section>
 
  <!-- travel -->
@@ -777,6 +891,7 @@ body.travel-mode .wrap{max-width:none;padding:0}
    <div class="bg" id="travelBg"></div>
    <div class="bg" id="travelBg2"></div>
    <div class="shade"></div>
+   <div class="goalchip" id="goalChip"><span class="g-grade" id="goalGrade">4학년</span> 🏁 오늘의 랜드마크 <b id="goalLandmark">자유의 여신상</b></div>
    <!-- scene = the real place + the friend only: no itinerary, no place text -->
    <div id="hotspots"></div>
    <button class="local-stage" id="localStage" aria-label="현지 사람에게 인사하기"><img id="localImg" alt=""><span class="shadow" style="display:block"></span><span class="local-name" id="localName"></span></button>
@@ -803,12 +918,14 @@ body.travel-mode .wrap{max-width:none;padding:0}
      <button class="mini icononly" id="tiltBtn" aria-label="기울여서 둘러보기" aria-pressed="false"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 5a7 7 0 1 1-6.3 4H3.5A9 9 0 1 0 12 3v3.2L16 2 12 5z" transform="rotate(90 12 12)"/></svg></button>
      <button class="mini icononly" id="fsBtn" aria-label="전체 화면으로 보기"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 4h6v2H6v4H4V4zm10 0h6v6h-2V6h-4V4zM4 14h2v4h4v2H4v-6zm14 0h2v6h-6v-2h4v-4z"/></svg></button>
    </div>
+   <div class="help-panel" id="helpPanel" role="dialog" aria-label="학년별 표현 도움말"></div>
    <div class="talkbar" id="talkBar">
     <div><span class="micnote" id="micNote">마이크를 누르고 말해줘</span></div>
     <div class="inputrow">
+     <button class="kbbtn help-toggle" id="helpBtn" aria-label="학년별 표현 도움말" aria-pressed="false">💡</button>
      <button class="kbbtn" id="kbBtn" aria-label="써서 말하기"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 6h18a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zm2 3v2h2V9H5zm4 0v2h2V9H9zm4 0v2h2V9h-2zm4 0v2h2V9h-2zM5 13v2h2v-2H5zm4 0v2h8v-2H9zm10 0v2h2v-2h-2z"/></svg></button>
      <button class="micbtn" id="micBtn" aria-label="마이크 켜기 끄기"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 14a3 3 0 0 0 3-3V6a3 3 0 1 0-6 0v5a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.9V21h2v-3.1A7 7 0 0 0 19 11h-2z"/></svg></button>
-     <input id="talkInput" placeholder="영어로 말해봐!" autocomplete="off">
+     <input id="talkInput" placeholder="영어로 말해봐! (또는 💡 도움말)" autocomplete="off">
      <button class="sendbtn" id="sendBtn">말하기</button>
     </div>
    </div>
@@ -827,11 +944,15 @@ body.travel-mode .wrap{max-width:none;padding:0}
  <!-- passport -->
  <section class="screen" id="scr-passport">
   <button class="backbtn" data-nav="globe">← 지구본으로</button>
-  <h2 class="section-title">로희의 여권</h2>
-  <p class="section-sub">나라 여행을 끝낼 때마다 도장이 찍혀. 도장 2개면 엄마가 스티커를 줘!</p>
+  <h2 class="section-title">나의 여권</h2>
+  <p class="section-sub">나라 여행을 끝낼 때마다 도장이 찍히고, 학년·함께한 친구·배운 표현이 학습 기록에 남아! 도장 2개마다 칭찬 스티커!</p>
   <div class="panel"><div class="passport-grid" id="passportGrid"></div></div>
   <div class="panel">
-   <h3 class="jua" style="font-size:22px;margin:0 0 10px">스티커북</h3>
+   <h3 class="jua" style="font-size:22px;margin:0 0 10px">학습 성취 기록</h3>
+   <div class="record-list" id="recordList"></div>
+  </div>
+  <div class="panel">
+   <h3 class="jua" style="font-size:22px;margin:0 0 10px">칭찬 스티커북</h3>
    <div class="sticker-row" id="stickerRow"><span style="color:#93a9c6">아직 스티커가 없어. 도장 2개를 모아봐!</span></div>
    <h3 class="jua" style="font-size:22px;margin:18px 0 10px">그리스 신 스티커</h3>
    <div class="sticker-row" id="godRow"><span style="color:#93a9c6">그리스에 가면 신 스티커를 모을 수 있어!</span></div>
@@ -847,20 +968,55 @@ body.travel-mode .wrap{max-width:none;padding:0}
   <div class="panel"><div class="note-grid" id="noteGrid"></div></div>
  </section>
 
+ <!-- teacher (v24: 교육자료전 수업 자료) -->
+ <section class="screen" id="scr-teacher">
+  <button class="backbtn" data-nav="globe">← 지구본으로</button>
+  <h2 class="section-title">선생님 자료</h2>
+  <p class="section-sub">교육자료전 수업 안내 · 2022 개정 교육과정 초등 영어 성취기준과 학년별 핵심 표현</p>
+  <div class="panel">
+   <div class="grade-tabs" id="teacherGradeTabs"></div>
+   <div id="teacherGradeBody"></div>
+  </div>
+  <div class="teacher-grid" style="margin-top:12px">
+   <div class="tcard">
+    <h4>🕐 40분 수업 흐름</h4>
+    <div class="flow-steps" id="flowSteps"></div>
+   </div>
+   <div class="tcard">
+    <h4>🎯 평가 · 성취 기록</h4>
+    <ul>
+     <li>여권 도장: 나라 여행 1개 완료마다 도장 1개, 학년·함께한 친구·날짜·배운 표현이 학습 성취 기록에 저장됩니다.</li>
+     <li>영어 정리노트: 학년 핵심 표현과 내가 직접 말한 문장을 듣고, 따라 말하기 녹음(3회 별)으로 발음을 스스로 점검합니다.</li>
+     <li>대화 분석: 학년별 질문(색·숫자·날씨·시간·가격·길·비교·경험·문화)에 아이가 마이크·타이핑·버튼으로 답한 횟수를 학부모 대시보드에서 확인합니다.</li>
+     <li>정의적 영역: 짧게 말해도 진심 어린 칭찬으로 자신감을 북돋고, 잡음·장난에는 다정하게 여행 대화로 이끕니다.</li>
+    </ul>
+   </div>
+   <div class="tcard">
+    <h4>🔐 개인정보 · 음성 안내</h4>
+    <ul>
+     <li>학생 이름·사진·학교 등 개인정보를 받지 않습니다. 모든 문구는 전국 초등학생 누구나 쓸 수 있는 일반화된 표현입니다.</li>
+     <li>음성 인식은 브라우저 SpeechRecognition, 말하기는 음성 합성(TTS), 녹음은 기기 안에서만 이뤄지며 서버로 보내거나 저장하지 않습니다.</li>
+     <li>마이크 권한이 없어도 타이핑 입력과 💡 도움말의 버튼 대답으로 똑같이 활동할 수 있습니다.</li>
+     <li>여권 도장·학년 선택만 이 브라우저(localStorage)에 남고, 학부모 대시보드에서 초기화할 수 있습니다.</li>
+    </ul>
+   </div>
+  </div>
+ </section>
+
  <!-- parent -->
  <section class="screen" id="scr-parent">
   <button class="backbtn" data-nav="globe">← 지구본으로</button>
-  <h2 class="section-title">부모 화면</h2>
+  <h2 class="section-title">학부모 대시보드</h2>
   <p class="section-sub">친구는 AI로 만든 가상의 친구예요. 실제 아이가 아니에요. 음성 원본은 저장하지 않고 요약만 보여줘요.</p>
   <div id="parentAlert"></div>
   <div class="panel">
    <div class="kv">
     <div><b id="kvTime">0분</b><span>오늘 대화 시간</span></div>
-    <div><b id="kvTalk">0번</b><span>로희가 말한 횟수</span></div>
+    <div><b id="kvTalk">0번</b><span>학생이 말한 횟수</span></div>
     <div><b id="kvStamp">0개</b><span>여권 도장</span></div>
-    <div><b id="kvLevel">4단계</b><span>지금 난이도</span></div>
+    <div><b id="kvLevel">4학년</b><span>지금 학년</span></div>
    </div>
-   <label class="lockrow" style="justify-content:flex-start"><input type="checkbox" id="parentLock"> 난이도 잠금 (자동으로 바뀌지 않게)</label>
+   <p class="voice-note" style="margin-top:6px">학년은 위의 🎓 학년 버튼에서 언제든 바꿀 수 있어요. 학년별 성취기준과 핵심 표현은 ‘선생님 자료’에서 볼 수 있어요.</p>
    <div id="stickerConfirm"></div>
   </div>
   <div class="panel">
@@ -880,7 +1036,7 @@ body.travel-mode .wrap{max-width:none;padding:0}
   </div>
  </section>
 
- <p class="footer-note">발음은 어느 나라 친구든 미국식 발음으로 또박또박 말해줘요 · 틀려도 지적하지 않고 예쁜 문장으로 다시 말해줘요 · v23</p>
+ <p class="footer-note">발음은 어느 나라 친구든 미국식 발음으로 또박또박 말해줘요 · 틀려도 지적하지 않고 예쁜 문장으로 다시 말해줘요 · 초3~6학년 교육과정 연계 · v24</p>
 </div>
 
 <div class="overlay" id="overlay">
@@ -989,12 +1145,12 @@ var LEVELS=[
 ["9단계 · Champion!","I think ~ 로 내 생각을 말해.","I think ice cream is yummy!"],
 ["10단계 · Super Star!","짧은 이야기를 3~4문장으로 말해.","Yesterday, I went to the park. I saw a big duck!"]];
 var RAPPORT=[
-["Do you like cute things?","귀여운 거 좋아해?"],
-["How is Roa today?","로아는 오늘 어때?"],
-["Do you play piano?","피아노 쳐?"],
-["What did you draw?","뭘 그렸어?"],
-["What did you see in Seoul?","서울에서 뭘 봤어?"],
-["Do you still have your animal hot pack?","동물 핫팩 아직 있어?"]];
+["What is your favorite color?","제일 좋아하는 색이 뭐야?"],
+["Do you have a pet?","키우는 동물 있어?"],
+["What do you like to do after school?","방과 후에 뭐 하는 거 좋아해?"],
+["What did you draw lately?","요즘 뭘 그렸어?"],
+["What is your favorite season?","제일 좋아하는 계절이 뭐야?"],
+["What makes you happy?","언제 제일 기뻐?"]];
 var GODS={2:["Athena","아테나","Minerva",
  [["Athena is very smart.","Do you like Athena or Zeus?"],
   ["In Rome, Athena is Minerva.","Which name do you like?"]]],
@@ -1011,7 +1167,7 @@ var PRAISE=["Nice.","Oh, I like that.","That made me smile.","Hee hee, good one.
    The friend picks a different angle on every visit to every landmark
    in all 13 countries — looking closely, listening/smelling, a little
    story, pretending together, a find-it game, a memory, a link to
-   Rohee's own life, or meeting the local person — so arriving at the
+   the student's own life, or meeting the local person — so arriving at the
    Taj Mahal, Big Ben or Boracay never sounds the same twice. */
 var PLACE_CHAT={
 usa:[
@@ -1098,11 +1254,103 @@ function placeDetail(c,idx){var d=(PLACE_CHAT[c.id]||[])[idx];
   senseQ:"What do you hear here?",story:"This is a special place in "+c.en+".",
   play:"look around together",find:"Can you find the "+s[2]+"?",choiceA:"the "+s[2],choiceB:"this place"}}
 
+/* ---------- v24: 초3~6학년 학년별 교육과정 데이터 ----------
+   2022 개정 교육과정 초등 영어 성취기준(3~4학년군 [4영01·02], 5~6학년군 [6영01·02])을
+   바탕으로 학년별 핵심 의사소통 표현과 대화 난이도를 나눈 것이다.
+   학년을 고르면 친구의 문장 길이·어휘·질문·도움말·정리노트 표현이 모두 그 학년에 맞춰진다. */
+var GRADE_KEY="travelfriend-grade-v1";
+var GRADE_DATA={
+ 3:{label:"3학년",level:2,age:9,title:"첫 영어, 반가워!",keywords:"인사 · 기분 · 사물 · 색깔 · 숫자",
+  summary:"인사·기분·사물·색깔·숫자를 짧은 문장으로",
+  desc:"한 단어나 두세 단어만으로도 충분해요. Hello! It's yellow. I'm happy. 처럼 짧게 말해 봐요. 친구가 천천히, 쉬운 낱말로 물어봐요.",
+  example:"Hello! I'm Mina. It's a yellow taxi. I like it!",
+  frames:["I'm ~.","It's ~.","I like ~.","I see ~."],
+  maxWords:18,maxSent:2,
+  standards:[
+   "[4영01-05] 쉽고 간단한 단어, 어구, 문장의 의미를 이해한다.",
+   "[4영01-06] 자기 주변 주제에 관한 담화의 주요 정보를 파악한다.",
+   "[4영02-01] 쉽고 간단한 단어, 어구, 문장을 강세, 리듬, 억양에 맞게 따라 말한다.",
+   "[4영02-04] 실물, 그림, 동작 등을 보고 쉽고 간단한 문장으로 말하거나 단어나 어구를 쓴다.",
+   "[4영02-05] 자신, 주변 사람이나 사물의 소개나 묘사를 쉽고 간단한 문장으로 말한다.",
+   "[4영02-07] 자신의 감정을 쉽고 간단한 문장으로 말한다.",
+   "[4영02-10] 의사소통 활동에 흥미와 자신감을 가지고 대화 예절을 지키며 참여한다."],
+  core:[
+   {en:"Hello! I'm Mina.",ko:"안녕! 나는 미나야.",fn:"인사하고 이름 말하기"},
+   {en:"How are you? — I'm happy.",ko:"기분이 어때? — 행복해.",fn:"기분 묻고 답하기"},
+   {en:"What's this? — It's a taxi.",ko:"이게 뭐야? — 택시야.",fn:"사물 이름 말하기"},
+   {en:"It's yellow.",ko:"노란색이야.",fn:"색깔 말하기"},
+   {en:"I see three lights.",ko:"불빛 세 개가 보여.",fn:"숫자 세기"},
+   {en:"I like it!",ko:"이거 좋아!",fn:"좋아하는 것 말하기"}]},
+ 4:{label:"4학년",level:4,age:10,title:"날씨·시간·음식·제안",keywords:"날씨 · 시간 · 음식 · 제안",
+  summary:"날씨, 시간, 음식, 함께 하자고 제안하기",
+  desc:"It's sunny. It's twelve o'clock. I want a burger. Let's go! 처럼 오늘의 날씨·시간·먹고 싶은 것·제안을 두 문장으로 말해 봐요.",
+  example:"It's sunny today. Let's ride the red bus!",
+  frames:["It's ~.","I want ~.","Let's ~.","Good idea!"],
+  maxWords:22,maxSent:2,
+  standards:[
+   "[4영01-06] 자기 주변 주제에 관한 담화의 주요 정보를 파악한다.",
+   "[4영02-01] 쉽고 간단한 단어, 어구, 문장을 강세, 리듬, 억양에 맞게 따라 말한다.",
+   "[4영02-05] 자신, 주변 사람이나 사물의 소개나 묘사를 쉽고 간단한 문장으로 말한다.",
+   "[4영02-06] 행동 지시를 쉽고 간단한 문장으로 말한다.",
+   "[4영02-07] 자신의 감정을 쉽고 간단한 문장으로 말한다.",
+   "[4영02-08] 자기 주변 주제에 관한 담화의 주요 정보를 묻거나 답한다.",
+   "[4영02-10] 의사소통 활동에 흥미와 자신감을 가지고 대화 예절을 지키며 참여한다."],
+  core:[
+   {en:"It's sunny today.",ko:"오늘 날씨가 화창해.",fn:"날씨 말하기"},
+   {en:"It's seven o'clock.",ko:"7시야.",fn:"시간 말하기"},
+   {en:"I want a burger.",ko:"햄버거 먹고 싶어.",fn:"먹고 싶은 음식 말하기"},
+   {en:"It's yummy!",ko:"맛있어!",fn:"음식 맛 표현하기"},
+   {en:"Let's ride the bus!",ko:"버스 타자!",fn:"함께 하자고 제안하기"},
+   {en:"Good idea!",ko:"좋은 생각이야!",fn:"제안에 답하기"}]},
+ 5:{label:"5학년",level:6,age:11,title:"길 찾기·가격·취미·계획",keywords:"길 찾기 · 가격 · 취미 · 계획",
+  summary:"길 묻기, 가격, 취미, 앞으로의 계획 말하기",
+  desc:"How can I get to ~? How much is it? I like ~ing. I'm going to ~. 처럼 길·가격을 묻고 취미와 계획을 문장으로 말해 봐요.",
+  example:"How can I get to the Taj Mahal? Go straight and turn left.",
+  frames:["How can I get to ~?","How much is it?","I like ~ing.","I'm going to ~."],
+  maxWords:30,maxSent:3,
+  standards:[
+   "[6영01-04] 일상생활 주제에 관한 담화나 글의 세부 정보를 파악한다.",
+   "[6영01-05] 일상생활 주제에 관한 담화나 글의 중심 내용을 파악한다.",
+   "[6영02-01] 간단한 단어, 어구, 문장을 강세, 리듬, 억양에 맞게 말한다.",
+   "[6영02-04] 주변 사람이나 사물을 간단한 문장으로 소개하거나 묘사한다.",
+   "[6영02-05] 주변 장소나 위치, 행동 순서나 방법을 간단한 문장으로 설명한다.",
+   "[6영02-06] 자신의 감정이나 의견, 경험이나 계획을 간단한 문장으로 표현한다.",
+   "[6영02-07] 일상생활 주제에 관한 담화나 글의 세부 정보를 간단한 문장으로 묻거나 답한다."],
+  core:[
+   {en:"How can I get to the museum?",ko:"박물관에 어떻게 가?",fn:"길 묻기"},
+   {en:"Go straight and turn left.",ko:"곧장 가서 왼쪽으로 돌아.",fn:"길 안내하기"},
+   {en:"How much is it? — It's five dollars.",ko:"얼마예요? — 5달러예요.",fn:"가격 묻고 답하기"},
+   {en:"I like taking pictures.",ko:"사진 찍는 걸 좋아해.",fn:"취미 말하기"},
+   {en:"I'm going to visit the tower tomorrow.",ko:"내일 탑에 갈 거야.",fn:"계획 말하기"},
+   {en:"Where is the ticket office?",ko:"매표소가 어디에 있어?",fn:"장소 위치 묻기"}]},
+ 6:{label:"6학년",level:9,age:12,title:"비교·경험·문화 소개",keywords:"비교 · 경험 · 문화 소개",
+  summary:"비교하기, 경험 말하기, 문화 소개하기",
+  desc:"The tower is taller than the statue. I have been to ~. This place is famous for ~. 처럼 비교하고, 겪은 일과 그 나라의 문화를 소개해 봐요.",
+  example:"The Eiffel Tower is taller than Big Ben. It is famous for its view.",
+  frames:["~ is -er than ~.","I have been to ~.","This place is famous for ~.","I think ~."],
+  maxWords:36,maxSent:3,
+  standards:[
+   "[6영01-05] 일상생활 주제에 관한 담화나 글의 중심 내용을 파악한다.",
+   "[6영01-10] 일상생활 주제나 문화에 관한 담화나 글을 포용의 태도로 듣거나 읽는다.",
+   "[6영02-01] 간단한 단어, 어구, 문장을 강세, 리듬, 억양에 맞게 말한다.",
+   "[6영02-04] 주변 사람이나 사물을 간단한 문장으로 소개하거나 묘사한다.",
+   "[6영02-05] 주변 장소나 위치, 행동 순서나 방법을 간단한 문장으로 설명한다.",
+   "[6영02-06] 자신의 감정이나 의견, 경험이나 계획을 간단한 문장으로 표현한다.",
+   "[6영02-07] 일상생활 주제에 관한 담화나 글의 세부 정보를 간단한 문장으로 묻거나 답한다."],
+  core:[
+   {en:"The tower is taller than the statue.",ko:"탑이 동상보다 더 높아.",fn:"비교해서 말하기"},
+   {en:"I have been to Busan.",ko:"나는 부산에 가 본 적이 있어.",fn:"경험 말하기"},
+   {en:"This place is famous for its view.",ko:"이곳은 경치로 유명해.",fn:"문화·장소 소개하기"},
+   {en:"Which do you like better, A or B?",ko:"A랑 B 중에 뭐가 더 좋아?",fn:"선호 비교하기"},
+   {en:"I think it's more beautiful than the picture.",ko:"사진보다 더 아름다운 것 같아.",fn:"의견 말하기"},
+   {en:"People here usually eat noodles for breakfast.",ko:"이곳 사람들은 보통 아침으로 국수를 먹어.",fn:"생활 문화 소개하기"}]}
+};
+
 </script>
 <script>
 "use strict";
 var $=function(s){return document.querySelector(s)};
-var state={country:null,friend:null,friendImg:"",friendGender:"girl",level:4,locked:false,stop:0,done:{},stamps:{},godStickers:{},stickers:0,pendingSticker:false,stars:0,talkCount:0,notes:[],noteRepeat:{},notePool:[],noteSeq:0,log:[],rapportIdx:0,goodStreak:0,quietStreak:0,startedAt:null,rested:false,lastSay:"",lastKo:"",who:"",visitedStops:{},
+var state={country:null,friend:null,friendImg:"",friendGender:"girl",grade:4,level:4,locked:true,stop:0,praiseBigBag:[],stampRecords:{},gmNow:"",done:{},stamps:{},godStickers:{},stickers:0,pendingSticker:false,stars:0,talkCount:0,notes:[],noteRepeat:{},notePool:[],noteSeq:0,log:[],rapportIdx:0,goodStreak:0,quietStreak:0,startedAt:null,rested:false,lastSay:"",lastKo:"",who:"",visitedStops:{},
  asked:{},qTrip:{},qFamilyTrip:{},qLastIntent:"",metPeople:{},hotTaps:{},praiseBag:[],lastPraise:"",lastQuestion:"",
  usedLines:{},pendingQ:null,lastTopic:"",sincePraise:0,depth:1,askedName:0,
  tripNo:0,freshMemory:{},rapportLeft:0,likes:[],lastUser:"",
@@ -1121,12 +1369,12 @@ function esc(s){return String(s).replace(/[&<>"']/g,function(m){return{"&":"&amp
    one intent, asked at most once in a trip. Recent intents are also
    kept in localStorage, so the next trip starts with different
    questions too. Every new question is chosen by pickQuestion from
-   candidates that fit the place, the situation, and Rohee's last
+   candidates that fit the place, the situation, and the student's last
    words: senses (hear / smell / feel), likes and choices, actions
    (closer / photo / count), memories, find-it games, feelings and
    comparisons — rotating families so the conversation stays a real
    back-and-forth, never the same question on loop. */
-var Q_KEY="rohee-questions-v1";
+var Q_KEY="travelfriend-questions-v2";
 var qEver=(function(){try{var raw=localStorage.getItem(Q_KEY);
  var arr=raw?JSON.parse(raw):null;
  if(arr&&Array.isArray(arr))return arr.filter(function(x){
@@ -1149,7 +1397,7 @@ function qIntent(q){var s=String(q||"").toLowerCase().replace(/\s+/g," ").trim()
  if(/do you like (it|that|this|them|here)\b/.test(s))return"like-it";
  if(/do you like .* or /.test(s))return"choice:"+s.replace(/^do you like /,"");
  if(/can you find/.test(s))return"find:"+s.replace(/^can you find /,"");
- if(/take a photo|photo for mommy|want a photo/.test(s))return"photo";
+ if(/take a photo|photo to show your class|want a photo/.test(s))return"photo";
  if(/go (a little )?closer|come closer/.test(s))return"closer";
  if(/shall we count|count with me|count them/.test(s))return"count";
  if(/say (hello|hi) to/.test(s))return"hello:"+s.replace(/.*say (hello|hi) to /,"");
@@ -1166,9 +1414,8 @@ function qIntent(q){var s=String(q||"").toLowerCase().replace(/\s+/g," ").trim()
  if(/shall we ride|want to ride|ride it/.test(s))return"ride";
  if(/can you draw|draw .* at home/.test(s))return"draw";
  if(/cutest thing/.test(s))return"cute-thing";
- if(/roa were here/.test(s))return"roa-here";
+ if(/best friend say/.test(s))return"friend-here";
  if(/song fits/.test(s))return"song-fits";
- if(/hot pack/.test(s))return"hotpack-link";
  if(/what shall we do|what do you want to do/.test(s))return"want-do";
  if(/want to open|shall we open/.test(s))return"open-it";
  if(/what sound does/.test(s))return"sound-of:"+s.replace(/^what sound does (the |a |an )?/,"");
@@ -1244,15 +1491,15 @@ function senseQuestions(d,s){
  return out}
 function playQ(d){
  return"Shall we "+d.play+(/together$/.test(d.play)?"?":" together?")}
-/* link this place to Rohee's own life */
-function roheeQuestions(c,s,d){
+/* link this place to the student's own life */
+function studentQuestions(c,s,d){
  return["Can you draw the "+s[2]+" at home?",
-  "If Roa were here, what would she see?",
-  "Would your hot pack like it here?",
+  "What would your best friend say about this place?",
   "What song fits this place?",
   "What is the cutest thing here?",
-  "Shall we take a photo for Mommy?",
-  "What colors would you paint here?"]}
+  "Shall we take a photo to show your class?",
+  "What colors would you paint here?",
+  "If you could take one thing home from here, what would it be?"]}
 /* every kind of question that fits standing in this place */
 function placeQuestions(c,s,d){
  return[choiceQ(d),d.find].concat(senseQuestions(d,s),[
@@ -1269,9 +1516,9 @@ function placeQuestions(c,s,d){
   "Shall we count together here?",
   "Have you seen a place like this before?",
   "What do you want to look at first?"],
-  roheeQuestions(c,s,d))}
+  studentQuestions(c,s,d)).concat(gradeQuestions(c,s,d))}
 /* ---------- stay alive: the screen must not go dark mid-chat ----------
-   Talking needs no touches for a while — Rohee listens, thinks, speaks
+   Talking needs no touches for a while — the student listens, thinks, speaks
    — so the phone's auto-lock used to dim and switch the screen off in
    the middle of a conversation. While she is travelling (or practising
    in the notebook) we hold a screen wake lock, re-take it whenever the
@@ -1363,6 +1610,7 @@ function show(id){
   if(wasTravel&&typeof stopSpeech==="function")stopSpeech()}
  document.body.classList.toggle("travel-mode",id==="travel");
  document.querySelectorAll(".screen").forEach(function(s){s.classList.remove("on")});$("#scr-"+id).classList.add("on");
+ try{window.scrollTo(0,0)}catch(e){}
  if(id==="passport")renderPassport(); if(id==="notebook")renderNotes(); if(id==="parent")renderParent();
  updateWakeLock(id)}
 document.querySelectorAll("[data-nav]").forEach(function(b){b.addEventListener("click",function(){show(b.getAttribute("data-nav"))})});
@@ -1713,34 +1961,57 @@ function lipTimeline(text){
  var s=String(text||""),frames=[],t=0;
  var quiet=/\b(shh|quiet|sleep|rest|tired|sad|scared|sorry|slowly)\b/i.test(s);
  var excited=/!/.test(s)||/\b(yay|wow|hooray|ta-da|come on|let'?s go)\b/i.test(s);
+ var question=/\?\s*$/.test(s.trim());
  var tokens=s.match(/[A-Za-z']+|[^A-Za-z']+/g)||[];
  var wordTotal=tokens.filter(function(tk){return/[A-Za-z]/.test(tk)}).length;
  var wordSeen=0,pos=0;
+ var STOPWORD=/^(a|an|the|to|of|in|on|at|and|or|but|is|am|are|was|were|be|do|does|did|it|its|this|that|these|those|my|your|our|his|her|their|we|you|they|he|she|i|me|us|them|can|could|will|would|shall|should|with|for|from|by|as|so|than|then|there|here|have|has|had|up|out|over|into)$/i;
+ var VOWEL=/^(AA|AE|AH|AO|AW|AY|EH|ER|EY|IH|IY|OW|OY|UH|UW)$/;
+ var h=0;for(var si=0;si<s.length;si++)h=(h*31+s.charCodeAt(si))%997;
+ var rhythmSeed=h%7;
+ /* v24: the mouth follows the rhythm and stress of real speech —
+    content words open a little wider and hold a beat longer, function
+    words are lighter and quicker, the first and last stressed words
+    lift, vowels carry the peak while consonants stay softer, and every
+    word starts with a short rest so syllables bounce instead of sliding.
+    A small per-word wobble keeps no two words looking the same. */
  tokens.forEach(function(tk){
   var at=pos;pos+=tk.length;
   if(!/[A-Za-z]/.test(tk)){
    var dur=0;
-   if(/[.!?]/.test(tk))dur=300;
-   else if(/[,;:]/.test(tk))dur=180;
-   else if(/\s/.test(tk))dur=70;
-   if(dur){frames.push({t:t,vis:"REST",dur:dur,at:at,amp:1});t+=dur}
+   if(/[.!?]/.test(tk))dur=question?230:310;
+   else if(/[,;:]/.test(tk))dur=170;
+   else if(/\s/.test(tk))dur=42+((wordSeen+rhythmSeed)%3)*10;
+   if(dur){frames.push({t:t,vis:"REST",dur:dur,at:at,amp:1,kind:"pause"});t+=dur}
    return}
   wordSeen++;
-  var amp=1;
-  if(excited||tk.length>2&&tk===tk.toUpperCase())amp=1.15;
-  else if(wordSeen===wordTotal&&wordTotal>2)amp=1.12;
-  if(quiet)amp*=0.85;
+  var lw=tk.toLowerCase().replace(/'s$/,"").replace(/[^a-z]/g,"");
+  var content=!STOPWORD.test(lw)&&lw.length>=3;
+  var stressed=content&&(lw.length>=5||wordSeen===1||wordSeen===wordTotal||(tk.length>2&&tk===tk.toUpperCase()));
+  var stress=content?1.06:0.84;
+  if(stressed)stress=1.2;
+  if(excited)stress*=1.07;
+  else if(quiet)stress*=0.82;
+  if(wordSeen===wordTotal&&wordTotal>1)stress*=1.05;
+  var wob=(((wordSeen*37+rhythmSeed*11)%9)-4)*0.018;
+  var amp=Math.max(0.55,Math.min(1.3,stress+wob));
   var phones=g2pWord(tk);
   if(!phones.length)phones=["SMALL"];
+  var n=phones.length;
   phones.forEach(function(ph,pi){
    var spec=PHONEMES[ph]||["SMALL",80];
-   var dur=spec[1]*(phones.length>6?0.88:1);
-   frames.push({t:t,vis:spec[0],dur:dur,at:at+Math.floor(tk.length*pi/phones.length),amp:amp});
+   var isV= VOWEL.test(ph);
+   /* phrase-final words lengthen a touch; long words speak a hair faster */
+   var wordScale=(n>6?0.86:1)*(wordSeen===wordTotal?1.07:1);
+   var dur=spec[1]*wordScale*(isV?1.06:0.9)*((pi%2===0)?1.045:0.955);
+   var pAmp=amp*(isV?1.0:0.78)*(pi===Math.floor(n/2)?1.07:1.0);
+   frames.push({t:t,vis:spec[0],dur:dur,at:at+Math.floor(tk.length*pi/n),
+    amp:Math.max(0.45,Math.min(1.3,pAmp)),vowel:isV?1:0,stress:stressed?1:0});
    t+=dur})});
- frames.push({t:t,vis:"REST",dur:120,at:s.length,amp:1});
- return{frames:frames,total:t+120}}
+ frames.push({t:t,vis:"REST",dur:110,at:s.length,amp:1,kind:"pause"});
+ return{frames:frames,total:t+110}}
 /* ---------- voice state: one place decides who may move ----------
-   IDLE / LISTENING (Rohee's mic is on — the friend's mouth NEVER
+   IDLE / LISTENING (the student's mic is on — the friend's mouth NEVER
    moves) / THINKING (her answer is being made) / SPEAKING (friend or
    local person; lip-sync runs only when the speaker is the friend) /
    INTERRUPTED (a cut: cancel, clear, mouth eased to REST within
@@ -1748,7 +2019,7 @@ function lipTimeline(text){
    stops the lip-sync here, in setVoiceState, and nowhere else. */
 var voiceState="IDLE",voiceSpeaker=null;
 var lipRaf=0,lipToken=0,lipEls=[],lipSyncCtl=null,speakSeq=0;
-var lipCur={open:0,wid:0.96,rad:50,teeth:0,tongue:0,jaw:0,pop:0};
+var lipCur={open:0,wid:0.96,rad:50,teeth:0,tongue:0,jaw:0,pop:0},lipVel=0;
 function lipTargets(){var els=[],fig=$("#friendFigure");
  if(fig)els.push(fig);
  var card=document.querySelector(".fcard.sel .friend-figure");
@@ -1771,14 +2042,14 @@ function lipPaint(){
   el.style.setProperty("--pop",pop.toFixed(3));
   el.style.setProperty("--lipop",lipop.toFixed(3))})}
 function lipReset(){ /* no afterimage: every layer back to her smile */
- lipCur={open:0,wid:0.96,rad:50,teeth:0,tongue:0,jaw:0,pop:0};
+ lipCur={open:0,wid:0.96,rad:50,teeth:0,tongue:0,jaw:0,pop:0};lipVel=0;
  lipEls=lipUnion(lipEls);lipPaint()}
 /* Ease the mouth to REST over ~150ms (120ms on interrupt): opening
    closes on the fast 40ms clock, the skin patch fades on its own
    slower clock so her photographed smile returns gently. */
 function stopLipSync(fast){
  var token=++lipToken;lipSyncCtl=null;
- lipEls=lipUnion(lipEls);
+ lipEls=lipUnion(lipEls);lipVel=0;
  if(lipRaf)cancelAnimationFrame(lipRaf);lipRaf=0;
  var last=performance.now(),fadeMs=fast?120:150;
  (function close(now){
@@ -1808,7 +2079,7 @@ function stopLipSync(fast){
 function startLipSync(text,rate){
  var token=++lipToken;
  if(lipRaf)cancelAnimationFrame(lipRaf);lipRaf=0;
- lipEls=lipUnion(lipEls);
+ lipEls=lipUnion(lipEls);lipVel=0;
  var tl=lipTimeline(text),frames=tl.frames;
  var scale=1/Math.max(0.45,Math.min(1.3,rate||0.85));
  var prep=80,started=performance.now(),last=started;
@@ -1844,14 +2115,24 @@ function startLipSync(text,rate){
   var shape=VISEMES[f.vis]||VISEMES.SMALL;
   var targetOpen=Math.min(1.05,shape.open*(f.amp||1));
   if(f.vis==="MBP"||f.vis==="REST")targetOpen=0;
-  /* asymmetric, frame-rate independent smoothing; MBP/REST snap shut
-     and hold, never just passing through closed */
-  var tau=targetOpen<lipCur.open?40:70;
+  /* v24: MBP/REST still snap shut and hold (lips really meet), while
+     open shapes ease in on a soft spring with a tiny overshoot and
+     settle — like real lips — instead of a flat exponential slide.
+     The jaw follows and carries a small pulse per vowel so longer
+     words keep a visible rhythm. */
+  var tau=targetOpen<lipCur.open?36:62;
   var k=1-Math.exp(-dt/tau);
-  if(f.vis==="MBP"||f.vis==="REST"){lipCur.open=0;lipCur.jaw=0}
+  if(f.vis==="MBP"||f.vis==="REST"){lipCur.open=0;lipCur.jaw=0;lipVel=0}
   else{
-   lipCur.open+=(targetOpen-lipCur.open)*k;
-   lipCur.jaw+=(shape.jaw*(f.amp||1)-lipCur.jaw)*k}
+   var w=targetOpen>lipCur.open?17:24,zeta=targetOpen>lipCur.open?0.74:0.92;
+   var steps=Math.max(1,Math.ceil(dt/12)),hstep=dt/steps/1000;
+   for(var si2=0;si2<steps;si2++){
+    var acc=(targetOpen-lipCur.open)*w*w-2*zeta*w*lipVel;
+    lipVel+=acc*hstep;lipCur.open+=lipVel*hstep}
+   if(lipCur.open<0){lipCur.open=0;lipVel=0}
+   if(lipCur.open>1.1){lipCur.open=1.1;lipVel*=-0.2}
+   lipCur.jaw+=(shape.jaw*Math.min(1.2,f.amp||1)-lipCur.jaw)*k;
+   if(f.vowel)lipCur.jaw=Math.min(1,lipCur.jaw+Math.sin(el/95)*0.028*Math.max(0,Math.min(1,lipCur.open)))}
   lipCur.wid+=(shape.wid-lipCur.wid)*k;
   lipCur.rad+=(shape.rad-lipCur.rad)*k;
   lipCur.teeth+=(shape.teeth-lipCur.teeth)*k;
@@ -1895,7 +2176,7 @@ $("#friendFigure").style.cssText=mouthVars("person-philippines-f1");
    breath, then the next sentence starts. A line that arrives while she
    is talking (the driver, a suggestion, a tapped sparkle) simply waits
    its turn instead of crashing into the sentence before it.
-   interrupt:true is only for moments Rohee herself changes the subject
+   interrupt:true is only for moments the student herself changes the subject
    (tapping a different friend, replay, the mic): the queue is cleared,
    the voice is cancelled, and the new sentence waits a beat for the old
    sound to die before it starts, so even then nothing overlaps. */
@@ -1911,7 +2192,7 @@ function splitSentences(text){
 function stopSpeech(){
  /* INTERRUPTED: cancel the voice, clear the queue, kill the lip-sync
     rAF and ease the mouth to REST within 120ms with no afterimage,
-    then settle to LISTENING if Rohee's mic is on, else IDLE */
+    then settle to LISTENING if the student's mic is on, else IDLE */
  setVoiceState("INTERRUPTED");
  speakSeq++;speechQueue=[];speechBusy=false;
  clearTimeout(speechTimer);clearTimeout(speechWatchdog);
@@ -1978,7 +2259,7 @@ function emotionAdjust(text){
  return{pitch:pitch,rate:rate}}
 function pumpSpeech(){
  if(speechBusy||!speechQueue.length)return;
- /* never talk over Rohee: while her mic is on (LISTENING) the friend
+ /* never talk over the student: while her mic is on (LISTENING) the friend
     waits, mouth at REST, and the sentence goes out after her turn */
  if(typeof micOn!=="undefined"&&micOn){
   clearTimeout(speechTimer);speechTimer=setTimeout(pumpSpeech,600);return}
@@ -2085,7 +2366,7 @@ function pumpSpeech(){
  catch(e){finish()}}
 function addStars(n){state.stars+=n;$("#starCount").textContent=state.stars}
 function logLine(who,text){state.log.push({who:who,text:text});if(state.log.length>60)state.log.shift()}
-/* Key expressions are gathered all trip long into a pool — what Rohee
+/* Key expressions are gathered all trip long into a pool — what the student
    herself said in English, the friend's and local people's lines at
    every place, the transport phrase — and only at the end curated down
    to the five that matter most, spread across the places she visited.
@@ -2118,7 +2399,7 @@ function curateNotes(){
   if(picked.indexOf(sorted[j])<0)picked.push(sorted[j]);
  picked.sort(function(a,b){return a.seq-b.seq}); /* trip order, like a story */
  state.notes=picked}
-/* Rohee's own English is the most precious expression of the trip:
+/* the student's own English is the most precious expression of the trip:
    whole little sentences she said herself go into the pool too. */
 function captureMyExpression(text){
  var t=String(text||"").trim();
@@ -2249,7 +2530,7 @@ function selectCountry(c){state.country=c;
    '<span class="friend-patch" aria-hidden="true"></span>'+
    '<span class="friend-mouth" aria-hidden="true"></span>'+
    '<span class="friend-lips" aria-hidden="true"></span></span><b>'+esc(name)+'</b>'+
-   '<span>7살 · '+esc(c.ko)+' 친구</span>'+
+   '<span>'+friendAge()+'살 · '+esc(c.ko)+' 친구</span>'+
    '<span class="go">Hi! I\'m '+esc(name)+'!</span></button>'}).join("");
  /* Tapping a friend talks WITH that friend, right here, in that
     friend's own voice. Tapping a different friend switches the
@@ -2294,18 +2575,11 @@ $("#friendGoBtn").addEventListener("click",function(){
   {gender:state.friendGender,name:state.friend,friend:true,
    key:state.country.id+"-friend-"+state.friend,idx:state.friendIdx,interrupt:true});
  show("level")});
-/* ---------- level ---------- */
-function starSVG(on){return '<svg viewBox="0 0 24 24"><path d="M12 1.8l3.1 6.6 7.2.9-5.3 5 1.4 7.1L12 17.9l-6.4 3.5L7 14.3 1.7 9.3l7.2-.9z" fill="'+(on?"#ffc93c":"#d9e6f5")+'" stroke="'+(on?"#e8a200":"#b9cde6")+'" stroke-width="1.2" stroke-linejoin="round"/></svg>'}
-function renderStars(){$("#starsRow").innerHTML=LEVELS.map(function(l,i){
- return '<button class="starbtn'+(i<state.level?" on":"")+'" data-level="'+(i+1)+'" aria-label="'+(i+1)+'단계">'+starSVG(i<state.level)+"</button>"}).join("");
- document.querySelectorAll("[data-level]").forEach(function(b){b.addEventListener("click",function(){
-  if(state.locked){speak("It is locked. Ask Mommy!",{interrupt:true});return}
-  state.level=+b.getAttribute("data-level");renderStars();speak("Level "+state.level+"!",{interrupt:true})})});
- var l=LEVELS[state.level-1];$("#levelName").textContent=l[0];$("#levelDesc").textContent=l[1];$("#levelEx").textContent="예) "+l[2];
- $("#kvLevel").textContent=state.level+"단계"}
-renderStars();
-$("#levelLock").addEventListener("change",function(e){state.locked=e.target.checked;$("#parentLock").checked=state.locked});
-$("#parentLock").addEventListener("change",function(e){state.locked=e.target.checked;$("#levelLock").checked=state.locked});
+/* ---------- v24: grade selection screen (3~6학년) ----------
+   The old star-level row is replaced by a four-card grade picker.
+   renderGrades/setGrade live in the v24 block at the end of this script;
+   renderStars is kept as a no-op for older callers. */
+function renderStars(){}
 /* ---------- travel ---------- */
 $("#startTrip").addEventListener("click",function(){startTrip()});
 function shuffleArr(a){a=a.slice();for(var i=a.length-1;i>0;i--){
@@ -2315,7 +2589,7 @@ function shuffleArr(a){a=a.slice();for(var i=a.length-1;i>0;i--){
    place again and again. Kept in localStorage when the browser allows
    it; if storage is blocked we quietly keep it in memory for this
    sitting, and either way a place never repeats inside one trip. */
-var VISITED_KEY="rohee-visited-v1";
+var VISITED_KEY="travelfriend-visited-v2";
 var visitedEver=(function(){
  try{var raw=localStorage.getItem(VISITED_KEY);
   var obj=raw?JSON.parse(raw):null;
@@ -2399,30 +2673,50 @@ function voiceFor(who){if(!who||who===state.friend)
  if(/^(Ms\.|Mrs\.|Grandma|Auntie)/.test(who))return{gender:"girl",name:who,adult:true};
  var girlKid=/^(Ella|Mia|Ruby|Hana|Linh|Maria|Aanya|Eleni|Sophie|Ana|Beatriz|Mei|Lily|Putri|Ayu|Sakura|Camille|Chloe|Isla|Amelia|Emma|Ava)$/;
  return{gender:girlKid.test(who)?"girl":"boy",name:who}}
-/* Rohee answers freely in her own words: no example sentences, no quick-answer
+/* the student answers freely in her own words: no example sentences, no quick-answer
    buttons on the travel screen — only the mic (and typing if she wants). */
-/* One short turn, then it is Rohee's turn. The friend used to talk on
+/* One short turn, then it is the student's turn. The friend used to talk on
    alone for four, five, even eight sentences (greeting, arrival, god
-   story) before Rohee could say a word. Now a turn is a short reaction
+   story) before the student could say a word. Now a turn is a short reaction
    and, most times, ONE easy question for her — and this guard keeps
    even the longest line to about twenty words, always keeping the
    question at the end so she still gets asked. */
 function shortTurn(en){
- /* Tiki-taka: about two sentences, then a question, then it is
-    Rohee's turn again. Not rigidly short — an easy explanation or a
-    greeting may run to three short sentences, and a single sentence
-    may be a full, easy one. What never happens is a long monologue:
-    past three sentences or thirty words, the turn is trimmed to the
-    real content plus the question at the end. */
- var parts=splitSentences(en);
- var words=String(en).split(/\s+/).filter(Boolean).length;
- if(parts.length<=2)return en;
- if(parts.length<=3&&words<=30)return en;
- var last=parts[parts.length-1];
- if(/\?$/.test(last)){
-  var first=parts[0].split(/\s+/).length<=4&&parts.length>2?parts[1]:parts[0];
-  return first+" "+last}
- return parts[0]+" "+parts[1]}
+ /* One short turn, tuned to the chosen grade: grade 3 gets about two
+    short sentences (~18 words), grade 4 two (~22 words), grade 5 three
+    (~30), grade 6 three (~36). v24: every sentence of the grade's
+    curriculum model line (state.gmNow) is kept whole when the turn is
+    trimmed, other sentences fill the grade's sentence slots, and the
+    question at the end always stays. */
+ var gi=(typeof gradeInfo==="function")?gradeInfo():{maxWords:22,maxSent:2};
+ var maxS=gi.maxSent||2,maxW=gi.maxWords||22;
+ var parts=splitSentences(en),words=String(en).split(/\s+/).filter(Boolean).length;
+ if(parts.length<=maxS&&words<=maxW+4)return en;
+ var last=parts[parts.length-1],isQ=/\?$/.test(last),body=isQ?parts.slice(0,-1):parts;
+ var gm=state.gmNow||"";
+ if(gm){
+  var gmParts=body.filter(function(p){var q=p.replace(/[.!?]+$/,"").trim();return q&&gm.indexOf(q)>=0});
+  if(gmParts.length){
+   var others=body.filter(function(p){return gmParts.indexOf(p)<0});
+   var slots=Math.max(0,isQ?maxS-1:maxS),kept=gmParts.slice();
+   for(var k=0;k<others.length&&kept.length<slots;k++)kept.push(others[k]);
+   kept.sort(function(a,b){return parts.indexOf(a)-parts.indexOf(b)});
+   var w2=kept.concat(isQ?[last]:[]).join(" ").split(/\s+/).filter(Boolean).length;
+   while(w2>maxW&&kept.length>gmParts.length){
+    var rm=kept.filter(function(x){return gmParts.indexOf(x)<0;var y=x;return gmParts.indexOf(y)<0})[0];
+    if(!rm)break;
+    w2-=rm.split(/\s+/).filter(Boolean).length;kept.splice(kept.indexOf(rm),1)}
+   while(w2>maxW&&kept.length>1){w2-=kept[0].split(/\s+/).filter(Boolean).length;kept.shift()}
+   var o2=kept.concat(isQ?[last]:[]).join(" ");
+   if(o2)return o2;
+  }
+ }
+ var budget=isQ?maxS-1:maxS,chosen=[];
+ for(var i=0;i<body.length&&chosen.length<budget;i++)chosen.push(body[i]);
+ var w=chosen.concat(isQ?[last]:[]).join(" ").split(/\s+/).filter(Boolean).length;
+ while(chosen.length>1&&w>maxW){w-=chosen[0].split(/\s+/).filter(Boolean).length;chosen.shift()}
+ var out=chosen.concat(isQ?[last]:[]).join(" ");
+ return out||parts[0]}
 function friendSay(en,ko,who){en=shortTurn(en);
  state.lastSay=en;state.lastKo=ko||"";state.who=who||state.friend;
  state.lastVoice=voiceFor(who);
@@ -2437,7 +2731,7 @@ function friendSay(en,ko,who){en=shortTurn(en);
  if(qs)qs.forEach(function(q){recordQuestion(q)});
  /* voice only on the travel screen: the words are never shown as text */
  logLine(state.who,en);speak(en,state.lastVoice);
- /* every offer in this turn is remembered: if Rohee says yes to it —
+ /* every offer in this turn is remembered: if the student says yes to it —
     ride, walk, play, photo, hello, eat, stamp, anything — the next
     thing that happens in the scene IS that action, in every country */
  if(typeof registerOffer==="function")registerOffer(en,who);
@@ -2452,9 +2746,9 @@ function friendSay(en,ko,who){en=shortTurn(en);
  if(!fs.classList.contains("walking")){var jump=/jump|hooray|yay/i.test(en);
   fs.classList.remove("jump","nod");void fs.offsetWidth;fs.classList.add(jump?"jump":"nod")}
  /* "Look around!" is never said standing still: the friend guides
-    Rohee through the place as she says it — walking ahead into the
+    the student through the place as she says it — walking ahead into the
     scene, the background drifting past — in every country, at every
-    landmark. Reacting to what Rohee spotted ("I can see the window
+    landmark. Reacting to what the student spotted ("I can see the window
     too!") walks her closer to that very thing. */
  if((!who||who===state.friend)&&!traveling&&
     $("#scr-travel").classList.contains("on")&&
@@ -2482,20 +2776,20 @@ function walkTo(left,dur,cb,depth){var fs=$("#friendStage"),body=$("#friendBody"
   fs.classList.remove("walking");walking=false;if(cb)cb()},dur)}
 /* The guided look-around: after "Look around~" the friend does not
    stand and point at a still picture — she walks ahead, guiding
-   Rohee into the place, while the background pans and gently zooms
+   the student into the place, while the background pans and gently zooms
    the other way so the scene itself moves like walking together.
    Each time she guides to a different spot, stops, and turns to look
    at what she is showing her. closer=true walks right up to the
-   thing Rohee just spotted. The conversation never stops for this:
-   Rohee can answer while they walk, like on a real trip. */
+   thing the student just spotted. The conversation never stops for this:
+   the student can answer while they walk, like on a real trip. */
 var guideStep=0,lastGuideAt=0;
 function guideLookAround(closer){
  if(traveling||!state.country||!state.friend)return false;
  var fs=$("#friendStage");
  if(!fs||fs.classList.contains("seated"))return false;
  /* even with the transport parked beside her, "look around" means
-    she guides Rohee walking through the place, in front of it.
-    If Rohee answers mid-walk ("window!"), the guide turns toward
+    she guides the student walking through the place, in front of it.
+    If the student answers mid-walk ("window!"), the guide turns toward
     that thing instead of finishing the old path — but the same
     turn asking twice (friendSay + lookCloser) walks only once. */
  var guiding=fs.classList.contains("guiding");
@@ -2550,7 +2844,7 @@ function setBg(url,instant){var layers=[$("#travelBg"),$("#travelBg2")];
 function greetingLine(c,s){
  /* a short hello, different every visit: who I am, ONE little extra
     (a memory, my morning, whose turn it is — never all of them), and
-    then a question, so Rohee answers right away instead of listening
+    then a question, so the student answers right away instead of listening
     to a long speech */
  var facts=COUNTRY_FACTS[c.id]||{},helloWord=facts.hello||"Hello";
  var hour=new Date().getHours();
@@ -2584,19 +2878,22 @@ function greetingLine(c,s){
   "Shall we ride the "+veh.name+" first?",
   "Let's ride the "+veh.name+" together?",
   "Hop on the "+veh.name+" with me?"]);
+ var gm=(typeof gradeModelLine==="function")?gradeModelLine(c,s):null;
+ if(gm&&typeof addGradeNote==="function"&&addGradeNote(gm,c,s))
+  return "Hi! I'm "+state.friend+". "+gm.en+" "+invite;
  return opener+(extra?" "+extra:"")+" "+invite}
 var pendingMeet=false;
 function placeKey(c,idx){return c.id+"-"+idx}
 function choiceQ(d){return "Do you like "+d.choiceA+" or "+d.choiceB+"?"}
-function roheeLink(c,s,d){
- /* link this place to Rohee's own life, never the same link twice */
- return pickQuestion(roheeQuestions(c,s,d))}
+function studentLink(c,s,d){
+ /* link this place to the student's own life, never the same link twice */
+ return pickQuestion(studentQuestions(c,s,d))}
 function arrivalLine(c,s,how){
  /* Arriving at ANY landmark in ANY of the 13 countries sounds different
     every time — look closely / senses / a little story / pretend /
-    find-it / her memory / a link to Rohee / meet the local person /
+    find-it / her memory / a link to the student / meet the local person /
     compare / the Greek gods — but it stays SHORT: the place, one
-    detail, and one question for Rohee. No long speech on arrival. */
+    detail, and one question for the student. No long speech on arrival. */
  var d=placeDetail(c,state.stop),thing=s[2],place=s[1];
  var visits=state.placeVisits[placeKey(c,state.stop)]||0;
  var opener=pickFresh("arrive-open-"+c.id+"-"+state.stop,[
@@ -2617,8 +2914,10 @@ function arrivalLine(c,s,how){
   ask=pickQuestion([pair[1],pair[1],
    "Do you like "+GODS[state.stop][0]+"?",
    "What do you think about "+GODS[state.stop][0]+"?"]);
+  var gmg=(typeof gradeModelLine==="function")?gradeModelLine(c,s):null;
+  if(gmg&&typeof addGradeNote==="function"&&addGradeNote(gmg,c,s))return opener+" "+gmg.en+" "+ask;
   return opener+" "+body+" "+ask}
- var angles=["look","sense","story","play","find","memory","rohee","person"];
+ var angles=["look","sense","story","play","find","memory","mylife","person"];
  if(state.prevPlace&&state.prevPlace!==place)angles.push("compare");
  var angle=pickFresh("arrive-angle-"+c.id+"-"+state.stop,angles);
  state.lastArrivalAngle=angle;
@@ -2658,9 +2957,9 @@ function arrivalLine(c,s,how){
   ask=pickQuestion([choiceQ(d),"What shall we do first?",
    "Shall we look around?","Do you want to take a photo first?",
    "Shall we go a little closer first?"]);
- }else if(angle==="rohee"){
-  body=pickFresh("arrive-rohee-"+c.id+"-"+state.stop,[d.look,d.sense]);
-  ask=roheeLink(c,s,d);
+ }else if(angle==="mylife"){
+  body=pickFresh("arrive-life-"+c.id+"-"+state.stop,[d.look,d.sense]);
+  ask=studentLink(c,s,d);
  }else if(angle==="person"){
   body=pickFresh("arrive-person-"+c.id+"-"+state.stop,[
    "Look, "+s[5]+" is here!",
@@ -2674,6 +2973,8 @@ function arrivalLine(c,s,how){
    "What is different here?","Do you like it here too?",
    "How does it feel here?","Is it different from home?"]);
  }
+ var gma=(typeof gradeModelLine==="function")?gradeModelLine(c,s):null;
+ if(gma&&typeof addGradeNote==="function"&&addGradeNote(gma,c,s))return opener+" "+gma.en+" "+ask;
  return opener+" "+body+" "+ask}
 function enterStop(first,deferIntro,how){var c=state.country,s=stopData();state.visitedStops[state.stop]=true;
  recordVisitedEver(c.id,state.stop); /* remembered for the next trip too */
@@ -2742,7 +3043,7 @@ function enterStop(first,deferIntro,how){var c=state.country,s=stopData();state.
    "Let's go see the Taj Mahal!" and walks INTO the picture — toward
    the landmark, smaller and higher as she gets farther, the place
    growing around her — then she comes walking out inside the new
-   place, growing back to full size as she reaches Rohee. A scene
+   place, growing back to full size as she reaches the student. A scene
    change you walk through, not a cut. */
 function zoomBg(scale,dur,ty){
  var front=bgFront?$("#travelBg2"):$("#travelBg");
@@ -2765,13 +3066,13 @@ function walkIntoPlace(idx){
  if(typeof ambWalk==="function")ambWalk();
  var img=new Image();img.src=placeBg(c,idx);
  var fs=$("#friendStage");
- /* phase 1: walk away from Rohee, into the landmark */
+ /* phase 1: walk away from the student, into the landmark */
  walkTo("40%",2300,null,0.6);
  fs.style.transition="left 2.3s ease-in-out,bottom 2.3s ease-in-out,transform 2.3s ease-in-out,opacity .7s ease 1.6s";
  fs.style.bottom="30dvh";fs.style.opacity=0;
  zoomBg(1.62,2300,3);
  setTimeout(function(){
-  /* phase 2: inside the new place, walk back toward Rohee */
+  /* phase 2: inside the new place, walk back toward the student */
   state.stop=idx;setBg(placeBg(c,idx),false);
   var front=bgFront?$("#travelBg2"):$("#travelBg");
   front.style.transition="none";
@@ -2874,7 +3175,7 @@ function hotspot(i){if(traveling)return;pendingMeet=false;var s=stopData(),thing
    [d.look,d.story,"This is my favorite spot at "+s[1]+"."]);
   hotQ=pickQuestion([choiceQ(d),d.find,"Do you like it here?",
    "Shall we go a little closer?","What color do you like here?",
-   "How do you feel here?"].concat(roheeQuestions(c,s,d)));
+   "How do you feel here?"].concat(studentQuestions(c,s,d)));
  }else if(i%3===1){
   hotBody=pickFresh("hot-body-"+c.id+"-"+state.stop+"-1",
    [d.sense,"Shh, listen.","Mmm, feel this place with me."]);
@@ -2909,7 +3210,7 @@ function localImageFor(stop,idx){
  if(at<0)at=state.stop;
  return localPhoto(c,at)}
 function personLine(s,again){
- /* the local person says one short thing and asks Rohee one easy
+ /* the local person says one short thing and asks the student one easy
     question she has not been asked yet — nobody talks at her for
     long, and nobody repeats the friend's questions */
  var c=state.country,d=placeDetail(c,state.stop);
@@ -2969,7 +3270,7 @@ function tapFriend(){
    playQ(d),"Do you like it here?",
    "Shall we go a little closer?","How do you feel here?",
    "What do you think?"].concat(senseQuestions(d,s),
-   roheeQuestions(c,s,d))),
+   studentQuestions(c,s,d))),
   "히히, 나를 눌렀네! 여기 같이 보자!");
  var fs=$("#friendStage");
  fs.classList.remove("jump","nod");void fs.offsetWidth;fs.classList.add("jump");
@@ -3511,7 +3812,7 @@ function rideToPlace(idx){
 /* after talking a while at one place, the friend naturally suggests
    moving on — riding or walking, like a real trip with a real friend */
 function maybeSuggest(delay){
- /* give Rohee a real chance to speak first: the friend only suggests
+ /* give the student a real chance to speak first: the friend only suggests
     moving on after a good long quiet moment, never on a quick timer
     that talks over her thinking time */
  delay=Math.max(delay||0,9000);
@@ -3625,12 +3926,12 @@ $("#replayBtn").addEventListener("click",function(){var v=Object.assign({},state
 /* ---------- dialogue brain: a real back-and-forth, not a lesson ----------
    Rules the friend lives by:
    - Short turns. She never talks on alone: a short reaction, then it
-     is Rohee's turn again (see shortTurn in friendSay).
+     is the student's turn again (see shortTurn in friendSay).
    - Questions are asked appropriately: most turns end with ONE easy
-     question so Rohee gets to speak, but not every turn — sometimes
+     question so the student gets to speak, but not every turn — sometimes
      she just reacts and walks with her, like a real friend.
-   - If Rohee asks a question, answer THAT question first, directly.
-   - Praise is occasional (see roheeSays), never the end of every sentence.
+   - If the student asks a question, answer THAT question first, directly.
+   - Praise is occasional (see studentSays), never the end of every sentence.
    - The friend has her own tastes and little stories, sometimes agrees,
      sometimes likes something different.
    - Short answers are read as answers to the question just asked.
@@ -3647,10 +3948,10 @@ function pickUnused(key,arr){var used=state.usedLines[key]||(state.usedLines[key
  var fresh=arr.filter(function(x){return !used[x]});
  if(!fresh.length){used={};state.usedLines[key]=used;fresh=arr}
  var p=fresh[Math.floor(Math.random()*fresh.length)];used[p]=true;return p}
-var KO_NOUNS={"강아지":"dog","고양이":"cat","아이스크림":"ice cream","핫팩":"hot pack","피아노":"piano",
+var KO_NOUNS={"강아지":"dog","고양이":"cat","아이스크림":"ice cream","피아노":"piano",
  "그림":"drawing","바다":"sea","산":"mountain","꽃":"flower","나무":"tree","새":"bird","물고기":"fish",
  "사과":"apple","바나나":"banana","망고":"mango","피자":"pizza","케이크":"cake","빵":"bread","우유":"milk",
- "책":"book","노래":"song","춤":"dance","학교":"school","엄마":"mommy","아빠":"daddy","동생":"baby sister",
+ "책":"book","노래":"song","춤":"dance","학교":"school","동생":"baby sister",
  "친구":"friend","비":"rain","눈":"snow","해":"sun","달":"moon","별":"star","토끼":"bunny","곰":"bear",
  "판다":"panda","코알라":"koala","원숭이":"monkey","말":"horse","돼지":"pig","닭":"chicken","오리":"duck",
  "나비":"butterfly","자동차":"car","기차":"train","버스":"bus","배":"boat","비행기":"airplane","집":"house",
@@ -3665,7 +3966,7 @@ var KO_NOUNS={"강아지":"dog","고양이":"cat","아이스크림":"ice cream",
  "깃털":"feather","둥지":"nest","대나무":"bamboo","코코넛":"coconut","돛":"sail","깃발":"flag","종":"bell",
  "왕관":"crown","횃불":"torch","거리":"street","길":"road","건물":"building","벽":"wall","대문":"gate",
  "발코니":"balcony","굴뚝":"chimney","등대":"lighthouse","풍차":"windmill","열기구":"balloon"};
-var KNOWN_NOUNS=["ice cream","hot pack","teddy bear","cherry blossom","maple syrup","nasi goreng",
+var KNOWN_NOUNS=["ice cream","teddy bear","cherry blossom","maple syrup","nasi goreng",
  "halo-halo","dim sum","soccer ball","palm tree","rice field","white house","pink house","baby sister",
  "traffic light","window","door","roof","stairs","fountain","castle","column","dome","sign","chair",
  "table","umbrella","hat","shoes","bag","balloon","cloud","lake","island","wave","bicycle","shop",
@@ -3675,7 +3976,7 @@ var KNOWN_NOUNS=["ice cream","hot pack","teddy bear","cherry blossom","maple syr
  "lighthouse","windmill","kite","pond","hill","cliff","cave","forest","desert","glacier","volcano",
  "dog","cat","piano","drawing","picture","sea","beach","mountain","flower","tree",
  "bird","fish","apple","banana","mango","pizza","cake","bread","milk","book","song","dance","school",
- "mommy","mom","daddy","dad","sister","brother","friend","rain","snow","sun","moon","star","bunny",
+ "mom","daddy","dad","sister","brother","friend","rain","snow","sun","moon","star","bunny",
  "rabbit","bear","panda","koala","monkey","horse","pig","chicken","duck","butterfly","car","train",
  "bus","boat","airplane","house","park","market","swimming","soccer","doll","burger","sushi","curry",
  "croissant","acai","souvlaki","pho","jeepney","tuk-tuk","elephant","lion","tiger","giraffe",
@@ -3683,7 +3984,7 @@ var KNOWN_NOUNS=["ice cream","hot pack","teddy bear","cherry blossom","maple syr
  "chocolate","candy","cookie","strawberry","grape","orange","lemon","watermelon","peach","pear",
  "taxi","statue","lights","clock","bridge","waterfall","canoe","ferry","pie","sand","shell","palace",
  "temple","cyclo","lantern","scooter","sky","metro","cafe","tower","river","parrot","wall","fries",
- "people","water","juice","toy","ball","kite","swing","slide","seoul","busan","korea","roa","family",
+ "people","water","juice","toy","ball","kite","swing","slide","busan","korea","family",
  "grandma","grandpa","teacher","painter","princess","baby","girl","boy","heart","photo","music",
  "building","dinosaur","zoo","rainbow","volcano","mermaid","unicorn","astronaut"];
 function findNoun(t){for(var k in KO_NOUNS)if(t.indexOf(k)>=0)return KO_NOUNS[k];
@@ -3697,7 +3998,7 @@ function numberIn(t){var m=t.match(/\b(\d{1,2})\b/);if(m)return +m[1];
  for(var w in NUM_WORDS)if(new RegExp("\\b"+w+"\\b").test(t)||t.indexOf(w+"살")>=0||t.indexOf(w+" 살")>=0)return NUM_WORDS[w];
  return null}
 function ageIn(t){ /* the age she is stating, or null */
- if(/roa|로아|sister|동생/.test(t)&&!/i (?:am|'m)|저는|나는/.test(t))return null;
+ if(/sister|brother|동생|언니|오빠/.test(t)&&!/i (?:am|'m)|저는|나는/.test(t))return null;
  var m=t.match(/(?:i (?:am|'m)|i'm|my age is|저는|나는)?\s*(\d{1,2}|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\s*(?:years? old|살|세)?\b/);
  if(/years? old|살|세|i (?:am|'m)|i'm/.test(t)&&m){
   var n=/^\d+$/.test(m[1])?+m[1]:NUM_WORDS[m[1]];
@@ -3804,13 +4105,13 @@ function nounFeeling(noun){
  market:"Busy and colorful, with yummy smells.",cafe:"Warm drinks and a cozy smell.",
  swimming:"Splash, splash, cool water.",soccer:"Kick, run, goal!",
  piano:"Black and white keys, pretty sounds.",drawing:"Colors, lines, and your fast hands.",
- picture:"Colors and lines, made by your hands.","hot pack":"Warm, soft, and cute to hold.",
+ picture:"Colors and lines, made by your hands.",
  friend:"Someone to walk and laugh with.",family:"Warm hugs at home.",
- mommy:"Warm hugs and a kind voice.",mom:"Warm hugs and a kind voice.",
+ mom:"Warm hugs and a kind voice.",
  daddy:"Strong arms and a big smile.",dad:"Strong arms and a big smile.",
  sister:"Someone to play with at home.",brother:"Someone to play with at home.",
- "baby sister":"Tiny hands and a cute baby smile.",roa:"Tiny hands and a cute baby smile.",
- seoul:"Busy streets and tall buildings.",busan:"Sea air and your home streets.",
+ "baby sister":"Tiny hands and a cute baby smile.",
+ busan:"Sea air and your home streets.",
  korea:"Your home, far from here but close in my heart.",
  temple:"Quiet, with pretty roofs.",palace:"Grand, with shiny roofs.",
  bridge:"Stretching over the water.",tower:"Tall, looking over everything.",
@@ -3858,13 +4159,13 @@ function nounFeeling(noun){
  return ""}
 /* ---------- listen to HER words, react to THAT ----------
    "What do you see?" — "Window!" must never get a generic "Good
-   eyes." The friend hears the exact thing Rohee named — window,
+   eyes." The friend hears the exact thing the student named — window,
    door, fountain, any word at all, known or not — and answers it
    back like a real friend standing beside her: "Oh, did you see
    the window? Yes, right, I can see the window too!" Then she
    walks closer to it and asks one easy thing back. This runs in
    every country, at every landmark, for seeing, hearing, smelling,
-   finding, and pointing — the conversation is about what Rohee
+   finding, and pointing — the conversation is about what the student
    herself just said, never a script rolling on without her. */
 var THING_STOP=/^(i|you|me|my|your|we|they|he|she|it|this|that|there|here|the|a|an|some|any|is|are|was|were|am|be|see|saw|look|looking|hear|heard|smell|like|love|want|go|going|play|eat|can|could|do|does|did|what|where|when|why|who|how|yes|yeah|yep|no|nope|ok|okay|sure|good|great|fun|pretty|beautiful|cute|big|small|yummy|delicious|happy|sad|tired|hungry|hot|cold|very|really|so|too|now|please|wow|oh|and|or|but|with|at|in|on|over|right|just|then|today|yesterday|tomorrow|because|about|one|two|three|four|five|seven)$/;
 function cleanThing(raw){
@@ -3878,7 +4179,7 @@ function cleanThing(raw){
  var name=w.join(" ");
  var plural=/^(people|children|stairs|shoes|leaves|lights|fries|noodles)$/.test(name)
   ||(/s$/.test(w[w.length-1])&&!/(ss|us|is)$/.test(w[w.length-1]));
- var proper=/^(roa|seoul|busan|korea)$/.test(name);
+ var proper=/^(busan|korea)$/.test(name);
  return{name:name,plural:plural,
   label:proper?cap(name):"the "+name,
   pronoun:plural?"them":"it"}}
@@ -3913,7 +4214,7 @@ function thingSheNamed(t){
   var bare=cleanThing(words.join(" ").replace(/^(the|a|an) /,""));
   if(bare)return bare}
  return null}
-/* follow-ups that fit the exact thing Rohee named: a window can be
+/* follow-ups that fit the exact thing the student named: a window can be
    opened, food can be tried, an animal makes a sound, many things
    can be counted. Chosen by pickQuestion, so the same follow-up
    never comes back twice in a trip — and never "What else do you
@@ -3951,7 +4252,7 @@ function thingFollowUps(thing,sense){
  if(/sea|river|fountain|waterfall|lake|wave|pond|beach/.test(name))
   qs.push("How does the water feel?","What do you hear?",
    "Shall we splash together?");
- if(/tree|flower|grass|leaf|stone|rock|sand|wall|column|statue|bench|chair|table|hot pack|doll|toy|ball|shell|seashell/.test(name))
+ if(/tree|flower|grass|leaf|stone|rock|sand|wall|column|statue|bench|chair|table|doll|toy|ball|shell|seashell/.test(name))
   qs.push("How does it feel?");
  /* she already told me this part — do not ask it back */
  if(thing.adj==="big"||thing.adj==="small")
@@ -4053,13 +4354,13 @@ function answerQuestion(text,t){var c=state.country,s=stopData(),thing=s[2],life
  if(/what about you|and you\?|너는\?|넌 몇|너도/.test(t)){
   var herAge=ageIn(t),pq=state.pendingQ?state.pendingQ.q.toLowerCase():"";
   if(herAge!==null||/how old|몇 ?살/.test(pq))
-   return{en:herAge===7||herAge===null?"Me too — I'm seven, just like you. We are the same age!":"I'm seven. We are close in age, so we play well together."};
+   var fAge=friendAge();return{en:herAge===fAge||herAge===null?"Me too — I'm "+fAge+", just like you. We are the same age!":"I'm "+fAge+". We are close in age, so we play well together."};
   if(/favorite|like|love|좋아/.test(pq)||noun)
    return{en:"I like "+life.animal+" and "+life.food+". And my favorite color is "+life.color+"."};
   if(/how are you/.test(pq))return{en:"I'm happy today, because I'm with you."};
   return{en:"Me? I'm happy walking here with you."}}
- if(/are you (seven|7)|너도 (일곱|7) ?살/.test(t))
-  return{en:"Yes! I'm seven too, just like you."};
+ if(/are you my age|same age\?|동갑/.test(t))
+  return{en:"Yes! We are both "+friendAge()+". Best friends!"};
  if(/are you my friend|my friend\?|내 친구/.test(t))
   return{en:"Yes! I'm your friend. I like traveling with you."};
  if(/do you love me|나 사랑해|나 좋아해/.test(t))
@@ -4123,13 +4424,13 @@ function answerQuestion(text,t){var c=state.country,s=stopData(),thing=s[2],life
  if(/your name|이름이 뭐|이름 뭐/.test(t)){state.askedName++;
   return{en:state.askedName>1?"Hee hee, you know my name, silly! I'm "+state.friend+"."
    :"I'm "+state.friend+". I like your name too."}}
- if(/how old|몇 ?살/.test(t))return{en:"I'm seven, just like you. We are the same age!"};
+ if(/how old|몇 ?살/.test(t))return{en:"I'm "+friendAge()+". I'm a grade-"+state.grade+" travel friend, just like you!"};
  if(/where do you live|어디 살아|어디에 살아/.test(t))
   return{en:"I live in "+c.en+". And you live in Korea, right?"};
  if(/do you have (a )?(brother|sister)|형제|동생 있어|언니 있어|오빠 있어/.test(t))
-  return{en:"I have "+life.sibling+". You have Roa, right? She is one year old."};
+  return{en:"I have "+life.sibling+". Do you have a brother or sister?"};
  if(/who are you|너는 누구|넌 누구/.test(t))
-  return{en:"I'm "+state.friend+", your seven-year-old travel friend."};
+  return{en:"I'm "+state.friend+", your travel friend from "+state.country.en+"."};
  var whoM=t.match(/who (?:is|are) (?:a |an |the )?([a-z]+)/);
  if(whoM&&DEFS[whoM[1]])return{en:DEFS[whoM[1]]};
  if(/who (is|are) (that|he|she|this)|누구야|저 사람 누구|이 사람 누구/.test(t))
@@ -4194,7 +4495,7 @@ function answerQuestion(text,t){var c=state.country,s=stopData(),thing=s[2],life
    "Have you seen one before?"]),act:"look",echo:true}}
  /* can you ... */
  if(/can you|할 수 있어/.test(t)){
-  if(/piano|피아노/.test(t))return{en:"Only a little. You play piano better than me. Play for me one day, okay?"};
+  if(/piano|피아노/.test(t))return{en:"Only a little. I love music. Do you like music too?"};
   if(/swim|수영/.test(t))return{en:"Yes, I can swim. Splash! Can you swim?",act:"swim"};
   if(/sing|노래/.test(t))return{en:"Yes! La la la. Sing with me.",act:"sing"};
   if(/dance|춤/.test(t))return{en:"Yes, I love dancing. Look at me go!",act:"dance"};
@@ -4211,8 +4512,8 @@ function answerQuestion(text,t){var c=state.country,s=stopData(),thing=s[2],life
   if(noun===thing||t.indexOf(thing)>=0)return{en:"The "+thing+" is right here, in front of us. See it?"};
   if(goIdx>=0){pendingPlace=[goIdx];
    return{en:"The "+c.stops[goIdx][1]+" is not far from here. Want to walk there with me?"}}
-  if(/mom|엄마/.test(t))return{en:"Mommy is waiting for you at home. We can tell her about our trip later."};
-  if(/roa|로아/.test(t))return{en:"Roa is at home. She is probably sleeping like a baby."};
+  if(/mom|mother/.test(t))return{en:"Say hi to your mom for me! We can tell her about our trip later."};
+  if(/dad|father/.test(t))return{en:"Say hi to your dad for me! We can tell him about our trip later."};
   return{en:"Hmm, let's look around together. Maybe it is over there."}}
  if(/what color|무슨 색/.test(t)){
   var col=THING_COLORS[thing];
@@ -4264,16 +4565,17 @@ function isQuestion(text,t){
  return /\?/.test(text)||/^(what|where|why|when|who|how|can|do|does|is|are|will|would)\b/.test(t)
   ||/뭐야|어디|왜|언제|누구|몇|어떻게|좋아해|할 수 있어|있어\?|해줘|갈래|먹을래/.test(t)}
 /* a short reply is an answer to the question we just asked — so read it
-   against THAT question: "I am seven" after "How old are you?" is her age,
+   against THAT question: "I am nine" after "How old are you?" is her age,
    "Red!" after a color question is the color, "Big!" is the size, and so on.
    Never answer an answer with a generic filler line. */
 function ageReply(n){state.asked["How old are you?"]=true;
- if(n===7)return{en:pickUnused("age7",[
+ var me=friendAge();
+ if(n===me)return{en:pickUnused("age-same",[
   "Me too! We are the same age.",
-  "Just like me! We are seven-year-old friends.",
-  "I am seven too. That is why we play so well together."])};
- if(n<7)return{en:"You are a little younger than me. I am seven, so I will take care of you."};
- return{en:"You are a big girl. I am seven."}}
+  "Just like me! We are both "+me+".",
+  "I am "+me+" too. That is why we talk so well together."])};
+ if(n<me)return{en:"You are "+n+". I am "+me+". You are a little younger, so I will show you around!"};
+ return{en:"You are "+n+". I am "+me+". You are a little older than me. Cool!"}}
 function feelingReply(t){var life=friendLife();
  if(/happy|great|good|fine|행복|기분 좋아|좋아/.test(t))
   return{en:pickUnused("feelgood",["I'm happy too. Today is a good day with you.",
@@ -4293,17 +4595,16 @@ function pendingAnswer(text,t){var pq=state.pendingQ;if(!pq)return null;
  var q=pq.q.toLowerCase(),noun=findNoun(t),life=friendLife(),s=stopData(),thing=s[2];
  var yes=/^(yes|yeah|yep|ok|okay|sure|응|네|좋아|그래|맞아)\b/.test(t)||/i (?:do|can) it|i (?:really )?(?:like|love)\b|좋아해/.test(t);
  var no=/^(no|nope|아니|싫어|안 ?돼)\b/.test(t)||/don'?t like|싫어/.test(t);
+ if(typeof gradeAnswer==="function"){var gAns=gradeAnswer(q,t,yes,no);if(gAns)return gAns}
  /* age: "I am seven" / "Seven" / "7" / "일곱 살" */
  if(/how old|몇 ?살/.test(q)){var n=ageIn(t);if(n===null)n=numberIn(t);
   if(n!==null&&n>=1&&n<=15)return ageReply(n)}
- /* how are you / how is Roa */
+ /* how are you / how is your family */
  if(/how are you|how do you feel|make you feel|기분 어때/.test(q)){var f=feelingReply(t);if(f)return f;
   if(yes)return{en:"Good! I'm happy today too, because I'm with you."}}
- if(/how is roa|로아.*어때/.test(q)){
-  if(/cute|귀여/.test(t))return{en:"Roa is so cute. You are a good big sister."};
-  if(/sleep|자고|잠/.test(t))return{en:"Shh, Roa is sleeping. Babies sleep a lot."};
-  if(/happy|smile|웃|행복/.test(t))return{en:"Roa smiles a lot. She loves you."};
-  if(yes||/good|fine|잘/.test(t))return{en:"Good. I want to see Roa smile one day."}}
+ if(/how is your (mom|dad|family)|가족.*어때|부모님.*어때/.test(q)){
+  if(/good|fine|well|happy|잘|좋|행복/.test(t)||yes)return{en:"I'm sure they are happy. Families love us so much."};
+  if(/tired|busy|sad|바쁘|피곤|슬프/.test(t))return{en:"Oh, I hope they can rest soon. Let's make a happy story to tell them!"}}
  /* this landmark's own questions: find-it, pretend, say hello, senses */
  var pd=placeDetail(state.country,state.stop);
  if(/can you find/.test(q)){
@@ -4341,10 +4642,10 @@ function pendingAnswer(text,t){var pq=state.pendingQ;if(!pq)return null;
     "Ready? "+cap(pd.play)+" with me. We look so cute together!"]),
     act:playKindFor(pd.play)};
   if(no)return{en:"Okay, no pretend game. "+pd.look+" "+pickQuestion(placeQuestions(state.country,s,pd))}}
- if(/draw the|paint|cutest thing|roa were here|song fits|hot pack would|photo of us/.test(q)){
+ if(/draw the|paint|cutest thing|best friend say|song fits|photo of us/.test(q)){
   if(/draw|paint/.test(q)&&(yes||noun||colorIn(t)))
    return{en:"I want to see your drawing of "+s[1]+" one day. You draw so fast with your hands."};
-  if(/roa/.test(q))return{en:"Roa would smile and point, I think. She loves you so much."};
+  if(/best friend/.test(q))return{en:pickUnused("bf",["My best friend would say, 'Wow!' and want to come too.","My best friend would love it here. I will tell them about it."])};
   if(/cutest/.test(q)){var cuteThing=thingSheNamed(t);
    if(cuteThing)return seeReaction(cuteThing,"cute");
    if(yes)return{en:"Yes, that is so cute. Cute things make us smile, right?"}};
@@ -4442,9 +4743,9 @@ function pendingAnswer(text,t){var pq=state.pendingQ;if(!pq)return null;
   if(no)return{en:"Look over there with me. "+pd.look+" See it now?"}}
  /* who do you love */
  if(/who do you love|누구를.*사랑/.test(q)){
-  if(/roa|로아/.test(t))return{en:"You love your baby sister so much. She loves you too."};
-  if(/mom|엄마/.test(t))return{en:"Your mommy loves you so much too."};
-  if(/dad|아빠/.test(t))return{en:"He must be so happy to hear that."};
+  if(/sister|동생/.test(t))return{en:"You love your sister so much. She loves you too."};
+  if(/mom|mother/.test(t))return{en:"Your mom loves you so much too."};
+  if(/dad|father/.test(t))return{en:"He must be so happy to hear that."};
   if(noun)return{en:"That is sweet. They must love you a lot too."}}
  /* what do you want to eat / flavor */
  if(/want to (eat|try)|먹고 싶|what flavor|무슨 맛/.test(q)){
@@ -4456,7 +4757,7 @@ function pendingAnswer(text,t){var pq=state.pendingQ;if(!pq)return null;
  if(/what did you do yesterday|어제 뭐/.test(q)){
   if(/draw|drew|그림/.test(t))return{en:"You drew a picture yesterday! I want to see it one day."};
   if(/play|놀/.test(t))return{en:"You played yesterday. Playing is the best. Who did you play with?"};
-  if(/piano|피아노/.test(t))return{en:"You played piano yesterday. You practice so well."};
+  if(/piano|피아노/.test(t))return{en:"You played the piano yesterday! I like music too."};
   if(noun){var yFeel=nounFeeling(noun);return{en:(yFeel?yFeel+" ":"")+"That sounds like a fun yesterday. What was the best part?"}};
   if(t.split(/\s+/).length<=5)return{en:"That sounds like a fun yesterday. I played outside yesterday."}}
  if(/what will you do tomorrow|내일 뭐/.test(q)){
@@ -4466,15 +4767,17 @@ function pendingAnswer(text,t){var pq=state.pendingQ;if(!pq)return null;
  if(/what did you draw|뭘 그렸|무엇을 그렸/.test(q)){
   if(noun)return{en:"You drew "+(noun==="family"?"your family":aNoun(noun))+"! I bet it is so pretty. You draw so fast with your hands."};
   if(t.split(/\s+/).length<=4)return{en:"That sounds like a pretty drawing."}}
- if(/what did you see in seoul|서울에서 뭘/.test(q)){
-  if(noun){var seFeel=nounFeeling(noun);return{en:(seFeel?seFeel+" ":"")+"That sounds exciting. I want to walk in Seoul with you one day."}};
-  if(t.split(/\s+/).length<=5)return{en:"Seoul sounds fun. I want to walk in Seoul with you one day."}}
+ if(/what did you see on your trip|여행에서 뭘/.test(q)){
+  if(noun){var seFeel=nounFeeling(noun);return{en:(seFeel?seFeel+" ":"")+"That sounds exciting. I want to see it with you one day."}};
+  if(t.split(/\s+/).length<=5)return{en:"That sounds fun! I want to travel there with you one day."}}
  /* rapport questions she already knows the answers to */
- if(/play piano|피아노/.test(q)&&yes)
-  return{en:"Yay! Play a happy song for me one day, okay? I will clap for you."};
- if(/hot pack|핫팩/.test(q)){
-  if(yes)return{en:"Your animal hot pack! Keep it warm and cute."};
-  if(no)return{en:"Oh, it is at home. It will wait for you there."}}
+ if(/do you have a pet|키우는 동물/.test(q)&&yes)
+  return{en:"Yay! I love animals. What is your pet's name?"};
+ if(/favorite season|좋아하는 계절/.test(q)){
+  if(/spring|봄/.test(t))return{en:"Spring! Flowers and warm wind. Lovely!"};
+  if(/summer|여름/.test(t))return{en:"Summer! Ice cream and the sea. Fun!"};
+  if(/autumn|fall|가을/.test(t))return{en:"Autumn! Red leaves and cool wind. Nice!"};
+  if(/winter|겨울/.test(t))return{en:"Winter! Snow and warm cocoa. Cozy!"}}
  if(/cute things|귀여운 거/.test(q)){
   if(yes)return{en:"Me too! Cute things make me smile. Like you."};
   if(no)return{en:"Oh, okay. I still think you are cute."}}
@@ -4645,34 +4948,33 @@ function topicReply(text,t){var c=state.country,s=stopData(),thing=s[2],life=fri
  if(adjThing&&adjThing.adj)return seeReaction(adjThing,"see");
  if(/listen|들어봐|소리 들어/.test(t))
   return{en:"Shh... I hear it too. "+ambSoundName()};
- if(/with (mom|mommy|dad|daddy|roa)|엄마랑|아빠랑|로아랑/.test(t)){
-  if(/roa|로아/.test(t))return{en:"With Roa! She must smile a lot with you. You are a good big sister."};
+ if(/with (mom|mother|dad|father)/.test(t)){
+  if(/mom/.test(t))return{en:"With your mom! That sounds like a fun trip."};
+  if(/dad/.test(t))return{en:"With your dad! That sounds like a fun trip."};
   return{en:"With your family! Family time is the best. Tell them about our trip later."}}
  if(/at home|집에|집에서/.test(t)){
   if(noun)return{en:"Your home sounds cozy. I want to visit one day and see it."};
   return{en:"Your home sounds cozy. I want to visit one day."}}
  /* who she is: age, name, home, family — answer the fact she just told me */
  var herAge=ageIn(t);if(herAge!==null)return ageReply(herAge);
- if(/^(seven|7)[.! ]*$/.test(t))return ageReply(7);
- if(/roa|로아/.test(t)&&/\b(one|1)\b|한 ?살/.test(t))
-  return{en:"Roa is one year old. She is a cute baby, and you are her big sister."};
- if(/my name is|i (?:am|'m) rohee|내 이름/.test(t))
+ if(/^\s*\d{1,2}\s*[.!]*\s*$/.test(t)){var bareAge=numberIn(t);if(bareAge!==null&&bareAge>=5&&bareAge<=15)return ageReply(bareAge)}
+ if(/my name is|내 이름/.test(t))
   return{en:"I love your name. I'm "+state.friend+", your travel friend."};
  if(/i live in|i am from|i'm from|살아/.test(t)){
   if(/busan|부산/.test(t))return{en:"You live in Busan, in Korea. I want to visit Busan with you one day."};
   if(/korea|한국/.test(t))return{en:"You live in Korea. I live in "+c.en+". We are far, but we are friends."};
   return{en:"That is your home. I live in "+c.en+". Tell me about your home one day."}}
  if(/first grade|1학년|elementary school|초등학교/.test(t))
-  return{en:"You go to elementary school! I go to school too. We are both seven."};
+  return{en:"You go to elementary school! I go to school too. We are both grade-"+state.grade+" travelers!"};
  if(/i have (a )?(baby sister|little sister|sister)|동생이 있어/.test(t))
-  return{en:"You have a baby sister, Roa. You love her so much, right?"};
+  return{en:"You have a sister! That is nice. What do you like to play together?"};
  if(/i (?:am|'m) a (girl|boy)|나는 여자|나는 남자/.test(t)){
   var sheGirl=/girl|여자/.test(t),meGirl=state.friendGender==="girl";
   return{en:sheGirl===meGirl?"Me too! We are both "+(sheGirl?"girls":"boys")+"."
    :"I'm a "+(meGirl?"girl":"boy")+". Girls and boys can be good friends."}}
  if(/you are my friend|you're my friend|너는 내 친구/.test(t))
   return{en:"Yes, I'm your friend. I like traveling with you."};
- if(/i love you|사랑해/.test(t)&&!/mom|roa|엄마|로아/.test(t))
+ if(/i love you|사랑해/.test(t)&&!/mom|dad/.test(t))
   return{en:"I love you too. You are my good friend."};
  /* her favorite, stated by her */
  var favM=t.match(/my favorite (color|food|animal|song|fruit) is (?:the |a |an )?([a-z][a-z\- ]*?)(?:[.!?]|$)/);
@@ -4732,7 +5034,7 @@ function topicReply(text,t){var c=state.country,s=stopData(),thing=s[2],life=fri
   var sawFeel=noun?nounFeeling(noun):"";
   return{en:(sawFeel?sawFeel+" ":"")+"I wish I had been there to see it with you."}};
  if(/i went|갔었|다녀왔/.test(t)){
-  if(/seoul|서울/.test(t))return{en:"Busy streets and tall buildings. What did you see there?"};
+  if(/busan|부산|korea|한국/.test(t))return{en:"Busy streets and tall buildings. What did you see there?"};
   if(noun){var goFeel=nounFeeling(noun);return{en:(goFeel?goFeel+" ":"")+"Was it fun there?"}};
   return{en:"Was it fun there? Tell me the best part."}}
  if(/i (sang|danced|swam|ran|jumped|made|bought|slept|read)/.test(t)){
@@ -4759,7 +5061,7 @@ function topicReply(text,t){var c=state.country,s=stopData(),thing=s[2],life=fri
    return{en:same?pickUnused("like",[(likeFeel?likeFeel+" ":"")+"Me too! We are the same!",
       "I like that too."+follow("Why do you like it?"),
       (likeFeel?likeFeel+" ":"")+"It makes me happy too."])
-    :"I like "+life.animal+" more, but yours is good too. We can like different things."}}}
+    :"What a nice choice! I like "+life.animal+" too, but "+obj+" is cool. Tell me why you like it?"}}}
  if(/i want|먹고 싶|가고 싶|갖고 싶/.test(t)){
   if(noun){state.lastTopic=noun;
    var wantFeel=nounFeeling(noun);
@@ -4767,19 +5069,13 @@ function topicReply(text,t){var c=state.country,s=stopData(),thing=s[2],life=fri
   var wantVerb=t.match(/i want to (eat|play|go|swim|jump|dance|sing|draw|sleep|rest)/);
   if(wantVerb)return{en:"Okay, let's "+wantVerb[1]+" together."};
   return{en:"Me too. Let's do it together."}}
- if(/hot ?pack|핫팩/.test(t)){state.lastTopic="hot pack";
-  return{en:pickUnused("hotpack",["Warm and soft in your hands. Is yours cozy today?",
-   "You love yours the most, right? Keep it close."])}} 
- if(/\broa\b|로아/.test(t)){state.lastTopic="Roa";
-  return{en:pickUnused("roa",["Is she smiling a lot today? Tiny hands, cute baby smile.",
-   "Your baby sister is so cute. You are a good big sister."])}} 
  if(/piano|피아노/.test(t)){state.lastTopic="piano";
-  return{en:pickUnused("piano",["You play piano so well. What song do you play at home?",
-   "I want to hear your piano one day. Play a happy song for me, okay?"])}} 
+  return{en:pickUnused("piano",["The piano sounds so pretty. What song do you like?",
+   "I want to hear you play one day. Play a happy song for me, okay?"])}} 
  if(/draw|drawing|picture|art|그림|미술/.test(t)){state.lastTopic="drawing";
-  return{en:pickUnused("art",["You draw with your hands so fast. What did you draw last time?",
-   "Your drawing won a big prize. I want to see it one day."])}} 
- if(/seoul|서울/.test(t))return{en:"You went there before, busy streets and tall buildings. What did you see there?"};
+  return{en:pickUnused("art",["Drawing is fun! What do you like to draw?",
+   "I like your drawing ideas. Show me one day!"])}} 
+ if(/busan|부산|korea|한국/.test(t))return{en:"You live in Korea! What is your favorite place there?"};
  if(/zeus|athena|poseidon|제우스|아테나|포세이돈/.test(t)){
   var god=/zeus|제우스/.test(t)?"zeus":/athena|아테나/.test(t)?"athena":"poseidon";
   return{en:"I love that story. "+DEFS[god]+follow("Who is your favorite god?")}}
@@ -4792,7 +5088,7 @@ function topicReply(text,t){var c=state.country,s=stopData(),thing=s[2],life=fri
  if(/ice ?cream|아이스크림/.test(t))
   return{en:pickUnused("ice",["Cold, sweet, and melting fast. What flavor do you want?",
    "Now I want some too. Strawberry for me!"])};
- if(/mommy|mom|엄마/.test(t))return{en:"Your mommy loves you so much. Let's tell her about our trip later."};
+ if(/mom|mother/.test(t))return{en:"Your mom loves you so much. Let's tell her about our trip later."};
  if(/school|학교/.test(t))return{en:"Friends, teachers, and lots to learn. What did you do there today?"};
  if(/rain|비 와|비가/.test(t))return{en:"Drip, drip, and puddles to jump in. I like that. Do you?"};
  if(/yesterday|어제/.test(t))return{en:pickUnused("yest",
@@ -4884,6 +5180,7 @@ function ownAnswer(){var pq=state.pendingQ,life=friendLife(),s=stopData(),thing=
  if(!pq)return"We can just look around together.";
  var q=pq.q.toLowerCase(),noun=findNoun(q);
  var pd=placeDetail(state.country,state.stop);
+ if(typeof gradeOwn==="function"){var gOwn=gradeOwn(q);if(gOwn)return gOwn}
  if(/can you find/.test(q))return"Look over there. There it is!";
  if(/say hello to/.test(q))return"We can wave hello together. Hello, "+s[5]+"!";
  if(/shall we|can you do it|are you ready/.test(q))
@@ -4892,10 +5189,10 @@ function ownAnswer(){var pq=state.pendingQ,life=friendLife(),s=stopData(),thing=
  if(/what do you see first|what do you think|cutest thing|look at first|look like/.test(q))
   return pd.look;
  if(/draw|paint/.test(q))return"I would paint it with bright colors.";
- if(/roa were here/.test(q))return"Roa would look at the "+thing+" and smile.";
- if(/how old|몇 ?살/.test(q))return"You are seven, just like me.";
+ if(/best friend say/.test(q))return"My best friend would say, Wow, so pretty!";
+ if(/how old|몇 ?살/.test(q))return"I am "+friendAge()+". What about you?";
  if(/how are you/.test(q))return"I'm happy today, because I'm with you.";
- if(/how is roa/.test(q))return"Roa is cute and happy, I think. She loves you.";
+ if(/how is your family|가족.*어때/.test(q))return"I am sure they are happy. I miss my family a little.";
  if(/big or small/.test(q))return"The "+thing+" looks big to me.";
  if(/what color|무슨 색/.test(q)){var col=THING_COLORS[thing];
   return col?"The "+thing+" is "+col+"."
@@ -4933,9 +5230,8 @@ function ownAnswer(){var pq=state.pendingQ,life=friendLife(),s=stopData(),thing=
  if(/what did you do yesterday/.test(q))return"I played outside yesterday.";
  if(/what will you do tomorrow/.test(q))return"I want to travel with you again.";
  if(/what did you draw/.test(q))return"I drew us traveling together.";
- if(/seoul/.test(q))return"I want to walk in Seoul with you.";
+ if(/busan|korea|한국|부산/.test(q))return"I want to walk in your town with you one day.";
  if(/piano/.test(q))return"Play a happy song for me one day.";
- if(/hot pack/.test(q))return"Your hot pack is warm and cute.";
  if(/cute things/.test(q))return"I love cute things. Like you.";
  if(/like|love/.test(q)&&noun)return"I like "+noun+".";
  return"We can just look around together."}
@@ -4967,8 +5263,8 @@ function questionPool(){
   ["Do you want a photo at "+place+"?","여기서 사진 찍을래?",pk+"photo"],
   ["Can you draw the "+thing+" at home?","집에서 그릴 수 있어?",pk+"draw"],
   ["What colors would you paint "+place+"?","무슨 색으로 칠할래?",pk+"paint"],
-  ["If Roa were here, what would she look at first?","로아가 여기 있으면 뭘 먼저 볼까?",pk+"roa"],
   ["What is the cutest thing at "+place+"?","여기서 제일 귀여운 게 뭐야?",pk+"cute"]];
+ if(typeof gradeQuestions==="function")placeQs=placeQs.concat(gradeQuestions(c,s,d));
  var personal=[
   ["What color do you like?","무슨 색 좋아해?"],
   ["What is your favorite animal?","제일 좋아하는 동물이 뭐야?"],
@@ -5256,7 +5552,7 @@ function registerOffer(en,who){
    o={type:"enter"}}
   else if(/shall we say hello|say hello to|let'?s say hello|say hi to|let'?s ask .* together/.test(q)){
    o={type:"meet"}}
-  else if(/take a photo|photo for mommy|want a photo|photo time|shall we .*photo/.test(q)){
+  else if(/take a photo|photo for your class|want a photo|photo time|shall we .*photo/.test(q)){
    o=actOf("photo","Okay! Stand next to me. One, two, three, cheese!",
     "좋아! 내 옆에 서봐. 하나, 둘, 셋, 치즈!")}
   else if(/can you find/.test(q)){o={type:"look"}}
@@ -5442,7 +5738,7 @@ function detectAction(text,t){
  if(statement&&/아파|힘들어|\bsick\b|\bhurt\b/.test(t))
   return actOf("rest","Oh no. Come sit with me. Rest here, slowly.",
    "괜찮아? 여기 앉아서 쉬자.","34%");
- if(statement&&/더워|\bhot\b/.test(t)&&!/hot pack|핫팩/.test(t))
+ if(statement&&/더워|\bhot\b/.test(t)&&!/hot ?pack/.test(t))
   return actOf("rest","Let's sit in the shade and drink water together.",
    "그늘에서 쉬면서 물 마시자.","30%");
  if(statement&&/추워|\bcold\b/.test(t))
@@ -5752,7 +6048,7 @@ function doAction(a){
   state.talksAtStop++;maybeSuggest(5200);return true}
  return false}
 var thinkTimer=null;
-function roheeSays(text){text=(text||"").trim();if(!text||traveling)return;
+function studentSays(text){text=(text||"").trim();if(!text||traveling)return;
  /* her turn is over; the friend is making the answer (mouth at REST)
     until pumpSpeech moves to SPEAKING */
  setVoiceState("THINKING");
@@ -5760,8 +6056,14 @@ function roheeSays(text){text=(text||"").trim();if(!text||traveling)return;
  thinkTimer=setTimeout(function(){
   if(voiceState==="THINKING"&&!speechBusy&&!speechQueue.length)
    setVoiceState("IDLE")},3000);
- logLine("로희",text);state.lastUser=text;state.suggestToken++;
+ logLine("나",text);state.lastUser=text;state.suggestToken++;
  captureMyExpression(text);
+ var kidInfo=analyzeKid(text);
+ if(kidInfo.laugh){friendSay(pickFresh("laugh-line",[
+  "Hee hee! You sound happy!",
+  "Hehe, that is funny! I like laughing with you.",
+  "Ha ha! Your giggle is cute. Let's keep traveling together!"]),"히히, 재밌어! 같이 여행 계속하자!");return}
+ if(kidInfo.nonsense||kidInfo.unknownKo){ignoreNoise(text);return}
  var lowText=text.toLowerCase();
  if(pendingLeave){
   var leave=pendingLeave;pendingLeave=null;
@@ -5824,8 +6126,14 @@ function roheeSays(text){text=(text||"").trim();if(!text||traveling)return;
  state.sincePraise++;
  var praise="";
  /* an echo reaction to her exact words stands on its own: no praise
-    stuck in front, no extra question stacked behind it */
- if(state.sincePraise>=5&&!reply.echo){praise=nextPraise()+" ";state.sincePraise=0}
+    stuck in front, no extra question stacked behind it. v24: a short
+    try, a happy voice or a fallback answer earns sincere, varied praise
+    more often — the same words never twice in a row. */
+ var genericReply=/I hear you\.|I'm listening\.|That is your story|Mmm, I see\./.test(reply.en||"");
+ if(!reply.echo&&(state.sincePraise>=3||genericReply||kidInfo.effort||kidInfo.emotion==="happy")){
+  praise=praiseKid(reply.praise||kidPraiseKind(kidInfo,reply))+" ";
+  state.sincePraise=0;
+ }
  /* like a real friend: most turns end with one easy question so she
     speaks again, but not every turn — sometimes just react and walk
     together. Never stack praise + a long reply + a question. */
@@ -5874,11 +6182,11 @@ function roheeSays(text){text=(text||"").trim();if(!text||traveling)return;
   state.talksAtStop++;
   maybeSuggest(sayDur(said)+7000)}
  checkRest()}
-$("#sendBtn").addEventListener("click",function(){var v=$("#talkInput").value;$("#talkInput").value="";roheeSays(v)});
+$("#sendBtn").addEventListener("click",function(){var v=$("#talkInput").value;$("#talkInput").value="";studentSays(v)});
 $("#talkInput").addEventListener("keydown",function(e){if(e.key==="Enter")$("#sendBtn").click()});
 /* mic: push-to-talk ONLY. It never listens before the button is pressed, never
    restarts itself after a turn, and ignores the friend's own voice (echo).
-   Once pressed, Rohee gets plenty of time: up to 30s to start, and the friend
+   Once pressed, the student gets plenty of time: up to 30s to start, and the friend
    waits 3.5s of silence after her last word before answering. Silence or noise
    never counts as speaking — the conversation does not move on its own. */
 var recog=null,micOn=false,micFinal="",micInterim="",micBase="",micSilence=null,micDeadline=null,micSessionStart=0;
@@ -5901,7 +6209,7 @@ function stopMic(send){if(!micOn&&!recog)return;
  $("#micBtn").classList.remove("live");
  if(typeof ambMicDuck==="function")ambMicDuck(false);
  if(voiceState==="LISTENING")setVoiceState("IDLE");
- if(send&&isRealSpeech(text)&&!isEcho(text)){$("#talkInput").value="";micNote(MIC_IDLE_NOTE);roheeSays(text)}
+ if(send&&isRealSpeech(text)&&!isEcho(text)){$("#talkInput").value="";micNote(MIC_IDLE_NOTE);studentSays(text)}
  else{$("#talkInput").value="";micNote(send?"괜찮아! 말하고 싶을 때 마이크를 다시 눌러줘. 천천히 해도 돼!":MIC_IDLE_NOTE)}
  micFinal="";micInterim="";micBase=""}
 function armSilenceTimer(){clearTimeout(micSilence);
@@ -5916,7 +6224,7 @@ function startMic(){
  if(typeof ambMicDuck==="function")ambMicDuck(true);
  recog=new SR();recog.lang="en-US";recog.interimResults=true;recog.continuous=true;recog.maxAlternatives=1;
  recog.onresult=function(e){if(!micOn)return;
-  if(ttsSpeaking||Date.now()-ttsEndedAt<600)return; /* never hear the friend as Rohee */
+  if(ttsSpeaking||Date.now()-ttsEndedAt<600)return; /* never hear the friend as the student */
   var fin="",inter="";
   for(var i=0;i<e.results.length;i++){var r=e.results[i];
    if(r.isFinal)fin+=r[0].transcript+" ";else inter+=r[0].transcript}
@@ -5962,7 +6270,7 @@ function startMic(){
   micOn=false;recog=null;setVoiceState("IDLE");
   if(typeof ambMicDuck==="function")ambMicDuck(false);
   micNote("귀가 잠깐 막혔어! 마이크를 한 번 더 눌러줘. 천천히 해도 돼!");return}
- /* LISTENING: Rohee is speaking — the friend's mouth never moves */
+ /* LISTENING: the student is speaking — the friend's mouth never moves */
  setVoiceState("LISTENING");
  $("#micBtn").classList.add("live");
  micNote("듣고 있어! 천천히 생각하고 말해도 돼. 작게 말해도, 단어 하나만 말해도 알아들어!");
@@ -6008,8 +6316,8 @@ function finishTrip(){if(traveling)return;if(typeof stopMic==="function")stopMic
  $("#celebrateTitle").textContent=c.ko+" 도장 쾅!";
  var en="That was so fun! You did it! "+count+(count===1?" stamp":" stamps")+"!";
  var ko="정말 재미있었어! 해냈어! "+c.ko+" 여행 끝! 여권에 도장이 찍혔어. 이제 오늘 표현을 듣고 따라 말해보자!";
- if(count%2===0&&isNew){en+=" Show Mommy for a sticker!";
-  ko+=" 도장 "+count+"개! 엄마한테 보여줘! 엄마가 스티커를 줘!";state.pendingSticker=true}
+ if(count%2===0&&isNew){en+=" Great job! Show your teacher or family for a sticker!";
+  ko+=" 도장 "+count+"개! 선생님이나 가족에게 보여줘! 칭찬 스티커를 줄 거야!";state.pendingSticker=true}
  $("#celebrateEn").textContent=en;$("#celebrateKo").textContent=ko;
  $("#overlay").classList.add("on");speak(en,{interrupt:true});confetti();
  logLine("여행 완료",c.ko+" · 도장 "+count+"개 · 배운 표현 "+state.notes.length+"개")}
@@ -6030,17 +6338,18 @@ function renderPassport(){$("#passportGrid").innerHTML=COUNTRIES.map(function(c)
  return '<div class="stamp'+(got?" got":"")+'"><img src="assets/'+c.id+'.jpg" alt="'+esc(c.landKo)+'"><b>'+esc(c.ko)+"</b>"+
  (got?"도장 완료!":c.visited?"가본 곳!":c.want?"가고 싶어!":"아직")+"</div>"}).join("");
  $("#stickerRow").innerHTML=state.stickers?
-  Array.from({length:state.stickers},function(_,i){return '<span class="sticker">★ 엄마 스티커 '+(i+1)+"</span>"}).join(""):
+  Array.from({length:state.stickers},function(_,i){return '<span class="sticker">★ 칭찬 스티커 '+(i+1)+"</span>"}).join(""):
   '<span style="color:#93a9c6">아직 스티커가 없어. 도장 2개를 모아봐!</span>';
  var gods=Object.keys(state.godStickers);
  $("#godRow").innerHTML=gods.length?gods.map(function(g){return '<span class="sticker">'+esc(g)+" 스티커</span>"}).join(""):
-  '<span style="color:#93a9c6">그리스에 가면 신 스티커를 모을 수 있어!</span>'}
+  '<span style="color:#93a9c6">그리스에 가면 신 스티커를 모을 수 있어!</span>';
+ if(typeof renderRecordList==="function")renderRecordList()}
 /* ---------- notebook practice: listen -> record -> hear yourself ----------
    Each expression: hear the friend say it, tap 따라 말하기 and say it
    while it records (the bars dance with her voice, and it stops by
    itself a moment after she finishes), then her own voice plays back
    so she can check her pronunciation. 번갈아 듣기 plays the friend and
-   then Rohee back to back for comparison. Recordings live only in
+   then the student back to back for comparison. Recordings live only in
    memory for this sitting — nothing is saved or sent anywhere. */
 var noteRecordings={},noteAudio=null,notePraise="",notePraiseTimer=null;
 var noteRecDenied=false,compareTimer=null;
@@ -6249,13 +6558,14 @@ function renderNotes(){curateNotes();var g=$("#noteGrid");
    manualNoteRepeat(+b.getAttribute("data-manual"))})})}
 function renderParent(){curateNotes();renderVoicePicker();var mins=state.startedAt?Math.max(0,Math.round((Date.now()-state.startedAt)/60000)):0;
  $("#kvTime").textContent=mins+"분";$("#kvTalk").textContent=state.talkCount+"번";
- $("#kvStamp").textContent=Object.keys(state.stamps).length+"개";$("#kvLevel").textContent=state.level+"단계";
+ $("#kvStamp").textContent=Object.keys(state.stamps).length+"개";$("#kvLevel").textContent=(typeof gradeLabel==="function"?gradeLabel():state.grade+"학년");
  $("#parentAlert").innerHTML=state.pendingSticker?
-  '<div class="alert">로희가 도장을 2개 모았어요! 약속한 스티커를 주세요.</div>':"";
+  '<div class="alert">학생이 도장을 2개 모았어요! 칭찬 스티커를 주세요.</div>':"";
  $("#stickerConfirm").innerHTML=state.pendingSticker?
   '<button class="nextbtn main" id="confirmSticker" style="margin-top:12px">스티커 줬어요</button>':"";
  var cb=$("#confirmSticker");
  if(cb)cb.addEventListener("click",function(){state.pendingSticker=false;state.stickers++;renderParent();
+  if(typeof saveProgress==="function")saveProgress();
   speak("Yay! A sticker for you!",{interrupt:true})});
  $("#parentNotes").innerHTML=state.notes.length?state.notes.map(function(n){
   return '<div style="background:#eef6ff;border-radius:14px;padding:10px 13px;font-weight:800;margin-bottom:8px">'+esc(n.en)+' <span style="color:#7a90b2;font-weight:700">· '+esc(n.ko)+"</span></div>"}).join(""):
@@ -6272,6 +6582,550 @@ setInterval(function(){
  var spot=spots[Math.floor(Math.random()*spots.length)];
  walkTo(spot[0],2600,function(){
   setTimeout(function(){if(!walking)walkTo("6%",2600,null,1)},1400)},spot[1])},15000);
+
+/* =====================================================================
+   v24 · 초3~6학년 교육과정 여행 레이어
+   1) 학년(3~6) 선택 → 대화 난이도·문장 길이·어휘·도움말이 달라진다
+   2) 학년별 교과서 핵심 표현을 랜드마크 여행 대화·질문·정리노트에 녹인다
+   3) 아이가 한 말(키워드·의도·감정·선택)을 읽고 진심 어린 칭찬과 다양한 리액션
+   4) 잡음·장난·이상한 말은 당황하지 않고 다정하게 무시하고 여행 대화로 이끈다
+   5) 여권 도장·학습 성취 기록을 브라우저에 저장한다
+   ===================================================================== */
+var ORD_EN={3:"third",4:"fourth",5:"fifth",6:"sixth"};
+var MASS_WORDS=/^(ice cream|rice|milk|water|juice|music|swimming|soccer|people|fries|sushi|curry|pho|acai|dim sum|halo-halo|nasi goreng|maple syrup|cherry blossom|sand|rain|snow|sea|sky|food)$/;
+function friendAge(){return (state.grade||4)+6}
+function gradeInfo(){return GRADE_DATA[state.grade]||GRADE_DATA[4]}
+function gradeLabel(){return gradeInfo().label}
+function grPlural(thing){var t=String(thing||"").toLowerCase();if(/s$/.test(t)&&!/^(bus|glass|grass)$/.test(t))return t;return plural(t)}
+function grObj(thing){var t=String(thing||"").toLowerCase();
+ if(MASS_WORDS.test(t)||/s$/.test(t)&&!/^(bus|glass|grass)$/.test(t))return "the "+t;return aNoun(t)}
+var GR_COLOR={yellow:["yellow","노란색"],red:["red","빨간색"],blue:["blue","파란색"],green:["green","초록색"],white:["white","하얀색"],brown:["brown","갈색"],pink:["pink","분홍색"],purple:["purple","보라색"],gray:["gray","회색"],gold:["gold","금색"],silver:["silver","은색"],orange:["orange","주황색"],black:["black","검은색"],golden:["golden","황금색"]};
+function grColor(thing){var v=THING_COLORS[String(thing||"").toLowerCase()]||"";
+ for(var k in GR_COLOR)if(new RegExp("\\b"+k).test(v))return GR_COLOR[k];return ["pretty","예쁜"]}
+function grPrice(c,idx){return ["three","five","two","four","seven","eight"][(nameSeed((c&&c.id)||"")+idx)%6]}
+var PRICE_KO={three:"3",five:"5",two:"2",four:"4",seven:"7",eight:"8"};
+function grCat(idx){return idx===0?"ride":idx===1?"eat":idx===2?"play":idx===3?"see":"walk"}
+function grVerb(c,idx){var s=c.stops[idx];
+ if(idx===0)return "ride the "+s[2];if(idx===1)return "eat "+grObj(s[2]);
+ if(idx===3)return "visit "+s[1];return "look at "+grObj(s[2])}
+
+/* ---------- 학년별 모델 문장: 그 장소에서 자연스럽게 나오는 교과 표현 한 문장 ---------- */
+function gradeModelLine(c,s){
+ if(!c||!s)return null;
+ var g=state.grade||4,idx=state.stop,thing=s[2],place=s[1],co=COUNTRY_FACTS[c.id]||{},
+  col=grColor(thing),price=grPrice(c,idx),an=grObj(thing),v=grVerb(c,idx),
+  seed=nameSeed(state.friend||"f")+(state.placeVisits[placeKey(c,idx)]||1)+idx*3,line=null;
+ if(g===3){
+  var t3=[
+   {en:"Look! "+cap(an)+"! It's "+col[0]+".",ko:"봐! "+s[3]+"! "+col[1]+"이야."},
+   {en:"This is "+place+". I like it!",ko:"여기는 "+place+"야. 마음에 들어!"},
+   {en:"I'm happy! I can see "+an+".",ko:"행복해! "+s[3]+"가 보여."},
+   {en:"Hello, "+s[5]+"! Nice to meet you.",ko:"안녕, "+s[5]+"! 만나서 반가워."},
+   {en:"I see "+an+"! It's so nice!",ko:s[3]+"가 보여! 정말 멋져!"}];
+  line=t3[seed%t3.length];
+ }else if(g===4){
+  var food=(idx===1?an:(co.food||"some food"));
+  var t4=[
+   {en:"It's a sunny day. Let's "+v+".",ko:"오늘 날씨가 화창해. "+s[0]+" 하자!"},
+   {en:"It's lunch time! I'm hungry. I want "+food+".",ko:"점심시간이야! 배고파. "+s[3]+" 먹고 싶어."},
+   {en:"It's nice today. Let's take a picture at "+place+".",ko:"오늘 날씨가 좋아. "+place+"에서 사진 찍자."},
+   {en:"I'm happy. Let's "+v+" together. Good idea!",ko:"기뻐. 같이 "+s[0]+" 하자. 좋은 생각이야!"},
+   {en:"Let's "+v+" first. Okay? Great!",ko:"먼저 "+s[0]+" 하자. 어때? 좋아!"}];
+  line=t4[seed%t4.length];
+ }else if(g===5){
+  var t5=[
+   {en:"How can I get to "+c.landmark+"? Go straight and turn left.",ko:c.landKo+"에 어떻게 가? 곧장 가서 왼쪽으로 돌아."},
+   idx===3?{en:"How much is the ticket? It's "+price+" dollars.",ko:"표는 얼마야? "+PRICE_KO[price]+"달러야."}:{en:"How much is "+an+"? It's "+price+" dollars.",ko:an+"는 얼마야? "+PRICE_KO[price]+"달러야."},
+   {en:"I like taking pictures. Let's take a photo of "+place+".",ko:"난 사진 찍기 좋아해. "+place+" 사진을 찍자."},
+   {en:"I'm going to visit "+c.landmark+" today. What are you going to do?",ko:"오늘 "+c.landKo+"에 갈 거야. 너는 뭐 할 거야?"},
+   {en:"Where is the ticket office? It's over there.",ko:"매표소가 어디에 있어? 저기 있어."}];
+  line=t5[seed%t5.length];
+ }else{
+  var t6=[
+   {en:"The "+c.landmark+" is more famous than I thought. Have you been here before?",ko:c.landKo+"는 생각보다 더 유명해. 여기 와 본 적 있어?"},
+   {en:"I have been to "+c.en+" before, and "+place+" is the most amazing place.",ko:"나는 "+c.ko+"에 와 본 적이 있어. "+place+"가 제일 멋져."},
+   {en:(function(){var cen=c.en.charAt(0).toUpperCase()+c.en.slice(1);return cen+" is famous for "+((co.food||"its beautiful places").replace(/\.$/,""))+". What food do you want to try?"})(),ko:c.ko+"은 "+(co.food||"아름다운 풍경")+"(으)로 유명해. 무슨 음식을 먹어 보고 싶어?"},
+   {en:"I think "+place+" is more beautiful than the pictures. What do you think?",ko:place+"가 사진보다 더 아름다운 것 같아. 너는 어떻게 생각해?"},
+   {en:"People here usually eat "+((co.food||"local food").replace(/\.$/,""))+". It is a local favorite.",ko:"이곳 사람들은 보통 "+(co.food||"현지 음식")+"을 먹어. 현지인들이 제일 좋아하는 음식이야."}];
+  line=t6[seed%t6.length];
+ }
+ state.gmNow=line.en;
+ return line;
+}
+function addGradeNote(gm,c,s){
+ if(!gm||!gm.en)return false;
+ var raw=String(gm.en||"").trim();
+ var sents=raw.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[raw];
+ var keep=sents.filter(function(x){return !/\?\s*$/.test(x)});
+ if(!keep.length)keep=sents.slice(0,1);
+ var en="",acc=0;
+ for(var i=0;i<keep.length;i++){var w=keep[i].trim().split(/\s+/).length;
+  if(acc&&acc+w>14)break;en+=(en?" ":"")+keep[i].trim();acc+=w}
+ if(en.split(/\s+/).length<2)return false;
+ var key=en.toLowerCase().replace(/[^a-z0-9 ]/g,"");
+ if(state.notePool.some(function(n){return n.key===key}))return false;
+ state.notePool.push({en:en,ko:gm.ko||"",kind:"grade",label:gradeLabel()+" 핵심 표현",key:key,score:62+Math.min(6,state.noteSeq*0.05),seq:state.noteSeq++});
+ if(state.notePool.length>48)state.notePool.splice(0,state.notePool.length-48);
+ return true;
+}
+
+/* ---------- 학년별 질문: 교과서 핵심 표현으로 묻고 아이가 답한다 ---------- */
+function gradeQuestions(c,s,d){
+ var g=state.grade||4,thing=s[2],place=s[1],idx=state.stop,an=grObj(thing);
+ if(g===3)return[
+  "What color is "+an+"?",
+  "Is "+an+" big or small?",
+  "How many "+grPlural(thing)+" can you see? Let's count!",
+  "What's this? Say it with me!",
+  "Are you happy or tired today?",
+  "Can you say hello to "+s[5]+"?",
+  "Do you like "+an+"?"];
+ if(g===4)return[
+  "What's the weather like today?",
+  "What time is it now?",
+  "I'm hungry. What food do you want to eat?",
+  "It's a nice day! Let's "+grVerb(c,idx)+". Okay?",
+  "Do you want to "+grVerb(c,idx)+" or take a rest?",
+  "What's your favorite food?",
+  "Is it sunny or rainy today?"];
+ if(g===5)return[
+  "How much is "+an+"?",
+  "How can I get to "+c.landmark+"?",
+  "What do you like doing on weekends?",
+  "What are you going to do after this trip?",
+  "Where is the ticket office?",
+  "I'm going to take a photo of the "+thing+". What are you going to do?"];
+ return[
+  "Which is bigger, the "+thing+" or the "+c.landmark+"?",
+  "Have you been to "+c.en+" before?",
+  "What is "+c.en+" famous for?",
+  "Which do you like better, "+d.choiceA+" or "+d.choiceB+"?",
+  "What do people in "+c.en+" usually eat?",
+  "I think "+place+" is more interesting than the pictures. What do you think?"];
+}
+function gradeOwn(q){
+ var c=state.country,s=stopData(),thing=s[2],place=s[1],idx=state.stop;
+ if(/what color is /.test(q)){var col=grColor(thing);return "It's "+col[0]+"."}
+ if(/big or small/.test(q))return "It's big and beautiful.";
+ if(/how many /.test(q))return "Let's count together. One, two, three!";
+ if(/what's this/.test(q))return "It's "+grObj(thing)+".";
+ if(/weather|sunny or rainy/.test(q))return "It's sunny today.";
+ if(/what time/.test(q))return "It's ten o'clock.";
+ if(/what food do you want|favorite food/.test(q))return "I want "+grObj((COUNTRY_FACTS[c.id]||{}).food||thing)+".";
+ if(/let's /.test(q)||/do you want to /.test(q))return "Yes, let's do it together!";
+ if(/how much/.test(q))return "It's "+grPrice(c,idx)+" dollars.";
+ if(/how can i get to /.test(q))return "Go straight and turn left.";
+ if(/like doing on weekends/.test(q))return "I like drawing and playing outside.";
+ if(/going to do/.test(q))return "I'm going to travel more with you.";
+ if(/where is the /.test(q))return "It's over there, next to us.";
+ if(/which is bigger/.test(q))return "The "+c.landmark+" is bigger, I think.";
+ if(/have you been to /.test(q))return "No, this is my first time here with you!";
+ if(/famous for/.test(q))return c.en+" is famous for "+((COUNTRY_FACTS[c.id]||{}).food||"its beautiful places")+".";
+ if(/which do you like better/.test(q))return "I like both. Being here with you is best!";
+ if(/what do people .* usually eat/.test(q))return "They usually eat "+((COUNTRY_FACTS[c.id]||{}).food||"local food")+".";
+ if(/more interesting|what do you think/.test(q))return "I think it is more beautiful than the pictures!";
+ return null;
+}
+function gradeAnswer(q,t,yes,no){
+ var c=state.country,s=stopData(),thing=s[2],idx=state.stop,an=grObj(thing),num=numberIn(t),col=colorIn(t);
+ if(/what color is /.test(q)){
+  if(col)return{en:"Yes! It's "+col+". "+colorFeeling(col),praise:"color"};
+  if(t.indexOf(thing)>=0)return{en:"Yes, look! It's "+grColor(thing)[0]+".",praise:"color"};}
+ if(/big or small/.test(q)){
+  if(/big|large|huge|커|커다/.test(t))return{en:"Yes, it's big! Much bigger than me.",praise:"choice"};
+  if(/small|little|tiny|작/.test(t))return{en:"Yes, it's small. Small and cute!",praise:"choice"};}
+ if(/how many /.test(q)){
+  if(num!==null||/one|two|three|four|five|six|seven|eight|nine|ten|하나|둘|셋|넷|다섯|여섯|일곱|여덟|아홉|열/.test(t)){
+   var n=num!==null?num:1;return{en:"Yes! I can see "+n+". You are a great counter!",praise:"number"}}}
+ if(/what's this\?/.test(q)){
+  if(t.indexOf(thing)>=0||findNoun(t)||yes)return{en:"Yes! It's "+an+". You know it!",praise:"choice"};}
+ if(/are you happy or tired/.test(q)){
+  var f=feelingReply(t);if(f)return{en:f.en,praise:/happy|good|great|fine/.test(t)?"happy":""};}
+ if(/can you say hello to /.test(q)){
+  if(yes||/hello|hi\b|안녕/.test(t))return{en:"Hello, "+s[5]+"! You are so brave!",act:"wave",meet:true,praise:"brave"};}
+ if(/weather|sunny or rainy/.test(q)){
+  var w=/sunny|sun\b|nice|good|hot|화창|맑/.test(t)?"sunny":/rain|비/.test(t)?"rainy":/cloud|흐/.test(t)?"cloudy":/snow|눈/.test(t)?"snowy":/wind|바람/.test(t)?"windy":"";
+  if(w)return{en:"Yes! It's "+w+" today. Let's enjoy it together!",praise:"choice"};
+  return{en:"It's sunny today. Look at the bright sky!",praise:"effort"};}
+ if(/what time/.test(q)){
+  if(/\d|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|시|시\b/.test(t))
+   return{en:"Good job! It's play time for us. Let's keep going!",praise:"number"};
+  return{en:"It's ten o'clock. Time to travel!",praise:"effort"};}
+ if(/what food do you want|favorite food/.test(q)){
+  var n2=findNoun(t);if(n2)return{en:cap(aNoun(n2))+"? Yummy! I want "+aNoun(n2)+" too.",praise:"food"};
+  if(yes)return{en:"Me too! Let's find some yummy food together.",praise:"effort"};}
+ if(/let's .*\. okay\?|or take a rest/.test(q)){
+  if(yes||/go|ride|walk|look|좋아|하자/.test(t))return{en:"Great! Let's do it together!",praise:"choice"};
+  if(no||/rest|쉬/.test(t))return{en:"Okay, let's rest a little first.",praise:"choice"};}
+ if(/how much is /.test(q)){
+  var pr=grPrice(c,idx);
+  if(num!==null||/dollar|원|won/.test(t))return{en:"Good guess! It's "+pr+" dollars.",praise:"number"};
+  return{en:"It's "+pr+" dollars. Good question!",praise:"effort"};}
+ if(/how can i get to /.test(q)){
+  if(/straight|left|right|turn|walk|go|직진|왼|오른/.test(t))
+   return{en:"Yes! Go straight and turn left. You are a great guide!",praise:"choice"};}
+ if(/like doing on weekends/.test(q)){
+  var n4=findNoun(t);if(n4||/play|draw|sing|swim|read|game|soccer|그림|노래/.test(t))
+   return{en:"That sounds fun! I like "+(n4?plural(n4):"playing outside")+" too.",praise:"hobby"};}
+ if(/going to do/.test(q)){
+  if(/go|play|eat|see|visit|will|gonna|할|거야/.test(t))return{en:"Cool plan! I'm going to travel more with you.",praise:"plan"};}
+ if(/where is the /.test(q)){
+  if(/there|here|left|right|near|저기|여기|옆/.test(t)||yes)return{en:"Yes! It's over there. Let's go!",praise:"choice"};}
+ if(/which is bigger/.test(q)){
+  var big=c.landmark.toLowerCase().split(" ")[0];
+  if(t.indexOf(big)>=0||t.indexOf("statue")>=0||t.indexOf("tower")>=0||t.indexOf("palace")>=0||t.indexOf("mountain")>=0||t.indexOf("wall")>=0)
+   return{en:"Yes! The "+c.landmark+" is bigger. Good thinking!",praise:"choice"};}
+ if(/have you been to /.test(q)){
+  if(/\b(no|nope|never|first|아니|처음)\b/.test(t)||/first time/.test(t))return{en:"Me too! This is my first time here too. Let's enjoy it!",praise:"brave"};
+  if(yes||/\b(yes|been|before|가봤)\b/.test(t))return{en:"Wow, you have been there before! You are a real traveler!",praise:"brave"};}
+ if(/famous for/.test(q)){
+  var n5=findNoun(t);
+  if(n5||/food|view|nature|beach|mountain|tower|nail|커리|음식/.test(t))
+   return{en:"Yes! "+c.en+" is famous for that. You know a lot!",praise:"choice"};
+  return{en:c.en+" is famous for "+((COUNTRY_FACTS[c.id]||{}).food||"its beautiful places")+".",praise:"effort"};}
+ if(/which do you like better/.test(q)){
+  var d=placeDetail(c,state.stop);
+  if(t.indexOf(d.choiceA.replace(/^the /,"").toLowerCase().split(" ")[0])>=0||t.indexOf(d.choiceB.replace(/^the /,"").toLowerCase().split(" ")[0])>=0||/both|둘 다/.test(t))
+   return{en:"Good choice! I like both too. Tell me why you like it.",praise:"because"};}
+ if(/what do people .* usually eat/.test(q)){
+  var n6=findNoun(t);if(n6||/rice|noodle|curry|sushi|bread|food|rice|밥|국수/.test(t))
+   return{en:"Yes! People here usually eat that. Yummy!",praise:"food"};
+  return{en:"People here usually eat "+((COUNTRY_FACTS[c.id]||{}).food||"local food")+".",praise:"effort"};}
+ if(/what do you think|more interesting/.test(q)){
+  if(/beautiful|nice|great|pretty|good|amazing|예뻐|좋아|멋져/.test(t))
+   return{en:"I think so too! You have a good eye.",praise:"choice"};
+  return{en:"I think it is more beautiful than the pictures!",praise:"effort"};}
+ return null;
+}
+
+/* ---------- 아이 말 분석: 감정·선택·인사·노력 + 잡음/장난 걸러내기 ---------- */
+var LAUGH_RE=/^(?:(?:ha){2,}|(?:he){2,}|(?:hi){2,}|(?:ㅋ){2,}|(?:ㅎ){2,}|lol|lmao|haha+|hehe+|hihi+)[\s!.~]*$/i;
+var NONSENSE_CHAT=/asdf|qwer|zxcv|sdfg|dfgh|hjkl|ㅁㄴㅇㄹ|ㅈㄷㄱ|ㅂㅈㄷ|ㄹㅇㄴ/;
+var KNOWN_EN=["hello","hi","hey","bye","goodbye","yes","yeah","yep","no","nope","ok","okay","sure","good","great","fine","happy","sad","tired","hungry","sleepy","excited","scared","angry","love","like","want","see","look","go","let","play","eat","drink","thank","thanks","sorry","please","wow","cool","nice","pretty","beautiful","cute","big","small","hot","cold","yummy","delicious","fun","funny","friend","friends","mom","dad","school","teacher","dog","cat","bird","fish","tree","flower","water","sun","rain","snow","sky","sea","beach","park","book","song","sing","dance","game","piano","draw","red","blue","yellow","green","pink","white","black","purple","orange","brown","one","two","three","four","five","six","seven","eight","nine","ten","eleven","twelve","my","your","name","is","am","are","what","where","when","who","how","why","can","do","does","did","will","this","that","it","its","the","a","an","and","but","because","with","for","me","you","i","we","they","he","she","very","really","so","too","here","there","now","today","yesterday","tomorrow","morning","night","time","weather","sunny","rainy","cloudy","windy","money","dollar","dollars","ticket","price","much","many","bigger","smaller","taller","best","better","famous","people","country","city","world","travel","trip","statue","taxi","bus","train","boat","ferry","car","food","rice","bread","milk","juice","egg","meat","fruit","apple","banana","mango","cake","pizza","burger","noodles","soup","curry","sushi","cheese","chicken","okay","first","again","time","sorry","excuse","where","there","also","one","two"];
+var KNOWN_KO=["안녕","좋아","좋아해","싫어","응","네","예","아니","아니야","그래","맞아","가자","하자","먹자","놀자","타자","보자","배고파","맛있어","맛없어","예뻐","귀여워","무서워","신나","행복해","슬퍼","피곤해","졸려","재밌어","재미있다","학교","친구","동생","물","밥","뭐","뭐야","왜","어디","누구","어떻게","몇","언제","그거","이거","저거","맞아요","싫어요","좋아요","최고","진짜","정말","응응","우와","대박","멋있어","시원해","따뜻해","비싸","싸","사자","줘","할래","볼래","갈래","먹을래","사랑해","고마워","미안해","있어","없어","보여","들려","맞다","같이","혼자","지금","오늘","내일","어제","빨강","파랑","노랑","분홍","보라","초록","주황","하양","검정","갈색","하나","둘","셋","넷","다섯","여섯","일곱","여덟","아홉","열","날씨","시간","가격","얼마","해","돼","산","바다","꽃","나무","개","고양이","새","물고기","그림","노래","춤","책","게임","축구","수영"];
+function analyzeKid(text){
+ var raw=String(text||"").trim(),t=raw.toLowerCase();
+ var latin=(raw.match(/[A-Za-z]/g)||[]).length,han=(raw.match(/[가-힣]/g)||[]).length,jamo=(raw.match(/[ㄱ-ㅎㅏ-ㅣ]/g)||[]).length;
+ var res={raw:raw,t:t,latin:latin,han:han,nonsense:false,laugh:false,emotion:"",choice:"",greeting:false,effort:false,english:latin>0,words:0};
+ if(!raw)return Object.assign(res,{nonsense:true});
+ if(latin+han===0)return Object.assign(res,{nonsense:true});
+ if(LAUGH_RE.test(raw))return Object.assign(res,{laugh:true});
+ if(NONSENSE_CHAT.test(t))return Object.assign(res,{nonsense:true});
+ if(/([a-z])\1{3,}/i.test(t)||/([ㄱ-ㅎ])\1{4,}/.test(raw))return Object.assign(res,{nonsense:true});
+ var toks=t.match(/[a-z]+/g)||[];res.words=(t.match(/[a-z]+|\d+/g)||[]).length;
+ for(var i=0;i<toks.length;i++){var w=toks[i];
+  if(w.length>=3&&!/[aeiouy]/.test(w))return Object.assign(res,{nonsense:true});
+  if(w.length>=8&&(w.match(/[aeiouy]/g)||[]).length/w.length<0.18)return Object.assign(res,{nonsense:true});
+  if(w.length>=4&&/(.)\1\1/.test(w))return Object.assign(res,{nonsense:true});
+ }
+ if(han>0&&latin===0){
+  var sink=raw.replace(/[가-힣]+/g,function(m){return m});
+  var known=KNOWN_KO.some(function(k){return raw.indexOf(k)>=0})||Object.keys(KO_NOUNS).some(function(k){return raw.indexOf(k)>=0})||/학년|\d/.test(raw);
+  if(!known&&raw.length<=8){
+   // 모르는 낱말이 섞여도 '알아들을 수 있는 말'이 하나도 없을 때만 잡음으로 본다
+   res.unknownKo=true;}
+ }
+ if(/happy|excited|fun|great|good|love|wow|yay|신나|행복|재밌|최고|멋져|우와/.test(t))res.emotion="happy";
+ else if(/sad|tired|sleepy|scared|afraid|hurt|sick|hungry|슬퍼|피곤|졸려|무서워|아파|배고파/.test(t))
+  res.emotion=/hungry|배고파/.test(t)?"hungry":/tired|sleepy|피곤|졸려/.test(t)?"tired":/scared|무서워/.test(t)?"scared":/sad|슬퍼/.test(t)?"sad":"tired";
+ else if(/angry|mad|cry|화나|짜증/.test(t))res.emotion="angry";
+ if(/because|왜냐/.test(t))res.choice="because";
+ if(/^(yes|yeah|yep|ok|okay|sure|good|great|응|네|웅|좋아|그래|콜|가자|하자|타자|먹자|보자|놀자)[\s!.]*$/.test(t))res.choice="yes";
+ if(/^(no|nope|nah|아니|아니야|싫어|안\s?돼)[\s!.]*$/.test(t))res.choice="no";
+ if(/^(hello|hi|hey|good morning|good evening|안녕|하이)[\s!.,]*$/.test(t))res.greeting=true;
+ res.effort=res.english&&res.words>0&&res.words<=3;
+ return res;
+}
+function isIgnorableNoise(text){
+ var k=analyzeKid(text);
+ if(k.nonsense)return true;
+ if(k.unknownKo)return true;
+ return false;
+}
+
+/* ---------- 칭찬·리액션 풀: 같은 말을 반복하지 않는다 ---------- */
+var PRAISE_POOL=["Wow, you said it!","Nice try!","I love your voice!","Great job!","You are brave!","That was so clear!","Good thinking!","I like how you said that!","You are getting better every day!","Super!","You did it!","Hooray for you!","That made me smile!","I'm so proud of you!","Keep going, you are doing great!","Your English is growing!","What a great answer!","Yes, exactly!","Oh, I like that!","Hee hee, good one!","You spoke up! That is awesome!","Every try makes you stronger!"];
+var PRAISE_BY_KIND={
+ color:["What a bright color!","You know your colors so well!","Beautiful choice!"],
+ number:["You are a super counter!","Great counting!","Numbers are easy for you!","Wonderful number!"],
+ food:["Yummy choice!","You know so many food words!","That sounds delicious!"],
+ animal:["You know your animals!","Aww, cute choice!"],
+ happy:["I love your happy voice!","Your smile makes me happy!","Happiness sounds great on you!"],
+ choice:["You picked so well!","Good choice!","You answered right away — nice!"],
+ brave:["You are so brave!","Speaking up is amazing!","I'm so glad you told me!"],
+ long:["Wow, a long sentence! Amazing!","You spoke in a full sentence! So cool!","What a long, clear sentence!"],
+ because:["You used because! That is great thinking!","I love your reason!"],
+ hobby:["What a fun hobby!","You have great taste!","That sounds like so much fun!"],
+ plan:["What a cool plan!","I love your idea!","That sounds like a great plan!"],
+ effort:["Nice try! Every word counts!","You spoke up — that is what matters!","I heard you! Great try!","Good try! Let's say it together!"]
+};
+function nextPraiseBig(){
+ if(!state.praiseBigBag||!state.praiseBigBag.length){
+  state.praiseBigBag=PRAISE_POOL.filter(function(p){return p!==state.lastBigPraise}).sort(function(){return Math.random()-0.5});}
+ var p=state.praiseBigBag.pop();state.lastBigPraise=p;return p;
+}
+function praiseKid(kind){
+ var pool=(kind&&PRAISE_BY_KIND[kind])||[];
+ if(pool.length&&Math.random()<0.72)return pool[Math.floor(Math.random()*pool.length)];
+ return nextPraiseBig();
+}
+function kidPraiseKind(kid,reply){
+ if(kid&&kid.choice==="because")return "because";
+ if(kid&&kid.emotion==="happy")return "happy";
+ if(kid&&kid.words<=1)return "brave";
+ var en=(reply&&reply.en)||"";
+ if(en.split(/\s+/).length>=9)return "long";
+ if(colorIn(kid?kid.t:"")||/color/i.test(en))return "color";
+ if(/\b(one|two|three|four|five|six|seven|eight|nine|ten|dollars?)\b/.test(en))return "number";
+ return "";
+}
+
+/* ---------- 이상한 말·장난·잡음: 다정하게 무시하고 여행으로 이끈다 ---------- */
+var NOISE_LINES=[
+ "Hee hee, that sounded funny! Let's keep traveling together.",
+ "Hmm? I didn't catch that one, and that's okay!",
+ "Oops, I missed that. No problem at all!",
+ "Hehe, silly sounds! I'm still right here with you.",
+ "That's okay! Take your time and tell me in your own words.",
+ "Mm-hmm! Let's look around together, shall we?",
+ "You are so playful! Now let's be travel friends again.",
+ "No worries! We can talk about anything you like.",
+ "I like your silly sounds! And I like traveling with you too.",
+ "Let's take a deep breath together and keep going.",
+ "Maybe my ears were sleeping! What shall we do next?",
+ "Hee hee! Now, I have a little question for you."
+];
+function ignoreNoise(text){
+ var c=state.country,s=c?stopData():null,thing=s?s[2]:"place";
+ var line=pickFresh("noise-line",NOISE_LINES);
+ var ask=pickQuestion(["Do you like it here?","Shall we look around?","Do you see "+grObj(thing)+"?","How do you feel here?","Shall we go a little closer?"]);
+ friendSay(line+" "+ask,"괜찮아! 천천히 다시 말해줘. 여행 계속하자!");
+}
+
+/* ---------- 눌러서 대답하는 폴백 버튼 + 학년별 표현 도움말 ---------- */
+function currentQuickReplies(){
+ var pq=state.pendingQ?state.pendingQ.q.toLowerCase():"",g=state.grade||4,c=state.country,s=c?stopData():null,d=c?placeDetail(c,state.stop):null;
+ if(!c)return ["Hello!","I'm happy!","I like it!","Thank you!"];
+ var O=[];
+ if(/what color/.test(pq))O=["It's red!","It's blue!","It's yellow!","It's green!"];
+ else if(/happy or tired|how do you feel|how are you/.test(pq))O=["I'm happy!","I'm tired.","I'm excited!"];
+ else if(/do you like .* or /.test(pq)&&d)O=["I like "+d.choiceA+".","I like "+d.choiceB+".","I like both!"];
+ else if(/do you like|like it|like it here/.test(pq))O=["Yes, I do!","No, I don't.","I like it!"];
+ else if(/big or small/.test(pq))O=["It's big!","It's small!"];
+ else if(/how many /.test(pq))O=["I see three!","I see five!","Let's count!"];
+ else if(/weather|sunny or rainy/.test(pq))O=["It's sunny!","It's rainy!","It's cloudy!"];
+ else if(/what time/.test(pq))O=["It's ten o'clock!","It's lunch time!"];
+ else if(/what food|hungry|favorite food/.test(pq))O=["I want a burger!","I want noodles!","I'm hungry!"];
+ else if(/how much/.test(pq))O=["It's five dollars!","It's three dollars!","It's cheap!"];
+ else if(/how can i get to|where is the/.test(pq))O=["Go straight and turn left.","It's over there!","Let's ask "+ (s?s[5]:"a friend") +"!"];
+ else if(/like doing on weekends/.test(pq))O=["I like drawing!","I like playing soccer!","I like singing!"];
+ else if(/going to do|what are you going/.test(pq))O=["I'm going to travel!","I'm going to play!","I'm going to read."];
+ else if(/have you been|been to/.test(pq))O=["Yes, I have!","No, it's my first time!","I have been there!"];
+ else if(/famous for/.test(pq))O=["It's famous for its food!","It's famous for the view!"];
+ else if(/which is bigger|which do you like better/.test(pq))O=["The "+ ((c.landmark||"").toLowerCase()) +" is bigger!","I like both!"];
+ else if(/what do you think|more interesting/.test(pq))O=["I think it's beautiful!","I think it's amazing!"];
+ else if(/what's this/.test(pq))O=["It's "+grObj(s?s[2]:"thing")+".","I know! ","Say it with me!"];
+ else if(/can you find|do you see/.test(pq))O=["Yes, I see it!","Over there!","I can't find it."];
+ else if(/shall we|let's|do you want to|want to|would you like|can you say hello/.test(pq))O=["Yes, let's go!","Good idea!","No, thank you."];
+ else if(g<=3)O=["Hello!","I like it!","It's pretty!","Wow!"];
+ else if(g===4)O=["It's sunny today!","Let's go!","I want to try it.","Good idea!"];
+ else if(g===5)O=["How much is it?","How can I get there?","I like taking pictures.","I'm going to visit here."];
+ else O=["I think it's beautiful!","I have been here before.","It's bigger than I thought!","I like it better."];
+ return O.slice(0,4);
+}
+var helpOpen=false;
+function renderHelp(){
+ var p=$("#helpPanel");if(!p)return;
+ var g=gradeInfo(),c=state.country,s=c?stopData():null;
+ if(!c||!s){p.innerHTML="";return}
+ var gm=gradeModelLine(c,s);
+ p.innerHTML='<button class="help-close" id="helpClose" type="button">닫기 ✕</button>'+
+  '<h4>💡 '+esc(g.label)+' 표현 도움말 <span class="hp-grade">'+esc(g.title)+'</span></h4>'+
+  '<div class="hp-model"><b>'+esc(gm?gm.en:"")+'</b><span>'+esc(gm?gm.ko:"")+'</span></div>'+
+  '<div class="hp-core">'+g.core.slice(0,4).map(function(x){return '<span class="hp-chip">'+esc(x.en)+'<small>'+esc(x.ko)+'</small></span>'}).join("")+'</div>'+
+  '<div style="font-size:12px;font-weight:800;color:#5b759c;margin-top:6px">👉 눌러서 대답해도 돼!</div>'+
+  '<div class="hp-quick">'+currentQuickReplies().map(function(q){return '<button type="button" class="qr" data-quick="'+esc(q)+'">'+esc(q)+'</button>'}).join("")+'</div>';
+ var hc=$("#helpClose");if(hc)hc.addEventListener("click",function(){toggleHelp(false)});
+ p.querySelectorAll("[data-quick]").forEach(function(b){b.addEventListener("click",function(){
+  var v=b.getAttribute("data-quick");toggleHelp(false);studentSays(v)})});
+}
+function toggleHelp(force){
+ var p=$("#helpPanel"),b=$("#helpBtn");if(!p)return;
+ helpOpen=force===undefined?!helpOpen:!!force;
+ if(helpOpen)renderHelp();
+ p.classList.toggle("on",helpOpen);
+ if(b)b.setAttribute("aria-pressed",helpOpen?"true":"false");
+}
+function updateGoalChip(){
+ var el=$("#goalChip"),c=state.country;if(!el)return;
+ if(!c){el.style.display="none";return}
+ el.style.display="";
+ var gg=$("#goalGrade");if(gg)gg.textContent=gradeLabel();
+ var gl=$("#goalLandmark");if(gl)gl.textContent=c.landKo+" · "+c.landmark;
+ el.title="오늘 "+state.friend+"와 함께 "+c.landKo+"까지!";
+}
+
+/* ---------- 학년 선택 화면 ---------- */
+function renderGrades(){
+ var grid=$("#gradeGrid");if(!grid)return;
+ grid.innerHTML=[3,4,5,6].map(function(g){var d=GRADE_DATA[g];
+  return '<button type="button" class="grade-card'+(state.grade===g?" sel":"")+'" data-grade="'+g+'" aria-pressed="'+(state.grade===g)+'">'+
+   '<span class="gbadge">'+g+'</span><b>'+d.label+'</b><span>'+esc(d.keywords)+'</span></button>'}).join("");
+ grid.querySelectorAll("[data-grade]").forEach(function(b){b.addEventListener("click",function(){
+  setGrade(+b.getAttribute("data-grade"),true)})});
+ var d=GRADE_DATA[state.grade];
+ var det=$("#gradeDetail");
+ if(det)det.innerHTML='<div class="gd-head"><b>'+d.label+' · '+esc(d.title)+'</b><span>'+esc(d.summary)+'</span></div>'+
+  '<div class="gd-cols"><div><h5>📘 이 학년 핵심 표현</h5><div class="hp-core">'+
+   d.core.map(function(c){return '<span class="hp-chip">'+esc(c.en)+'<small>'+esc(c.ko)+' · '+esc(c.fn)+'</small></span>'}).join("")+
+  '</div><div class="gd-ex">💬 예) '+esc(d.example)+'</div></div>'+
+  '<div><h5>🎯 2022 개정 교육과정 성취기준</h5><div class="gd-std">'+d.standards.map(esc).join("<br>")+'</div>'+
+  '<h5 style="margin-top:10px">🧭 대화 도움말</h5><div class="gd-std" style="font-size:12.5px;color:#3f5e86">'+esc(d.desc)+'</div></div></div>';
+ var gp=$("#gradePillText");if(gp)gp.textContent=d.label;
+ var gg=$("#goalGrade");if(gg)gg.textContent=d.label;
+}
+function setGrade(g,say){
+ if(!GRADE_DATA[g])g=4;
+ state.grade=g;state.level=GRADE_DATA[g].level;state.locked=true;
+ try{localStorage.setItem(GRADE_KEY,String(g))}catch(e){}
+ renderGrades();
+ if(say)speak(pickFresh("grade-say-"+g,[
+  "Grade "+ORD_EN[g]+"! Let's travel with grade "+g+" English!",
+  "Okay! Grade "+ORD_EN[g]+". I will talk at your level!",
+  "Grade "+ORD_EN[g]+"! Are you ready? Let's go!"]),{interrupt:true});
+}
+function initGrade(){
+ var g=4;try{var raw=localStorage.getItem(GRADE_KEY);if(raw&&GRADE_DATA[+raw])g=+raw}catch(e){}
+ state.grade=g;state.level=GRADE_DATA[g].level;state.locked=true;
+ renderGrades();
+}
+
+/* ---------- 선생님 자료 화면 ---------- */
+function renderTeacherBody(g){
+ var d=GRADE_DATA[g],el=$("#teacherGradeBody");if(!d||!el)return;
+ el.innerHTML='<div class="gd-head"><b>'+d.label+' · '+esc(d.title)+'</b><span>'+esc(d.summary)+'</span></div>'+
+  '<div class="hp-core" style="margin:8px 0">'+d.frames.map(function(f){return '<span class="hp-chip">'+esc(f)+'</span>'}).join("")+'</div>'+
+  '<div class="cur-table-wrap"><table class="cur-table"><thead><tr><th>기능</th><th>핵심 표현</th><th>우리말 뜻</th></tr></thead><tbody>'+
+  d.core.map(function(c){return '<tr><td><b>'+esc(c.fn)+'</b></td><td>'+esc(c.en)+'</td><td><span>'+esc(c.ko)+'</span></td></tr>'}).join("")+
+  '</tbody></table></div>'+
+  '<div class="gd-std" style="margin-top:10px"><b style="color:#1d5fa8">2022 개정 교육과정 초등 영어 성취기준</b><br>'+d.standards.map(esc).join("<br>")+'</div>'+
+  '<div class="gd-ex">💬 이 학년 대화 예시: '+esc(d.example)+'</div>'+
+  '<div class="gd-std" style="margin-top:8px">🧭 대화 도움말: '+esc(d.desc)+'</div>';
+}
+function renderTeacher(){
+ var tabs=$("#teacherGradeTabs");if(!tabs)return;
+ tabs.innerHTML=[3,4,5,6].map(function(g){return '<button type="button" data-tgrade="'+g+'" class="'+(g===state.grade?"on":"")+'">'+g+'학년</button>'}).join("");
+ tabs.querySelectorAll("[data-tgrade]").forEach(function(b){b.addEventListener("click",function(){
+  var g=+b.getAttribute("data-tgrade");renderTeacherBody(g);
+  tabs.querySelectorAll("[data-tgrade]").forEach(function(x){x.classList.toggle("on",x===b)})})});
+ renderTeacherBody(state.grade||4);
+ var fs=$("#flowSteps");
+ if(fs&&!fs.getAttribute("data-done")){fs.setAttribute("data-done","1");
+  fs.innerHTML=[["1 도입 · Greeting","오늘의 나라·친구·랜드마크 확인, 학년(3~6) 선택"],
+   ["2 전개 1 · Listen & Say","친구의 학년별 핵심 표현을 듣고 따라 말하기(정리노트 녹음)"],
+   ["3 전개 2 · Ask & Answer","학년별 질문에 마이크·타이핑·버튼으로 답하기"],
+   ["4 전개 3 · Travel Talk","랜드마크를 함께 여행하며 즉흥 대화, 현지인에게 인사하기"],
+   ["5 정리 · Review","오늘 표현 듣기·따라 말하기, 여권 도장과 학습 기록 확인"]].map(function(s){
+   return '<div class="flow-step"><b>'+s[0]+'</b><span>'+s[1]+'</span></div>'}).join("")}
+}
+
+/* ---------- 여권 도장·학습 성취 기록 저장 ---------- */
+var PROGRESS_KEY="travelfriend-progress-v1";
+function saveProgress(){
+ try{localStorage.setItem(PROGRESS_KEY,JSON.stringify({stamps:state.stamps,stampRecords:state.stampRecords||{},stickers:state.stickers,godStickers:state.godStickers}))}catch(e){}
+}
+function loadProgress(){
+ try{var p=JSON.parse(localStorage.getItem(PROGRESS_KEY)||"null");
+  if(p&&typeof p==="object"){
+   if(p.stamps)state.stamps=p.stamps;
+   if(p.stampRecords)state.stampRecords=p.stampRecords;
+   if(p.stickers)state.stickers=p.stickers;
+   if(p.godStickers)state.godStickers=p.godStickers;
+   state.stars=Object.keys(state.stamps).length*5;
+   var sc=$("#starCount");if(sc)sc.textContent=state.stars;
+  }}catch(e){}
+ state.stampRecords=state.stampRecords||{};
+}
+function recordStamp(c){
+ state.stampRecords=state.stampRecords||{};
+ state.stampRecords[c.id]={date:new Date().toISOString().slice(0,10),grade:state.grade,friend:state.friend,
+  landmark:c.landmark,landKo:c.landKo,talk:state.talkCount,
+  notes:state.notes.map(function(n){return {en:n.en,ko:n.ko}})};
+ saveProgress();
+}
+function renderRecordList(){
+ var el=$("#recordList");if(!el)return;
+ var rec=state.stampRecords||{},keys=Object.keys(rec);
+ if(!keys.length){el.innerHTML='<div class="empty">아직 학습 기록이 없어. 여행을 끝내면 학년·함께한 친구·오늘 배운 표현이 여기에 남아!</div>';return}
+ el.innerHTML=keys.reverse().map(function(k){var r=rec[k];
+  return '<div class="record-item">🏅 '+esc(r.landKo||k)+' · '+esc(r.grade?r.grade+"학년":"")+' · '+esc(r.friend||"")+
+   '<small>'+esc(r.date||"")+' · 말한 횟수 '+esc(String(r.talk||0))+'번 · 배운 표현: '+
+   (r.notes||[]).map(function(n){return esc(n.en)}).slice(0,3).join(" / ")+'</small></div>'}).join("");
+}
+
+/* ---------- 기존 흐름에 v24 훅 걸기 ---------- */
+(function hookV24(){
+ /* 도착할 때마다 랜드마크 목표 칩·도움말을 새로 그리고, 학년 핵심 표현을 정리노트에 담는다 */
+ var _enterStop=enterStop;
+ enterStop=function(first,deferIntro,how){
+  _enterStop(first,deferIntro,how);
+  updateGoalChip();
+  if(helpOpen)renderHelp();
+ };
+ /* 여행이 끝나면 학습 성취 기록 저장 */
+ var _finishTrip=finishTrip;
+ finishTrip=function(){_finishTrip();if(state.country&&state.stamps[state.country.id])recordStamp(state.country)};
+ /* 학부모 화면을 열 때 학년 표시 */
+ var _show=show;
+ show=function(id){_show(id);
+  if(id==="teacher")renderTeacher();
+  if(id==="level")renderGrades();
+ };
+})();
+loadProgress();
+initGrade();
+var _helpBtnInit=$("#helpBtn");if(_helpBtnInit)_helpBtnInit.addEventListener("click",function(){toggleHelp()});
+var _gradePillInit=$("#gradePill");if(_gradePillInit)_gradePillInit.addEventListener("click",function(){helpOpen=false;toggleHelp(false)});
+
 </script>
+<!-- viewctl-script:start -->
+<script>
+(function(){
+  "use strict";
+  var html = document.documentElement, KEY = "pickle.view";
+  var fsBtn = document.getElementById("vbFull"), toastEl = document.getElementById("vbToast"), tTimer = null;
+  function toast(msg){ if(!toastEl) return; toastEl.textContent = msg; toastEl.classList.add("on"); clearTimeout(tTimer); tTimer = setTimeout(function(){ toastEl.classList.remove("on"); }, 2400); }
+  function markView(v){ var bs = document.querySelectorAll("[data-view-set]"); for(var i=0;i<bs.length;i++) bs[i].setAttribute("aria-pressed", bs[i].getAttribute("data-view-set")===v?"true":"false"); html.setAttribute("data-view", v); }
+  function setView(v){ v = (v==="narrow")?"narrow":"wide"; try{ localStorage.setItem(KEY, v); }catch(e){} markView(v); toast(v==="narrow"?"휴대폰 폭으로 좁게 봐요.":"화면 폭에 꽉 차게 봐요."); }
+  var saved = null; try{ saved = localStorage.getItem(KEY); }catch(e){}
+  markView(saved==="narrow"?"narrow":"wide");
+  document.addEventListener("click", function(e){ var b = e.target.closest ? e.target.closest("[data-view-set]") : null; if(!b) return; setView(b.getAttribute("data-view-set")); });
+  function fsElement(){ return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function paintFs(){
+    if(!fsBtn) return;
+    if(fsElement()){ fsBtn.textContent = "⤡ 나가기"; fsBtn.setAttribute("aria-pressed","true"); return; }
+    if(html.classList.contains("fs-fallback")){ fsBtn.textContent = "⤢ 원래대로"; fsBtn.setAttribute("aria-pressed","true"); return; }
+    fsBtn.textContent = "⛶ 전체화면"; fsBtn.setAttribute("aria-pressed","false");
+  }
+  function enterFallback(){ html.classList.add("fs-fallback"); paintFs(); toast("이 브라우저는 전체화면을 지원하지 않아요. 화면 폭에 꽉 채워 보여줄게요."); }
+  function exitFs(){ var ex = document.exitFullscreen || document.webkitExitFullscreen; if(!ex) return; try{ var p = ex.call(document); if(p && p.catch) p.catch(function(){}); }catch(e){} }
+  if(fsBtn){
+    fsBtn.addEventListener("click", function(){
+      if(fsElement()){ exitFs(); return; }
+      if(html.classList.contains("fs-fallback")){ html.classList.remove("fs-fallback"); paintFs(); return; }
+      var req = html.requestFullscreen || html.webkitRequestFullscreen;
+      if(!req){ enterFallback(); return; }
+      var threw = false;
+      try{ var p = req.call(html, { navigationUI: "hide" }); if(p && p.catch) p.catch(function(){ enterFallback(); }); }catch(e){ threw = true; }
+      if(threw){ enterFallback(); return; }
+      setTimeout(function(){ if(!fsElement() && !html.classList.contains("fs-fallback")) enterFallback(); }, 700);
+    });
+  }
+  document.addEventListener("fullscreenchange", paintFs);
+  document.addEventListener("webkitfullscreenchange", paintFs);
+  paintFs();
+})();
+</script>
+<!-- viewctl-script:end -->
 </body>
 </html>
