@@ -841,6 +841,113 @@ body.travel-mode .wrap{max-width:none;padding:0}
 </style>
 <script>(function(){var v="wide";try{v=localStorage.getItem("pickle.view")||"wide";}catch(e){}document.documentElement.setAttribute("data-view",v==="narrow"?"narrow":"wide");})();</script>
 <!-- viewctl:end -->
+<style>
+/* ===== v26: 스크롤 잠금 해제 · 상단 컴팩트 · 하단 버튼 이름표·힌트 칩 =====
+   1) 넘치는 화면을 잘라내지 않는다: html/body 의 고정 높이·overflow:hidden 을 풀고
+      세로 스크롤을 허용한다(모바일 인앱 웹뷰에서 친구 고르기 화면의 출발 버튼이 잘리던 문제). */
+html,body{height:auto;min-height:100dvh}
+html{overflow-x:hidden;overflow-y:auto}
+body{overflow:visible;padding-bottom:0}
+.wrap{height:calc(100dvh - 41px);min-height:0;display:flex;flex-direction:column;
+ padding:6px 12px calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+.screen.on{flex:1 1 auto;min-height:0;overflow:visible}
+/* 2) 상단 바를 얇게: 파란 뷰 바는 한 줄, 메뉴 줄은 여백·높이를 줄인다 */
+.viewbar{flex-wrap:nowrap;gap:6px;padding:calc(4px + env(safe-area-inset-top)) 10px 4px}
+.viewbar:before{min-width:0;font-size:13px}
+.vb-group{padding:1px;gap:1px;flex:none}
+.vb-btn{font-size:11.5px;padding:6px 9px;min-height:26px}
+.topbar{flex:none;padding:2px 0;gap:5px;flex-wrap:nowrap}
+.pill{padding:7px 10px;font-size:12.5px;box-shadow:0 3px 0 #cfdff2,0 6px 12px rgba(50,110,180,.12)}
+.pill svg{width:16px;height:16px}
+.section-title{margin:2px 0 0}
+.section-sub{margin:0 0 6px;font-size:13px}
+.backbtn{padding:7px 13px;font-size:13.5px}
+@media(max-width:640px){
+ .logo{display:none}
+ .topbar{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+ .topbar::-webkit-scrollbar{display:none}
+ .topbar .pill{padding:6px 8px;font-size:11.5px}
+ .viewbar:before{content:"🌍 여행친구";font-size:12px}
+ .vb-btn{font-size:11px;padding:5px 7px;min-height:24px}
+ /* 친구 카드는 자연 높이로 두고, 넘치면 화면이 스크롤된다 (글자 잘림 0) */
+ .friend-grid{flex:0 0 auto;align-content:start;grid-auto-rows:auto}
+ /* 4열 나라 카드가 좁은 화면(360 등)에서도 화면 밖으로 넘지 않게 */
+ .country-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .fcard{padding:10px 10px 12px}
+ .fcard span{margin-bottom:8px;line-height:1.25;white-space:normal}
+ #friendGoBtn{margin:10px auto 12px}
+}
+@media(max-width:380px){
+ /* 가장 좁은 휴대폰에서도 상단 메뉴 6개가 한 줄에 다 보이게 */
+ .topbar .pill{padding:5px 6px;font-size:10.5px;gap:4px}
+ .topbar .pill svg{width:14px;height:14px}
+ .topbar{gap:4px}
+}
+#friendGoBtn{position:relative;z-index:2}
+/* 3) 여행 화면: 하단 마이크·버튼 줄은 화면 안에 두고, 이름표를 붙인다 */
+body.travel-mode{overflow:auto;height:auto;min-height:100dvh}
+body.travel-mode .wrap{height:100dvh;min-height:0;overflow:hidden;padding:0}
+#scr-travel.on{display:block;flex:none;overflow:hidden}
+#scr-travel .travel{height:100dvh}
+.travel-actions .act{display:flex;flex-direction:column;align-items:center;gap:4px;pointer-events:auto}
+.travel-actions .clabel{font-family:"Jua","Noto Sans KR",sans-serif;font-size:11.5px;font-weight:400;
+ color:#fff;background:rgba(10,35,70,.52);border-radius:999px;padding:2px 8px;line-height:1.4;
+ text-shadow:0 1px 2px rgba(0,20,50,.45);white-space:nowrap;pointer-events:none;
+ backdrop-filter:blur(3px);box-shadow:0 2px 6px rgba(0,30,70,.25)}
+.travel-actions .nextbtn{width:50px;height:50px}
+.travel-actions .nextbtn.main{width:54px;height:54px}
+/* 4) 말 막힘 방지: 마이크 위 짧은 대답 힌트 칩 (자막 아님) */
+.hintchips{position:absolute;left:50%;transform:translateX(-50%);z-index:8;
+ bottom:calc(196px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+ display:flex;gap:6px;justify-content:center;flex-wrap:wrap;width:max-content;max-width:min(88vw,520px);
+ pointer-events:none}
+.hintchips button{pointer-events:auto;font-family:"Jua","Noto Sans KR",sans-serif;font-weight:400;font-size:13px;
+ color:#1d4e89;background:rgba(255,255,255,.92);border:1.5px solid rgba(255,255,255,.95);border-radius:999px;
+ padding:7px 13px;min-height:34px;box-shadow:0 3px 10px rgba(0,30,70,.28);backdrop-filter:blur(4px);
+ white-space:nowrap;line-height:1.2;transition:transform .1s}
+.hintchips button:active{transform:translateY(2px) scale(.98)}
+.hintchips:empty{display:none}
+.talkbar.open ~ .hintchips{display:none}
+.help-panel.on ~ .hintchips{display:none}
+/* 5) 배경 겹침 완화: 만화 탈것을 작게, 현지인은 하단 컨트롤 위 안전 여백으로 */
+.vehicle-stage{width:min(48vw,500px);bottom:122px;right:12%}
+.local-stage{bottom:calc(252px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));right:2%}
+.local-stage img{height:min(40dvh,360px)}
+.local-stage.met img{height:min(44dvh,400px)}
+@media(max-width:640px){
+ .hintchips{bottom:calc(192px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));gap:5px;max-width:94vw}
+ .hintchips button{font-size:12.5px;padding:7px 11px}
+ .travel-actions .nextbtn{width:48px;height:48px}
+ .travel-actions .nextbtn.main{width:52px;height:52px}
+ .travel-actions .clabel{font-size:11px;padding:2px 7px}
+ .vehicle-stage{width:72vw;right:3%;bottom:146px}
+ .local-stage{right:1%;bottom:calc(248px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ .local-stage img{height:min(32dvh,290px);max-width:36vw}
+ .local-stage.met img{height:min(35dvh,320px)}
+}
+@media(max-height:700px){
+ .hintchips{bottom:calc(178px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+ .local-stage img{height:min(28dvh,260px)}
+ .vehicle-stage{bottom:136px}
+}
+/* 6) 낮은 모바일 화면(360×740 등)에서도 친구 4명 + 출발 버튼이 한 화면에 */
+@media(max-width:640px) and (max-height:820px){
+ .fcard{padding:8px 8px 10px}
+ .fcard img{height:min(112px,17dvh)}
+ .fcard .friend-figure>img{max-height:min(112px,17dvh)}
+ .fcard b{font-size:20px}
+ .fcard span{font-size:12.5px;margin-bottom:6px}
+ .fcard .go{padding:8px 10px;font-size:14.5px}
+ .friend-grid{gap:8px}
+ #scr-friend .section-title{font-size:21px;margin:0}
+ #scr-friend .section-sub{display:none}
+ #friendGoBtn{margin:8px auto 8px;padding:9px 24px;font-size:18px}
+}
+.country-grid{grid-auto-rows:minmax(0,1fr)}
+/* 지구본 화면은 한 화면에 맞추고, 카드 3D 기울기에서 생기는 잉크 넘침만 잘라낸다 */
+#scr-globe{overflow:clip}
+@media(max-width:640px){.globe-hint{white-space:normal;line-height:1.35}}
+</style>
 </head>
 <body>
 <!-- viewctl-bar:start -->
@@ -948,13 +1055,14 @@ body.travel-mode .wrap{max-width:none;padding:0}
      <button class="sendbtn" id="sendBtn">말하기</button>
     </div>
    </div>
+   <div class="hintchips" id="hintChips" aria-label="바로 눌러서 대답하기"></div>
    <div class="travel-actions">
     <div class="group">
-     <button class="nextbtn" id="askNextBtn" aria-label="다음엔 어디 갈지 물어보기"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 1 0 9 9h-2a7 7 0 1 1-7-7v4l5-5-5-1z" transform="rotate(180 12 12)"/><circle cx="12" cy="12" r="2.4"/></svg></button>
-     <button class="nextbtn" id="finishBtn" aria-label="여행 끝내기"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 3h2v18H6V3zm4 1h9l-2.5 3.5L19 11h-9V4z"/></svg></button>
+     <div class="act"><span class="clabel">다시묻기</span><button class="nextbtn" id="askNextBtn" aria-label="다음엔 어디 갈지 물어보기"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3a9 9 0 1 0 9 9h-2a7 7 0 1 1-7-7v4l5-5-5-1z" transform="rotate(180 12 12)"/><circle cx="12" cy="12" r="2.4"/></svg></button></div>
+     <div class="act"><span class="clabel">여행끝</span><button class="nextbtn" id="finishBtn" aria-label="여행 끝내기"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 3h2v18H6V3zm4 1h9l-2.5 3.5L19 11h-9V4z"/></svg></button></div>
     </div>
     <div class="group">
-     <button class="nextbtn main" id="nextStopBtn" aria-label="다음 장소로 걸어가기"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 11h11.2l-4.6-4.6L13 5l7 7-7 7-1.4-1.4 4.6-4.6H5v-2z"/></svg></button>
+     <div class="act"><span class="clabel">다음</span><button class="nextbtn main" id="nextStopBtn" aria-label="다음 장소로 걸어가기"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 11h11.2l-4.6-4.6L13 5l7 7-7 7-1.4-1.4 4.6-4.6H5v-2z"/></svg></button></div>
     </div>
    </div>
   </div>
@@ -1055,7 +1163,7 @@ body.travel-mode .wrap{max-width:none;padding:0}
   </div>
  </section>
 
- <p class="footer-note">발음은 어느 나라 친구든 미국식 발음으로 또박또박 말해줘요 · 틀려도 지적하지 않고 예쁜 문장으로 다시 말해줘요 · 초3~6학년 교육과정 연계 · v25</p>
+ <p class="footer-note">발음은 어느 나라 친구든 미국식 발음으로 또박또박 말해줘요 · 틀려도 지적하지 않고 예쁜 문장으로 다시 말해줘요 · 초3~6학년 교육과정 연계 · v26</p>
 </div>
 
 <div class="overlay" id="overlay">
@@ -1326,7 +1434,7 @@ var GRADE_DATA={
   desc:"How can I get to ~? How much is it? I like ~ing. I'm going to ~. 처럼 길·가격을 묻고 취미와 계획을 문장으로 말해 봐요.",
   example:"How can I get to the Taj Mahal? Go straight and turn left.",
   frames:["How can I get to ~?","How much is it?","I like ~ing.","I'm going to ~."],
-  maxWords:30,maxSent:3,
+  maxWords:24,maxSent:2,
   standards:[
    "[6영01-04] 일상생활 주제에 관한 담화나 글의 세부 정보를 파악한다.",
    "[6영01-05] 일상생활 주제에 관한 담화나 글의 중심 내용을 파악한다.",
@@ -1347,7 +1455,7 @@ var GRADE_DATA={
   desc:"The tower is taller than the statue. I went to ~ and I saw ~. Why? Because ~. 처럼 비교하고, 겪은 일과 그 이유를 말하고, 그 나라의 문화를 소개해 봐요.",
   example:"I went to the beach last summer. I saw big waves. Why do I like it? Because it is fun!",
   frames:["~ is -er than ~.","I went to ~ and I saw ~.","Why? Because ~.","This place is famous for ~.","I think ~."],
-  maxWords:36,maxSent:3,
+  maxWords:28,maxSent:2,
   standards:[
    "[6영01-05] 일상생활 주제에 관한 담화나 글의 중심 내용을 파악한다.",
    "[6영01-10] 일상생활 주제나 문화에 관한 담화나 글을 포용의 태도로 듣거나 읽는다.",
@@ -1630,6 +1738,7 @@ function show(id){
   if(wasTravel&&typeof stopSpeech==="function")stopSpeech()}
  document.body.classList.toggle("travel-mode",id==="travel");
  document.querySelectorAll(".screen").forEach(function(s){s.classList.remove("on")});$("#scr-"+id).classList.add("on");
+ if(typeof renderHintChips==="function")renderHintChips();
  try{window.scrollTo(0,0)}catch(e){}
  if(id==="passport")renderPassport(); if(id==="notebook")renderNotes(); if(id==="parent")renderParent();
  updateWakeLock(id)}
@@ -1653,8 +1762,17 @@ function voiceKey(v){return (v.voiceURI||"")+"|"+(v.name||"")+"|"+(v.lang||"")}
    "male", because the word female contains male. */
 function classifyVoice(v){
  var tag=((v.name||"")+" "+(v.voiceURI||"")).toLowerCase();
+ /* v26: 안드로이드 Google TTS 는 이름 대신 코드명을 준다
+    (en-us-x-iom-local, en-gb-x-gbb-network …). 코드마다 성별이 정해져 있어서
+    이름만 보면 전부 "모름"이 되고, 결국 여자 목소리가 남자 친구에게도 갔다.
+    코드는 앞뒤가 - _ # . 또는 끝일 때만 코드명으로 본다(다른 낱말 속 글자와 구분). */
+ var CODE="(?:^|[-_#.])",TAIL="(?=$|[-_#.])";
  if(/female|woman|girl|grandma|samantha|zira|aria|jenny|\bana\b|michelle|emma|joanna|salli|kimberly|\bamy\b|nicole|allison|\bava\b|susan|vicki|victoria|kathy|nicky|eva|ivy|kendra|ruth|catherine|hazel|sonia|libby|maisie|serena|moira|tessa|karen|fiona|veena|lekha|agnes|princess|google us english/.test(tag))return"girl";
+ /* 여성 코드명: iob iog sfg tpc tpf gba gbc gbg cab cad ena enc afh aub aue */
+ if(new RegExp(CODE+"(iob|iog|sfg|tpc|tpf|gba|gbc|gbg|cab|cad|ena|enc|afh|aub|aue)"+TAIL).test(tag))return"girl";
  if(/male|\bman\b|boy|grandpa|alex|david|\bguy\b|christopher|\beric\b|fred|aaron|justin|matthew|joey|daniel|brian|ryan|james|john|paul|bruce|ralph|albert|junior|kevin|stephen|gregory|roger|steffan|\bmark\b|\btom\b|arthur|gordon|reed|rocko|rishi|ravi/.test(tag))return"boy";
+ /* 남성 코드명: iol iom tpd gbb gbd rjs cac cae enb end aud */
+ if(new RegExp(CODE+"(iol|iom|tpd|gbb|gbd|rjs|cac|cae|enb|end|aud)"+TAIL).test(tag))return"boy";
  return""}
 function pickVoice(){try{
  /* EVERY English voice on the phone is a candidate — American ones
@@ -1740,16 +1858,28 @@ function voiceProfile(opts,voice){
  var seed=charSeed(opts),vg=voice?classifyVoice(voice):"";
  var step=seed%5,step2=Math.floor(seed/5)%4;
  var grand=/grandma|grandpa/i.test(opts.name||"");
- if(opts.adult&&opts.gender==="boy")
-  return{pitch:(vg==="boy"?0.76:vg==="girl"?0.56:0.66)+step*0.055-(grand?0.05:0),
-   rate:(grand?0.76:0.82)+step2*0.03};
- if(opts.adult)
-  return{pitch:(vg==="boy"?1.12:0.96)+step*0.065-(grand?0.1:0),
-   rate:(grand?0.76:0.84)+step2*0.03};
+ /* v26: 피치·속도 대역을 사람 종류별로 겹치지 않게 다시 잡았다.
+    - 배정된 음성의 성별을 먼저 믿고, 반대 성별 음성밖에 없을 때만 피치로 보정한다.
+    - 특히 남자 아이는 어른 아저씨처럼 굵어지지 않게, 여성 음성으로 대체될 때는
+      오히려 0.98~1.04 로 또랑또랑한 소년 톤을 지킨다. */
+ var male=vg==="boy",female=vg==="girl";
+ if(opts.adult&&opts.gender==="boy"){
+  /* 성인 남성: 0.76~0.86 · 여성 음성으로 대체 시 0.56~0.64 */
+  var ap=male?0.76+step*0.025:female?0.56+step*0.02:0.68+step*0.02;
+  if(grand)ap-=0.04;
+  return{pitch:+ap.toFixed(3),rate:+(grand?0.78+step2*0.01:0.84+step2*0.02).toFixed(3)}}
+ if(opts.adult){
+  /* 성인 여성: 0.94~1.02 · 남성 음성으로 대체 시 1.14~1.22 */
+  var fp=male?1.14+step*0.02:0.94+step*0.02;
+  if(grand)fp-=0.04;
+  return{pitch:+fp.toFixed(3),rate:+(grand?0.78+step2*0.01:0.86+step2*0.02).toFixed(3)}}
  if(opts.gender==="boy")
-  return{pitch:(vg==="boy"?1.0:vg==="girl"?0.76:0.9)+step*0.065,
-   rate:0.84+step2*0.035};
- return{pitch:(vg==="boy"?1.34:1.2)+step*0.085,rate:0.83+step2*0.035}}
+  /* 초등 남아: 1.04~1.14 · 여성 음성으로 대체되면 0.98~1.04 (굵어지지 않게) */
+  return{pitch:+(male?1.04+step*0.025:female?0.98+step*0.015:1.01+step*0.02).toFixed(3),
+   rate:+(0.90+step2*0.02).toFixed(3)};
+ /* 초등 여아: 맑고 밝은 고음 1.20~1.30 (남성 음성으로 대체되면 조금 더 올려서) */
+ return{pitch:+(male?1.26+step*0.01:1.20+step*0.025).toFixed(3),
+  rate:+(0.90+step2*0.02).toFixed(3)}}
 function systemVoiceFor(opts){
  if(!allVoices.length)pickVoice();
  if(opts.voiceKey){var ev=voiceByKey(opts.voiceKey);if(ev)return ev}
@@ -2352,41 +2482,41 @@ function voiceFor(who){if(!who||who===state.friend)
    even the longest line to about twenty words, always keeping the
    question at the end so she still gets asked. */
 function shortTurn(en){
- /* One short turn, tuned to the chosen grade: grade 3 gets about two
-    short sentences (~18 words), grade 4 two (~22 words), grade 5 three
-    (~30), grade 6 three (~36). v24: every sentence of the grade's
-    curriculum model line (state.gmNow) is kept whole when the turn is
-    trimmed, other sentences fill the grade's sentence slots, and the
-    question at the end always stays. */
+ /* v26: 친구는 한 번에 1~2문장만, 짧고 또박또박 말하고 딱 한 가지 쉬운 질문으로
+    아이에게 말을 넘긴다. 학년별 maxSent·maxWords 를 넘으면 질문을 반드시 마지막에
+    남기고 나머지를 줄인다. 중간에 끼어든 질문은 버려서 질문은 언제나 하나다.
+    학년 교육과정 모델 문장(state.gmNow)은 통째로 살린다. */
  var gi=(typeof gradeInfo==="function")?gradeInfo():{maxWords:22,maxSent:2};
- var maxS=gi.maxSent||2,maxW=gi.maxWords||22;
- var parts=splitSentences(en),words=String(en).split(/\s+/).filter(Boolean).length;
- if(parts.length<=maxS&&words<=maxW+4)return en;
- var last=parts[parts.length-1],isQ=/\?$/.test(last),body=isQ?parts.slice(0,-1):parts;
+ var maxS=Math.max(1,Math.min(2,gi.maxSent||2)),maxW=gi.maxWords||22;
+ var parts=splitSentences(en);
+ if(!parts.length)return en;
+ function wc(list){return list.join(" ").split(/\s+/).filter(Boolean).length}
+ function isQ(p){return /\?\s*$/.test(p)}
+ function fragQ(p){return /\?\s*$/.test(p)&&p.split(/\s+/).filter(Boolean).length<=2}
+ var lastQ=-1,lastPart=parts[parts.length-1];
+ for(var i=parts.length-1;i>=0;i--)if(isQ(parts[i])){lastQ=i;break}
+ /* 마지막 문장이 질문이면 그걸 꼬리로 둔다. 단 "Me?" 같은 한두 낱말 조각은
+    질문으로 보지 않는다(앞 문장 순서가 뒤집히지 않게). */
+ var tail=(lastQ>=0&&lastQ===parts.length-1&&!fragQ(lastPart))?parts[lastQ]:null;
+ var body;
+ if(tail)body=parts.slice(0,parts.length-1).filter(function(p){return !isQ(p)||fragQ(p)});
+ else body=parts;
+ var budget=tail?maxS-1:maxS;
  var gm=state.gmNow||"";
- if(gm){
+ if(gm&&body.length){
   var gmParts=body.filter(function(p){var q=p.replace(/[.!?]+$/,"").trim();return q&&gm.indexOf(q)>=0});
   if(gmParts.length){
-   var others=body.filter(function(p){return gmParts.indexOf(p)<0});
-   var slots=Math.max(0,isQ?maxS-1:maxS),kept=gmParts.slice();
-   for(var k=0;k<others.length&&kept.length<slots;k++)kept.push(others[k]);
-   kept.sort(function(a,b){return parts.indexOf(a)-parts.indexOf(b)});
-   var w2=kept.concat(isQ?[last]:[]).join(" ").split(/\s+/).filter(Boolean).length;
-   while(w2>maxW&&kept.length>gmParts.length){
-    var rm=kept.filter(function(x){return gmParts.indexOf(x)<0;var y=x;return gmParts.indexOf(y)<0})[0];
-    if(!rm)break;
-    w2-=rm.split(/\s+/).filter(Boolean).length;kept.splice(kept.indexOf(rm),1)}
-   while(w2>maxW&&kept.length>1){w2-=kept[0].split(/\s+/).filter(Boolean).length;kept.shift()}
-   var o2=kept.concat(isQ?[last]:[]).join(" ");
-   if(o2)return o2;
-  }
+   var others=body.filter(function(p){return gmParts.indexOf(p)<0}),
+    keep=gmParts.slice(0,Math.max(1,budget));
+   for(var k=0;k<others.length&&keep.length<budget;k++)keep.push(others[k]);
+   keep.sort(function(a,b){return parts.indexOf(a)-parts.indexOf(b)});
+   body=keep}
  }
- var budget=isQ?maxS-1:maxS,chosen=[];
- for(var i=0;i<body.length&&chosen.length<budget;i++)chosen.push(body[i]);
- var w=chosen.concat(isQ?[last]:[]).join(" ").split(/\s+/).filter(Boolean).length;
- while(chosen.length>1&&w>maxW){w-=chosen[0].split(/\s+/).filter(Boolean).length;chosen.shift()}
- var out=chosen.concat(isQ?[last]:[]).join(" ");
- return out||parts[0]}
+ if(body.length>budget)body=body.slice(0,budget);
+ var out=body.concat(tail?[tail]:[]);
+ while(wc(out)>maxW+4&&body.length>1){body.shift();out=body.concat(tail?[tail]:[])}
+ if(!out.length)out=[parts[0]];
+ return out.join(" ")}
 function friendSay(en,ko,who){en=shortTurn(en);
  state.lastSay=en;state.lastKo=ko||"";state.who=who||state.friend;
  state.lastVoice=voiceFor(who);
@@ -2399,6 +2529,7 @@ function friendSay(en,ko,who){en=shortTurn(en);
  /* every question actually asked is remembered by intent, whoever
     asked it, so it is never asked again this trip (or soon after) */
  if(qs)qs.forEach(function(q){recordQuestion(q)});
+ if(typeof renderHintChips==="function")renderHintChips();
  /* voice only on the travel screen: the words are never shown as text */
  logLine(state.who,en);speak(en,state.lastVoice);
  /* every offer in this turn is remembered: if the student says yes to it —
@@ -3878,7 +4009,11 @@ function thingSheNamed(t){
    return cleanThing(col+" "+rawNoun);
   return cleanThing(rawNoun)}
  /* any other bare naming, even a word we have never heard:
-    "window" / "red door" / "big fountain" — believe her ears */
+    "window" / "red door" / "big fountain" — believe her ears.
+    v26: 인사·작별·고마움·감정 같은 말은 "본 것"이 아니다
+    ("goodbye" 가 "the goodbye" 가 되어 엉동한 반응을 하던 문제). */
+ var NOT_A_THING=/^(yes|no|ok|okay|sure|응|네|아니|hello|hi|hey|bye|bye bye|goodbye|good night|see you|thanks|thank you|sorry|please|yay|hooray|wow|cool|nice|good|great|fine|fun|funny|happy|sad|tired|hungry|scared|angry|sleepy|love|like|help|wait|stop|again|more|maybe|done|ready|me too|too|now|hmm|ah|oh|la la|cheese|coming|really|very)[.!?~ ]*$/;
+ if(NOT_A_THING.test(t))return null;
  if(words.length>=1&&words.length<=3&&!/^(yes|no|ok|okay|응|네|아니)/.test(t)){
   if(words.length===1&&colorIn(t)===words[0])return null; /* just a color */
   var bare=cleanThing(words.join(" ").replace(/^(the|a|an) /,""));
@@ -4259,7 +4394,7 @@ function feelingReply(t){var life=friendLife();
  if(/cold|춥/.test(t))return{en:"Me too. Stay close to me. We will be warm."};
  return null}
 function pendingAnswer(text,t){var pq=state.pendingQ;if(!pq)return null;
- if(/^(look|listen|wow|hello|hi\b|because|i think|i have|i want|i like|i love|i am|i'm|i went|i played|i ate|i drew|i saw|today|thank|bye|meow|woof)/.test(t)
+ if(/^(look|listen|wow|hello|hi\b|because|i think|i have|i want|i like|i love|i am|i'm|i went|i played|i ate|i drew|i saw|today|thank|bye|goodbye|good night|my name|i live|i can|meow|woof)/.test(t)
     &&!/how old|how are you/.test(pq.q.toLowerCase()))return null;
  if(/^(the|it|this|that) [a-z\- ]+ is (colorful|pretty|beautiful|big|small|yummy|cute)/.test(t))return null;
  var q=pq.q.toLowerCase(),noun=findNoun(t),life=friendLife(),s=stopData(),thing=s[2];
@@ -4513,6 +4648,12 @@ function pendingAnswer(text,t){var pq=state.pendingQ;if(!pq)return null;
    return{en:yes?"I thought so too.":"Oh, okay. That's fine."};
   return{en:yes?"Okay! Let's keep looking around together."
    :"Okay, that's fine. What do you want to do instead?"}}
+ /* she answered with a color: react to that color, not to "a thing" */
+ var saidCol=colorIn(t);
+ if(saidCol&&t.split(/\s+/).length<=5&&!/color|like|favorite|what/.test(q))
+  return{en:colorFeeling(saidCol)+" I see that color here too. "+pickQuestion([
+   "Do you like that color?","Can you find something else that color?",
+   "Shall we look for more "+saidCol+" here?"])};
  /* she answered by naming something she spotted, whatever the
     question was — react to that thing, by name, and walk to it */
  if(/see|look|hear|smell|find|here|place|pretty|think|ride|walk|photo|count|closer|open|knock/.test(q)){
@@ -4553,6 +4694,8 @@ function pendingAnswer(text,t){var pq=state.pendingQ;if(!pq)return null;
    return{en:"Okay, I'm with you. Let's walk that way together."};
   if(/who|누구/.test(q))
    return{en:"That is sweet. You must love them a lot."};
+  /* v26: 아이가 사물을 말했으면 뻔한 대답 대신 그 사물에 반응하도록 보낸다 */
+  if(thingSheNamed(t))return null;
   return{en:pickUnused("short",["Got it. I like hearing that from you.",
    "That makes sense to me. Let's keep walking together.",
    "Okay, I'm with you.",
@@ -4653,7 +4796,7 @@ function topicReply(text,t){var c=state.country,s=stopData(),thing=s[2],life=fri
   return{en:fobj===fmine?(fFeel?fFeel+" ":"")+"Me too! We like the same thing."
    :(fFeel?fFeel+" ":"That is a good favorite. ")+"My favorite is "+fmine+"."}} 
  /* how she feels, in her words */
- if(/i (?:am|'m) (happy|great|good|fine|tired|sleepy|sad|scared|sick|hurt|hungry|hot|cold)|행복해|피곤해|졸려|슬퍼|무서워|아파|배고파/.test(t)){
+ if(/i(?:\s?am|'m)\s+(happy|great|good|fine|tired|sleepy|sad|scared|sick|hurt|hungry|hot|cold)|행복해|피곤해|졸려|슬퍼|무서워|아파|배고파/.test(t)){
   var feel=feelingReply(t);if(feel)return feel}
  /* describing this place or thing: "It is big" "So pretty" "Yummy" */
  if(/(?:it is|it's|so|very|really) (pretty|beautiful|cute)|예뻐|귀여워/.test(t)){
@@ -4669,7 +4812,7 @@ function topicReply(text,t){var c=state.country,s=stopData(),thing=s[2],life=fri
  if(/yummy|delicious|맛있어/.test(t))
   return{en:"I want to eat it again too. My tummy is happy."};
  var saidColor=colorIn(t);
- if(saidColor&&(/\bis\b|i see/.test(t)||/^[a-z]+[.! ]*$/.test(t))&&!/like|love|favorite/.test(t))
+ if(saidColor&&(/\bis\b|it'?s|i see/.test(t)||/^[a-z]+[.! ]*$/.test(t))&&!/like|love|favorite/.test(t))
   return{en:colorFeeling(saidColor)+" I see that color here too."};
  if(/(?:it is|it's) (hot|cold)|덥다|춥다/.test(t))
   return{en:/hot|덥/.test(t)?"It is hot today. Let's find some shade together."
@@ -4825,18 +4968,63 @@ function topicReply(text,t){var c=state.country,s=stopData(),thing=s[2],life=fri
   return{en:pickUnused("more",["That sounds important to you. What happened?",
    "I want to hear more about that. What was the best part?",
    "Tell me a little more. I am listening."])}}
+ /* v26: 마지막 안전망도 이 장소의 것(모양·소리·냄새)을 먼저 말한다.
+    뻔한 "Tell me more" 대신 구체적인 한 문장 + 쉬운 질문 하나. */
  if(state.talkCount%3===0){var q=nextQuestion();
-  return{en:"I like listening to you. "+q[0],note:[q[0],q[1]]}}
- return{en:pickUnused("gen",["I hear you. I like walking and talking with you here.",
-  "I'm listening. Being here with you makes me happy.",
-  "That is your story. I like hearing it from you.",
-  "Mmm, I see. And then what happened?"])}}
+  return{en:pickUnused("tailq",["I like listening to you. ",
+    "You always have something to tell me. ",
+    "I'm glad you tell me things. "])+q[0],note:[q[0],q[1]],generic:true}}
+ var gd=placeDetail(c,state.stop);
+ return{en:pickUnused("gen-"+c.id+"-"+state.stop,[
+  "I hear you. "+gd.look,
+  "Mm-hm, I'm listening with both ears. "+pickQuestion([
+   "What do you like best here?","Is it fun?","Shall we look around a little more?"]),
+  "That is your story, and I like hearing it. What happened next?",
+  "You make this trip fun. "+pickQuestion(["Do you like it here?",
+   "Shall we go a little closer?","What do you want to see next?"])]),
+  generic:true}}
+/* v26: 감정·배고픔·숫자 같은 확실한 말에는 질문이 뭐였든 딱 맞는 리액션을
+   먼저 한다(제너릭한 "Tell me more" 로 새는 것을 막는다).
+   질문에 대한 답이 더 좋은 경우(색·나이·찾기 등)는 건드리지 않는다. */
+function v26Quick(t){
+ var pq=state.pendingQ?state.pendingQ.q.toLowerCase():"",c=state.country;
+ if(!c)return null;
+ var s=stopData();
+ if(/hungry|배고파|배고프|출출/.test(t)&&!/hungry or full/.test(pq)){
+  var hungryStop=/먹기|맛보기/.test(s?s[0]:"");
+  return{en:pickUnused("v26-hungry",[
+   hungryStop?"My tummy says grrr too! Shall we eat some "+s[2]+" here?":
+    "My tummy says grrr too! Shall we find some food here?",
+   "Then let's find some food! What do you want to eat?",
+   "I'm a little hungry too. What should we eat together?"]),v26:true,act:"eat"}}
+ if(/\b(yay|hooray|woohoo|yippee)\b|최고|신나|대박/.test(t))
+  return{en:pickUnused("v26-yay",["Yay! Your happy voice makes me want to jump too.",
+   "Hooray! I love when you sound this happy. What made you happy?",
+   "Wheee! Let's bounce together. This trip is so fun with you!"]),v26:true,act:"bounce"};
+ if(/\b(cool|awesome)\b|멋있|짱/.test(t)&&!/cool or warm/.test(pq))
+  return{en:pickUnused("v26-cool",["Cool, right? I like it here with you.",
+   "So cool! Your eyes are shining. Shall we look closer?",
+   "I think so too! You found something really cool."]),v26:true};
+ if(/boring|심심|재밌없|노잼/.test(t))
+  return{en:"Boring is no fun. Shall we play a little game here? I know one!",v26:true};
+ if(!/how many|count|몇 개|세어|how old|몇 ?살/.test(pq)&&
+    !/i (?:can )?see|there(?:'s| is| are)|i have|i want|보여|있다/.test(t)&&
+    !/how old|몇 ?살|o'?clock|dollar|달러|년|학년|번|개월/.test(t)&&
+    (typeof ageIn!=="function"||ageIn(t)===null)){
+  var num=(t.match(/\b(one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b/)||
+   t.match(/\b(\d{1,2})\b/)||[])[1];
+  if(num)return{en:pickUnused("v26-num",[
+   "Wow, "+cap(num)+"! You can count so well. Shall we count together here?",
+   cap(num)+"! Good counting! Can you count to ten with me?",
+   "I heard "+cap(num)+"! You are a super counter. What else can we count here?"]),v26:true}}
+ return null}
 function buildReply(text){var t=text.toLowerCase().trim();
+ var quick=v26Quick(t);if(quick)return quick;
  /* a real question from her gets answered first; a short answer to MY
     question ("Seven", "Red!", "I am seven") is read as that answer,
     even if speech recognition put a "?" on the end of it */
  var clearQuestion=/^(what|where|why|when|who|how|can|do|does|is|are|will|would)\b/.test(t)
-  ||/what about you|do you|can you|are you|is it|어디|왜|언제|누구|어떻게|좋아해\?|할 수 있어|갈래|먹을래/.test(t)
+  ||/what about you|and you\?|how about you|do you|can you|are you|is it|어디|왜|언제|누구|어떻게|좋아해\?|할 수 있어|갈래|먹을래/.test(t)
   ||/tell me|let'?s|i want to go|이야기|같이/.test(t);
  if(clearQuestion){
   var a=answerQuestion(text,t);
@@ -5799,7 +5987,7 @@ function studentSays(text){text=(text||"").trim();if(!text||traveling)return;
     stuck in front, no extra question stacked behind it. v24: a short
     try, a happy voice or a fallback answer earns sincere, varied praise
     more often — the same words never twice in a row. */
- var genericReply=/I hear you\.|I'm listening\.|That is your story|Mmm, I see\./.test(reply.en||"");
+ var genericReply=!!reply.generic;
  if(!reply.echo&&(state.sincePraise>=3||genericReply||kidInfo.effort||kidInfo.emotion==="happy")){
   praise=praiseKid(reply.praise||kidPraiseKind(kidInfo,reply))+" ";
   state.sincePraise=0;
@@ -5827,7 +6015,14 @@ function studentSays(text){text=(text||"").trim();if(!text||traveling)return;
     "Do you like it a lot?",
     "What color is it?"])
    :placeFollowUp())}
- var said=friendSay(praise+reply.en+followUp,reply.ko||"");
+ /* v26: 한 턴은 1~2문장만. 반응(아이 말에 딱 맞는 말)을 먼저 살리고,
+    자리가 될 때만 칭찬을 붙인다. 칭찬·대답·질문을 세 문장으로 쌓지 않는다. */
+ var rParts=splitSentences(reply.en);
+ var line;
+ if(rParts.length>=2)line=reply.en;
+ else if(followUp)line=reply.en+followUp;
+ else line=(praise?praise.trim()+" ":"")+reply.en;
+ var said=friendSay(line,reply.ko||"");
  if(reply.note)addNote(reply.note[0],reply.note[1],"reply");
  /* remember what she likes, so next visit's greeting can bring it up */
  var liked=likeObject(lowText);
@@ -5857,7 +6052,7 @@ $("#talkInput").addEventListener("keydown",function(e){if(e.key==="Enter")$("#se
 /* mic: push-to-talk ONLY. It never listens before the button is pressed, never
    restarts itself after a turn, and ignores the friend's own voice (echo).
    Once pressed, the student gets plenty of time: up to 30s to start, and the friend
-   waits 3.5s of silence after her last word before answering. Silence or noise
+   waits 1.8s of silence after her last word before answering. Silence or noise
    never counts as speaking — the conversation does not move on its own. */
 var recog=null,micOn=false,micFinal="",micInterim="",micBase="",micSilence=null,micDeadline=null,micSessionStart=0;
 var micRestarts=0,micRestartTimer=null;
@@ -5883,7 +6078,9 @@ function stopMic(send){if(!micOn&&!recog)return;
  else{$("#talkInput").value="";micNote(send?"괜찮아! 말하고 싶을 때 마이크를 다시 눌러줘. 천천히 해도 돼!":MIC_IDLE_NOTE)}
  micFinal="";micInterim="";micBase=""}
 function armSilenceTimer(){clearTimeout(micSilence);
- micSilence=setTimeout(function(){stopMic(true)},3500)}
+ /* v26: 아이가 말을 끝낸 뒤 3.5초씩 기다리면 너무 담당하다.
+    1.8초 안팎이면 아이도 숨을 고를 수 있고, 대답도 바로 들린다. */
+ micSilence=setTimeout(function(){stopMic(true)},1800)}
 function startMic(){
  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
  if(!SR){micNote("이 브라우저는 음성 인식이 안 돼. 영어로 써서 말해봐!");return}
@@ -6610,7 +6807,7 @@ function currentQuickReplies(){
  else if(/what do you think|more interesting/.test(pq))O=["I think it's beautiful!","I think it's amazing!"];
  else if(/what's this/.test(pq))O=["It's "+grObj(s?s[2]:"thing")+".","I know! ","Say it with me!"];
  else if(/can you find|do you see/.test(pq))O=["Yes, I see it!","Over there!","I can't find it."];
- else if(/shall we|let's|do you want to|want to|would you like|can you say hello/.test(pq))O=["Yes, let's go!","Good idea!","No, thank you."];
+ else if(/shall we|let's|do you want to|want to|would you like|can you say hello|with me\?/.test(pq))O=["Yes, let's go!","Good idea!","No, thank you."];
  else if(g<=3)O=["Hello!","I like it!","It's pretty!","Wow!"];
  else if(g===4)O=["It's sunny today!","Let's go!","I want to try it.","Good idea!"];
  else if(g===5)O=["How much is it?","How can I get there?","I like taking pictures.","I'm going to visit here."];
@@ -6618,6 +6815,29 @@ function currentQuickReplies(){
  return O.slice(0,4);
 }
 var helpOpen=false;
+/* ---------- v26: 말 막힘 방지 — 마이크 위 짧은 대답 힌트 칩 ----------
+   자막은 여전히 띄우지 않는다. 대신 지금 질문에 맞는 짧은 대답 2~3개를 가볍게
+   보여 주고, 누르면 그대로 말한 것이 된다(도움말 패널의 버튼과 같은 길). */
+function shortHint(t){return String(t||"").split(/\s+/).filter(Boolean).length<=6}
+function renderHintChips(){
+ var box=$("#hintChips");if(!box)return;
+ var onTravel=$("#scr-travel")&&$("#scr-travel").classList.contains("on");
+ if(!state.country||!onTravel){box.innerHTML="";return}
+ var pool=state.pendingQ?currentQuickReplies().filter(shortHint):[];
+ if(pool.length<2){var extra=["Yes!","No, thank you.","I like it!","It's pretty!"];
+  for(var i=0;i<extra.length&&pool.length<3;i++)
+   if(pool.indexOf(extra[i])<0)pool.push(extra[i])}
+ pool=pool.slice(0,3);
+ box.innerHTML=pool.map(function(q){
+  return '<button type="button" data-hint="'+esc(q)+'" aria-label="'+esc(q)+' 바로 대답하기">'+esc(q)+"</button>"
+ }).join("");
+ box.querySelectorAll("[data-hint]").forEach(function(b){
+  b.addEventListener("click",function(){
+   if(traveling)return;
+   var v=b.getAttribute("data-hint");
+   try{b.disabled=true}catch(e){}
+   if(typeof stopMic==="function")stopMic(false);
+   studentSays(v)})})}
 function renderHelp(){
  var p=$("#helpPanel");if(!p)return;
  var g=gradeInfo(),c=state.country,s=c?stopData():null;
@@ -7063,6 +7283,8 @@ function v25TurnCoach(){
   var kidQ=v25KidQuestion(text);
   if(kidQ)return kidQ;
   var r=_buildReply(text)||{en:""};
+  /* v26: 감정·배고픔·숫자 같은 말에 딱 맞는 반응이면 모델 문장으로 바꾸지 않는다 */
+  if(r.v26)return r;
   var br=v25Bridge(text,r);
   if(br)return br;
   var b=v25Backchannel(t,r);
