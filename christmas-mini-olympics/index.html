@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#8E1119">
+<title>🏆 크리스마스 미니올림픽 · 교육자료</title>
+<meta name="description" content="아빠 vs 로희 크리스마스 미니올림픽 15라운드 · 19장 PPTX &amp; PDF">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{
+    --red:#B0202A; --red-dark:#7A1016; --gold:#F3C452; --gold-deep:#D9A21F;
+    --butter:#FFE6A6; --cream:#FFF7E8; --paper:#FFFDF7; --ink:#3B2317; --muted:#8A7259;
+    --green:#1F6B48; --line:rgba(140,95,50,.20);
+    --shadow:0 3px 0 rgba(122,16,22,.06), 0 10px 24px rgba(90,50,15,.10);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --cream:#16120F; --paper:#241D18; --ink:#F7E9D3; --muted:#C6B096;
+      --line:rgba(255,220,170,.16); --red:#C63440;
+      --shadow:0 3px 0 rgba(0,0,0,.3), 0 10px 24px rgba(0,0,0,.35);
+    }
+  }
+  html{background:var(--cream)}
+  body{
+    margin:0;min-height:100vh;color:var(--ink);background:var(--cream);
+    font-family:'Pretendard',system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+    line-height:1.55;-webkit-font-smoothing:antialiased;
+    background-image:radial-gradient(circle at 10% -4%, rgba(243,196,82,.28), transparent 45%),
+                     radial-gradient(circle at 96% 8%, rgba(176,32,42,.10), transparent 40%);
+    background-repeat:no-repeat;background-attachment:fixed;
+    display:flex;flex-direction:column;
+  }
+  h1,h2{font-family:'Jua','Pretendard',system-ui,sans-serif;font-weight:400}
+  a{color:inherit}
+
+  /* ---------- header ---------- */
+  header{
+    position:relative;text-align:center;color:#FFF6E4;
+    background:linear-gradient(180deg,#8E1119 0%,#B0202A 58%,#921A22 100%);
+    border-bottom:5px solid var(--gold);
+    padding:30px 18px 34px;
+  }
+  header::before{
+    content:"";position:absolute;inset:0 0 auto;height:13px;
+    background-image:radial-gradient(circle at 50% 50%, #FFF3CD 0 2.6px, #F6C64F 2.6px 4.2px, rgba(0,0,0,0) 4.6px);
+    background-size:22px 13px;background-repeat:repeat-x;animation:twinkle 2.4s linear infinite;
+  }
+  @keyframes twinkle{0%,100%{opacity:.95}50%{opacity:.55}}
+  @media (prefers-reduced-motion: reduce){header::before{animation:none}}
+  .eyebrow{margin:8px 0 2px;font-size:11.5px;letter-spacing:.2em;color:var(--butter);opacity:.95}
+  header h1{
+    margin:0;font-size:clamp(28px,8vw,42px);line-height:1.15;letter-spacing:.02em;
+    color:var(--gold);text-shadow:0 3px 0 #5E0C11, 0 0 22px rgba(255,214,120,.45);
+  }
+  header .sub{margin:9px 0 0;font-size:13.5px;color:#FFEBCB}
+
+  /* ---------- layout ---------- */
+  main{width:100%;max-width:820px;margin:0 auto;padding:24px 16px 8px;flex:1 1 auto}
+  .sec-label{
+    display:flex;align-items:center;gap:10px;margin:0 2px 12px;
+    font-family:'Jua',sans-serif;font-size:17px;color:var(--red);
+  }
+  @media (prefers-color-scheme: dark){.sec-label{color:var(--gold)}}
+  .sec-label::after{content:"";flex:1;height:2px;border-radius:2px;
+    background:linear-gradient(90deg,rgba(243,196,82,.85),rgba(243,196,82,0))}
+
+  .files{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+  .file{
+    position:relative;display:flex;align-items:center;gap:14px;overflow:hidden;
+    padding:18px 16px 17px 19px;border-radius:20px;text-decoration:none;
+    background:var(--paper);border:1px solid var(--line);box-shadow:var(--shadow);
+    transition:transform .14s ease, box-shadow .14s ease;
+  }
+  .file::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;
+    background:linear-gradient(180deg,var(--red),var(--gold))}
+  .file.pdf::before{background:linear-gradient(180deg,#B0202A,#F08A8F)}
+  .file.pptx::before{background:linear-gradient(180deg,#1F6B48,#F3C452)}
+  .file:hover,.file:focus-visible{transform:translateY(-2px);
+    box-shadow:0 6px 0 rgba(122,16,22,.07), 0 16px 30px rgba(90,50,15,.16)}
+  .file:active{transform:translateY(1px)}
+  .thumb{
+    flex:0 0 58px;width:58px;height:58px;border-radius:16px;font-size:27px;
+    display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(160deg,#FFE7A8,#F7CE6C);
+    box-shadow:inset 0 -2px 0 rgba(190,140,30,.28);
+  }
+  .file.pptx .thumb{background:linear-gradient(160deg,#D7EFE0,#FFE7A8);
+    box-shadow:inset 0 -2px 0 rgba(20,60,45,.25)}
+  .body{flex:1 1 auto;min-width:0}
+  .ttl-row{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+  .ttl-row h2{margin:0;font-size:20px;line-height:1.25;color:var(--red)}
+  .ttl-row .en{font-size:11.5px;letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+  @media (prefers-color-scheme: dark){.ttl-row h2{color:#FFD98A}}
+  .desc{margin:4px 0 0;font-size:13px;color:var(--muted);word-break:keep-all;overflow-wrap:break-word}
+  .tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:9px}
+  .tags span{
+    font-size:11px;font-weight:700;padding:3px 9px;border-radius:999px;
+    background:var(--butter);color:#6B4400;
+  }
+  .file.pptx .tags span{background:#DDF0E5;color:#1C4E39}
+  @media (prefers-color-scheme: dark){.tags span{background:rgba(243,196,82,.2);color:#FFE3A8}}
+  .go{
+    flex:0 0 auto;align-self:flex-end;font-size:12.5px;font-weight:700;color:var(--red);
+    white-space:nowrap;padding-bottom:2px;
+  }
+  @media (prefers-color-scheme: dark){.go{color:#FFD98A}}
+
+  .note{
+    margin-top:18px;padding:14px 16px;border-radius:18px;
+    background:var(--paper);border:1px solid var(--line);box-shadow:var(--shadow);
+    font-size:12.5px;color:var(--muted);line-height:1.65;
+  }
+  .note b{color:var(--ink)}
+  .note ul{margin:6px 0 0;padding-left:18px}
+  .note li{margin:2px 0;word-break:keep-all}
+
+  .back{
+    display:inline-flex;align-items:center;gap:6px;margin-top:20px;
+    font-size:13px;font-weight:700;color:var(--red);text-decoration:none;
+  }
+  @media (prefers-color-scheme: dark){.back{color:#FFD98A}}
+
+  footer{
+    max-width:820px;width:100%;margin:0 auto;padding:22px 18px 34px;text-align:center;
+    font-size:11.5px;color:var(--muted);
+  }
+  footer .dot{margin:0 7px;opacity:.5}
+</style>
+<!-- viewctl:start -->
+<style>
+
+  /* ===== 화면 폭·전체화면 조절 (viewctl) ===== */
+  :root{--page-max:100%;--vb-bg:linear-gradient(180deg,#8E1119,#A3181F);--vb-ink:#FFF1D2;--vb-line:rgba(255,255,255,.22);--vb-on-bg:#FFF6E4;--vb-on-ink:#8E1119}
+  html[data-view="narrow"]{--page-max:560px}
+  .viewbar{
+    position:sticky;top:0;z-index:90;
+    display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap;
+    padding:calc(6px + env(safe-area-inset-top)) 12px 6px;
+    background:var(--vb-bg);color:var(--vb-ink);
+    border-bottom:1px solid var(--vb-line);
+    box-shadow:0 2px 12px rgba(60,30,10,.10);
+    font-size:12px;font-family:'Pretendard',system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;
+  }
+  .vb-group{display:inline-flex;padding:2px;gap:2px;border-radius:999px;background:rgba(0,0,0,.18)}
+  .vb-btn{
+    border:1px solid transparent;background:transparent;color:inherit;font:inherit;font-weight:800;
+    font-size:12px;line-height:1;padding:7px 11px;border-radius:999px;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;white-space:nowrap;
+  }
+  .vb-btn[aria-pressed="true"]{background:var(--vb-on-bg);color:var(--vb-on-ink);border-color:var(--vb-on-bg);box-shadow:0 2px 0 rgba(0,0,0,.14)}
+  .vb-btn:hover{background:rgba(255,255,255,.16)}
+  .vb-btn[aria-pressed="true"]:hover{background:var(--vb-on-bg)}
+  .vb-fs{border-color:var(--vb-line);background:rgba(255,255,255,.10);font-weight:700}
+  .vb-toast{
+    position:fixed;left:50%;bottom:calc(94px + env(safe-area-inset-bottom));transform:translate(-50%,12px);
+    background:rgba(30,22,16,.94);color:#FFF3DE;font-size:12.5px;font-weight:700;padding:10px 16px;border-radius:999px;
+    max-width:calc(100% - 40px);text-align:center;opacity:0;pointer-events:none;
+    transition:opacity .2s ease,transform .2s ease;z-index:99;
+  }
+  .vb-toast.on{opacity:1;transform:translate(-50%,0)}
+  html.fs-fallback header{display:none !important}
+  @media (max-width:430px){.vb-btn{font-size:11.5px;padding:6px 9px}}
+  /* 좁게(기본폭) 모드에서는 휴대폰처럼 한 줄씩 */
+  html[data-view="narrow"] main,
+  html[data-view="narrow"] footer{max-width:min(560px,100%)}
+
+  /* ===== 페이지: 미니올림픽 자료 ===== */
+  main,footer{max-width:var(--page-max)}
+  @media (min-width:720px){
+    .files{grid-template-columns:repeat(2,1fr);align-items:start}
+  }
+  html[data-view="narrow"] .files{grid-template-columns:1fr}
+
+</style>
+<script>(function(){var v="wide";try{v=localStorage.getItem("pickle.view")||"wide";}catch(e){}document.documentElement.setAttribute("data-view",v==="narrow"?"narrow":"wide");})();</script>
+<!-- viewctl:end -->
+</head>
+<body>
+<!-- viewctl-bar:start -->
+<div class="viewbar" role="group" aria-label="화면 보기 설정">
+  <div class="vb-group" role="group" aria-label="화면 폭">
+    <button type="button" class="vb-btn" data-view-set="wide" aria-pressed="true" title="화면 폭에 꽉 차게 보기">🖥️ 꽉차게</button>
+    <button type="button" class="vb-btn" data-view-set="narrow" aria-pressed="false" title="휴대폰 폭으로 좁게 보기">📱 기본폭</button>
+  </div>
+  <button type="button" class="vb-btn vb-fs" id="vbFull" aria-pressed="false" title="브라우저 안내줄까지 숨기고 전체화면">⛶ 전체화면</button>
+</div>
+<div class="vb-toast" id="vbToast" role="status" aria-live="polite"></div>
+<!-- viewctl-bar:end -->
+
+<header>
+  <p class="eyebrow">영어 수업 자료 · PPT · PDF</p>
+  <h1>🏆 크리스마스 미니올림픽</h1>
+  <p class="sub">아빠 vs 로희 · 15 라운드 · 19장 · 크리스마스 영어 게임</p>
+</header>
+
+<main>
+  <p class="sec-label">내려받기</p>
+  <ul class="files">
+    <li>
+      <a class="file pdf" href="./Mini_Olympics_Canva_Style_15.pdf" target="_blank" rel="noopener">
+        <span class="thumb" aria-hidden="true">📄</span>
+        <div class="body">
+          <div class="ttl-row">
+            <h2>PDF 열어 보기</h2>
+            <span class="en">19 Slides</span>
+          </div>
+          <p class="desc">폰·태블릿에서 바로 열어 넘겨 볼 수 있어요. (약 4.8MB)</p>
+          <div class="tags"><span>PDF</span><span>19장</span><span>바로 보기</span></div>
+        </div>
+        <span class="go">열기 →</span>
+      </a>
+    </li>
+    <li>
+      <a class="file pptx" href="./Mini_Olympics_Canva_Style_15.pptx" download="Mini_Olympics_Canva_Style_15.pptx" type="application/vnd.openxmlformats-officedocument.presentationml.presentation">
+        <span class="thumb" aria-hidden="true">📊</span>
+        <div class="body">
+          <div class="ttl-row">
+            <h2>PPTX 다운로드</h2>
+            <span class="en">PowerPoint</span>
+          </div>
+          <p class="desc">파워포인트·키노트·폴라리스에서 수정해 쓸 수 있는 원본 파일이에요. (약 18.3MB)</p>
+          <div class="tags"><span>PPTX</span><span>원본</span><span>수정 가능</span></div>
+        </div>
+        <span class="go">받기 →</span>
+      </a>
+    </li>
+  </ul>
+
+  <div class="note">
+    <b>파일 안에는 이런 내용이 담겨 있어요</b>
+    <ul>
+      <li>표지 · 스코어보드 + ROUND 01~15 + FINAL MISSION + FINAL EVENT까지 총 19장</li>
+      <li>아빠 vs 로희 팀별 별(★) 점수 기록지와 15개 라운드 영어 미션</li>
+      <li>폰에서는 PDF가 바로 열리고, PPTX는 내려받은 뒤 PPT 앱에서 열려요.</li>
+    </ul>
+  </div>
+
+  <a class="back" href="../">← 📚 교육자료 목차로 돌아가기</a>
+</main>
+
+<footer>
+  로희 · 로아 엄마표 교육자료<span class="dot">·</span>천천히, 즐겁게
+</footer>
+
+<!-- viewctl-script:start -->
+<script>
+(function(){
+  "use strict";
+  var html = document.documentElement;
+  var KEY = "pickle.view";
+  var fsBtn = document.getElementById("vbFull");
+  var toastEl = document.getElementById("vbToast");
+  var tTimer = null;
+
+  function toast(msg){
+    if(!toastEl) return;
+    toastEl.textContent = msg;
+    toastEl.classList.add("on");
+    clearTimeout(tTimer);
+    tTimer = setTimeout(function(){ toastEl.classList.remove("on"); }, 2400);
+  }
+
+  function markView(v){
+    var bs = document.querySelectorAll("[data-view-set]");
+    for(var i=0;i<bs.length;i++){
+      bs[i].setAttribute("aria-pressed", bs[i].getAttribute("data-view-set") === v ? "true" : "false");
+    }
+    html.setAttribute("data-view", v);
+  }
+
+  function setView(v){
+    v = (v === "narrow") ? "narrow" : "wide";
+    try { localStorage.setItem(KEY, v); } catch(e){}
+    markView(v);
+    toast(v === "narrow" ? "휴대폰 폭으로 좁게 봐요." : "화면 폭에 꽉 차게 봐요.");
+  }
+
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch(e){}
+  markView(saved === "narrow" ? "narrow" : "wide");
+
+  document.addEventListener("click", function(e){
+    var b = e.target.closest ? e.target.closest("[data-view-set]") : null;
+    if(!b) return;
+    setView(b.getAttribute("data-view-set"));
+  });
+
+  function fsElement(){
+    return document.fullscreenElement || document.webkitFullscreenElement || null;
+  }
+  function paintFs(){
+    if(!fsBtn) return;
+    if(fsElement()){ fsBtn.textContent = "⤡ 나가기"; fsBtn.setAttribute("aria-pressed","true"); return; }
+    if(html.classList.contains("fs-fallback")){ fsBtn.textContent = "⤢ 원래대로"; fsBtn.setAttribute("aria-pressed","true"); return; }
+    fsBtn.textContent = "⛶ 전체화면"; fsBtn.setAttribute("aria-pressed","false");
+  }
+  function enterFallback(){
+    html.classList.add("fs-fallback");
+    paintFs();
+    try { window.scrollTo({ top: 0, behavior: "smooth" }); } catch(e){ window.scrollTo(0,0); }
+    toast("이 브라우저는 전체화면을 지원하지 않아 위쪽 큰 제목을 접었어요.");
+  }
+  function exitFs(){
+    var ex = document.exitFullscreen || document.webkitExitFullscreen;
+    if(!ex) return;
+    try {
+      var p = ex.call(document);
+      if(p && p.catch) p.catch(function(){});
+    } catch(e){}
+  }
+
+  if(fsBtn){
+    fsBtn.addEventListener("click", function(){
+      if(fsElement()){ exitFs(); return; }
+      if(html.classList.contains("fs-fallback")){ html.classList.remove("fs-fallback"); paintFs(); return; }
+      var req = html.requestFullscreen || html.webkitRequestFullscreen;
+      if(!req){ enterFallback(); return; }
+      var threw = false;
+      try {
+        var p = req.call(html, { navigationUI: "hide" });
+        if(p && p.catch) p.catch(function(){ enterFallback(); });
+      } catch(e){ threw = true; }
+      if(threw){ enterFallback(); return; }
+      setTimeout(function(){
+        if(!fsElement() && !html.classList.contains("fs-fallback")) enterFallback();
+      }, 700);
+    });
+  }
+  document.addEventListener("fullscreenchange", paintFs);
+  document.addEventListener("webkitfullscreenchange", paintFs);
+  paintFs();
+})();
+</script>
+<!-- viewctl-script:end -->
+</body>
+</html>
