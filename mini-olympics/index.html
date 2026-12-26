@@ -127,6 +127,30 @@ main{
 }
 .season-note .sn-meta{font-weight:600;color:var(--quiet)}
 
+/* ---------- 시즌 1(크리스마스) 원본 파일 상자 ---------- */
+.xmas-box{
+  margin:-8px 0 0;padding:12px 12px 10px;background:var(--card);
+  border-radius:var(--r);display:flex;flex-direction:column;gap:8px;min-width:0;
+  border:1px solid rgb(214 158 46 / .45);
+}
+@media (prefers-color-scheme: dark){.xmas-box{border-color:rgb(242 178 76 / .35)}}
+.xmas-head{display:flex;align-items:baseline;gap:4px 10px;flex-wrap:wrap;min-width:0}
+.xmas-title{font-size:14px;font-weight:800;letter-spacing:-.01em}
+.xmas-note{font-size:12px;color:var(--quiet)}
+.xmas-btns{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-width:0}
+.xbtn{
+  display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;
+  border-radius:999px;background:var(--fill);color:var(--text);font-size:13px;font-weight:700;
+  text-decoration:none;white-space:nowrap;transition:transform .12s ease-out;
+}
+.xbtn:active{transform:scale(.97)}
+.xbtn.pptx{background:var(--key);color:var(--on-key)}
+.xbtn .glyph{width:18px;height:18px}
+.xmas-link{
+  font-size:12.5px;font-weight:700;color:var(--quiet);text-decoration:underline;
+  text-underline-offset:2px;padding:0 4px;min-height:44px;display:inline-flex;align-items:center;
+}
+
 /* ---------- 뷰어 ---------- */
 .viewer{
   background:var(--card);border-radius:var(--r);padding:12px;
@@ -354,11 +378,13 @@ button.dl-btn{font-family:inherit;cursor:pointer}
 .class-tab[aria-selected="true"]{background:var(--key);color:var(--on-key)}
 .class-tab .ct-ico{font-size:16px;line-height:1;flex:none}
 .class-tab .ct-name{min-width:0;overflow:hidden;text-overflow:ellipsis}
-@media (max-width:430px){.class-tab{font-size:12.5px;gap:3px;padding:0 4px}}
+#stabS1{flex:1.55 1 0}
+@media (max-width:430px){.class-tab{font-size:12px;gap:3px;padding:0 4px}}
+@media (max-width:360px){.class-tab{font-size:11.5px}}
 
 /* 전체화면일 때는 무대가 화면을 100% 꽉 채움 */
 html.is-fs, html.is-fs body{overflow:hidden !important;background:#000 !important}
-html.is-fs .viewbar, html.is-fs .hero, html.is-fs .class-tabs, html.is-fs .season-note, html.is-fs .vtool, html.is-fs .cap-row, html.is-fs .jump, html.is-fs .grid, html.is-fs .foot, html.is-fs .scorebar{display:none !important}
+html.is-fs .viewbar, html.is-fs .hero, html.is-fs .class-tabs, html.is-fs .season-note, html.is-fs .xmas-box, html.is-fs .vtool, html.is-fs .cap-row, html.is-fs .jump, html.is-fs .grid, html.is-fs .foot, html.is-fs .scorebar{display:none !important}
 html.is-fs main{padding:0 !important;margin:0 !important;max-width:none !important;width:100%;height:100%}
 html.is-fs .viewer{padding:0 !important;margin:0 !important;border-radius:0 !important;background:#000 !important;gap:0 !important;width:100%;height:100%}
 html.is-fs #slideView{width:100%;height:100%}
@@ -456,7 +482,7 @@ html.is-fs.fs-quiet .fs-peek{display:inline-flex;align-items:center}
       <span class="hero-pic hero-emoji" aria-hidden="true">🏆</span>
       <div>
         <h1>영어 미니올림픽</h1>
-        <p class="hero-sub">시즌 1 · 2 · 3 · 슬라이드로 넘겨 보고 바로 발표하는 곳</p>
+        <p class="hero-sub">시즌 1 크리스마스 미니올림픽 · 시즌 2 · 시즌 3 · 슬라이드로 넘겨 보고 바로 발표하는 곳</p>
       </div>
     </div>
     <span class="hero-count" id="heroCount">3시즌 · 57장</span>
@@ -467,7 +493,7 @@ html.is-fs.fs-quiet .fs-peek{display:inline-flex;align-items:center}
   <!-- 시즌 탭: 시즌 1 · 시즌 2 · 시즌 3 -->
   <nav class="class-tabs" id="seasonTabs" role="tablist" aria-label="미니올림픽 시즌 고르기">
     <button type="button" class="class-tab" role="tab" id="stabS1" data-mat="miniolympics" aria-selected="true" aria-controls="viewerSec">
-      <span class="ct-ico" aria-hidden="true">🏆</span><span class="ct-name">시즌 1</span>
+      <span class="ct-ico" aria-hidden="true">🏆</span><span class="ct-name">시즌 1 · 크리스마스</span>
     </button>
     <button type="button" class="class-tab" role="tab" id="stabS2" data-mat="miniolympics_s2" aria-selected="false" aria-controls="viewerSec">
       <span class="ct-ico" aria-hidden="true">🔥</span><span class="ct-name">시즌 2</span>
@@ -477,6 +503,23 @@ html.is-fs.fs-quiet .fs-peek{display:inline-flex;align-items:center}
     </button>
   </nav>
   <p class="season-note" id="seasonNote"><span id="seasonIco" aria-hidden="true">🏆</span> <span id="seasonTitle">시즌 1 · 크리스마스 미니올림픽</span> <span class="sn-meta" id="seasonMeta">15라운드 · 19장 · 아빠 vs 로희</span></p>
+
+  <!-- 시즌 1(크리스마스)일 때만 보이는 원본 파일 상자 -->
+  <section class="xmas-box" id="xmasBox" aria-label="크리스마스 미니올림픽 원본 파일">
+    <div class="xmas-head">
+      <span class="xmas-title">🎄 크리스마스 미니올림픽 원본 파일</span>
+      <span class="xmas-note">15라운드 · 19장 · 아빠 vs 로희 · PPTX 18.3MB · PDF 4.8MB</span>
+    </div>
+    <div class="xmas-btns">
+      <a class="xbtn pptx" id="xmasPptx" href="../christmas-mini-olympics/Mini_Olympics_Canva_Style_15.pptx" download="Mini_Olympics_Canva_Style_15.pptx" type="application/vnd.openxmlformats-officedocument.presentationml.presentation">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-download"></use></svg>원본 PPTX 받기 · 18.3MB
+      </a>
+      <a class="xbtn" id="xmasPdf" href="../christmas-mini-olympics/Mini_Olympics_Canva_Style_15.pdf" download="Mini_Olympics_Canva_Style_15.pdf">
+        <svg class="glyph" aria-hidden="true"><use href="#glyph-download"></use></svg>원본 PDF 받기 · 4.8MB
+      </a>
+      <a class="xmas-link" href="../christmas-mini-olympics/">크리스마스 미니올림픽 페이지 열기 →</a>
+    </div>
+  </section>
 
   <!-- 뷰어 -->
   <section class="viewer" id="viewerSec" aria-label="슬라이드 뷰어">
@@ -555,7 +598,7 @@ html.is-fs.fs-quiet .fs-peek{display:inline-flex;align-items:center}
   </div>
 </div>
 
-<footer class="foot"><a href="../">← 📚 교육자료 목차</a><span class="dot">·</span>시즌 1 PPTX·PDF는 <a href="../christmas-mini-olympics/">크리스마스 미니올림픽</a>에 있어요<span class="dot">·</span>슬라이드는 이 화면에서 바로 넘겨 볼 수 있어요</footer>
+<footer class="foot"><a href="../">← 📚 교육자료 목차</a><span class="dot">·</span>시즌 1(크리스마스) 원본 PPTX·PDF는 위 상자나 <a href="../christmas-mini-olympics/">크리스마스 미니올림픽 페이지</a>에 있어요<span class="dot">·</span>슬라이드는 이 화면에서 바로 넘겨 볼 수 있어요</footer>
 
 <script>
 /* ============================================================
@@ -839,6 +882,7 @@ html.is-fs.fs-quiet .fs-peek{display:inline-flex;align-items:center}
   var seasonTitle = document.getElementById("seasonTitle");
   var seasonIco = document.getElementById("seasonIco");
   var seasonMeta = document.getElementById("seasonMeta");
+  var xmasBox = document.getElementById("xmasBox");
   var modeSlideBtn = document.getElementById("modeSlide");
   var modeGridBtn = document.getElementById("modeGrid");
   var slideView = document.getElementById("slideView");
@@ -882,6 +926,7 @@ html.is-fs.fs-quiet .fs-peek{display:inline-flex;align-items:center}
     dlBtn.setAttribute("download", scs.pdfName);
     dlBtn.setAttribute("aria-label", scs.title + " 원본 PDF 내려받기");
     dlBtn.hidden = !scs.pdf;
+    if(xmasBox) xmasBox.hidden = scs.id !== "miniolympics";
   }
 
   /* 주소 해시(#s2/10)로 시즌·장을 바로 열 수 있어요 */
